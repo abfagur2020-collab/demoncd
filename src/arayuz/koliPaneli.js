@@ -67,6 +67,23 @@ export function koliPaneliKur() {
   }
   kopyalaDugme?.addEventListener('click', () => excelTetikle(kopyalaDugme));
 
+  // WhatsApp'tan gönder tıklandığında popup'ı engellemeden eşzamanlı Excel (.xlsx) indir + satıcıya kopya gönder
+  whatsappEl?.addEventListener('click', () => {
+    const { koli } = depo.al();
+    if (!koli.length) return;
+    excelIndir(koli)
+      .then((dosyaAdi) => {
+        if (dosyaAdi) {
+          bildirimGoster(
+            `Excel indirildi (${dosyaAdi}) — WhatsApp'ta 📎 simgesinden ekleyebilirsiniz.`
+          );
+        }
+      })
+      .catch((err) => {
+        console.error('WhatsApp için Excel oluşturulamadı:', err);
+      });
+  });
+
   function renkSatiriOlustur(kalem, urun) {
     const renk = renkBul(kalem.renk);
     const urunAd = urun?.ad || kalem.id;

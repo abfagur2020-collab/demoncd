@@ -170,19 +170,18 @@ test('boş ve dolu kolide mesaj biçimi ürün bazında gruplanır', () => {
     { id: 'body', renk: 'siyah', seri: 2 },
     { id: 'body', renk: 'bordo', seri: 1 },
   ];
-  assert.equal(
-    mesajYap(koli),
-    [
-      'Merhaba NCD Collection, siteden sipariş fişi hazırladım:',
-      '',
-      '*330* Sıfır kol balıkçı yaka body (2S 2M 2L 2XL)',
-      '- Siyah: 2 seri',
-      '- Bordo: 1 seri',
-      '',
-      'Toplam: 3 seri, 24 parça',
-      'Fiyat, stok ve kargo bilgisi alabilir miyim?',
-    ].join('\n')
+  const mesaj = mesajYap(koli);
+  assert.ok(mesaj.includes('*NCD COLLECTION — TOPTAN SİPARİŞ FİŞİ*'));
+  assert.ok(mesaj.includes('Kod | Ürün | Renk | Beden | Adet'));
+  assert.ok(
+    mesaj.includes('*330* | Sıfır kol balıkçı yaka body | Siyah | 2S·2M·2L·2XL | 2 seri (16 ad.)')
   );
+  assert.ok(
+    mesaj.includes('*330* | Sıfır kol balıkçı yaka body | Bordo | 2S·2M·2L·2XL | 1 seri (8 ad.)')
+  );
+  assert.ok(mesaj.includes('*TOPLAM:* 3 seri · 24 parça · ~3 koli'));
+  assert.ok(mesaj.includes('Detaylı Excel (.xlsx) dosyası ektedir.'));
+  assert.ok(mesaj.includes('Fiyat, stok ve kargo bilgisi alabilir miyim?'));
 });
 
 test('çok üründe WhatsApp adresi 1800 karakteri aşmaz ve sondaki ürünleri bütün olarak düşürür', () => {
@@ -203,17 +202,17 @@ test('çok üründe WhatsApp adresi 1800 karakteri aşmaz ve sondaki ürünleri 
     adres.slice('https://wa.me/905444877334?text='.length)
   );
   const eslesme = metin.match(
-    /… ve (\d+) ürün daha \(tam liste sitede kopyalanabilir\)/
+    /… ve (\d+) kalem daha \(tam liste Excel dosyasında\)/
   );
   assert.ok(eslesme, 'Kısaltma satırı bulunamadı');
 
   const cikarilan = Number(eslesme[1]);
   const gosterilenUrun = metin
     .split('\n')
-    .filter((satir) => satir.startsWith('*')).length;
+    .filter((satir) => satir.startsWith('*') && satir.includes(' | ')).length;
   assert.ok(cikarilan > 0);
   assert.equal(gosterilenUrun + cikarilan, seciliUrunler.length);
-  assert.ok(metin.includes(`Toplam: ${toplamSeri(koli)} seri, `));
+  assert.ok(metin.includes(`*TOPLAM:* ${toplamSeri(koli)} seri · `));
 });
 
 test('&, # ve Türkçe harfler WhatsApp adresinde doğru kodlanır', () => {
@@ -239,10 +238,8 @@ test('&, # ve Türkçe harfler WhatsApp adresinde doğru kodlanır', () => {
   assert.equal(url.hash, '');
   assert.deepEqual([...url.searchParams.keys()], ['text']);
   const cozulmus = url.searchParams.get('text');
-  assert.ok(cozulmus.includes('*323* Modal yürüyüş pantolon (1S 2M 2L 2XL)'));
-  assert.ok(cozulmus.includes('- Kahve: 2 seri'));
-  assert.ok(cozulmus.includes('Şık & Özel Üst #1'));
-  assert.ok(cozulmus.includes('- Çivit & İndigo #2: 1 seri'));
+  assert.ok(cozulmus.includes('*323* | Modal yürüyüş pantolon | Kahve | 1S·2M·2L·2XL | 2 seri (14 ad.)'));
+  assert.ok(cozulmus.includes('Şık & Özel Üst #1 | Çivit & İndigo #2'));
 });
 
 test('excelSatirlariYap geçerli satırları ve TOPLAM özetini üretir', () => {
