@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    >
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#F4F2EE">
+    <title>NCD Collection · Kadın Giyim Toptancısı | Zeytinburnu</title>
+    <meta
+      name="description"
+      content="Kadın giyim toptancısı NCD Collection. Zeytinburnu atölyesinden butiğinize 54 model seri seri modal bluz, body, takım, pantolon ve tayt koleksiyonu."
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:site_name" content="NCD Collection">
+    <meta property="og:title" content="NCD Collection · Kadın Giyim Toptancısı">
+    <meta
+      property="og:description"
+      content="Zeytinburnu'ndan butiğinize, seri seri kadın giyim toptan koleksiyonu. Kolinizi hazırlayıp WhatsApp'tan gönderin."
+    >
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  </head>
+  <body data-tema="acik" data-gorunum="ana-sayfa" class="acilis-bekliyor">
+    <a class="atla-baglanti" href="#icerik">İçeriğe geç</a>
+
+    <!-- Açılış Yükleme Ekranı -->
+    <div id="acilis-yukleyici" class="acilis-yukleyici" role="status" aria-live="polite" aria-label="NCD Collection yükleniyor">
+      <div class="acilis-icerik">
+        <svg class="acilis-logo" viewBox="24 196 626 286" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <path d="M31 377V291A87 88 0 0 1 205 291V377Q167 373 167 340V291A49 50 0 0 0 69 291V340Q69 373 31 377Z" />
+            <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
+            <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
+          </g>
+          <path fill="#B91C22" d="M33 416H643V475H33Z" />
+          <text
+            x="338"
+            y="458"
+            fill="#F4F2EE"
+            font-family="'Sofia Sans Extra Condensed Variable', sans-serif"
+            font-size="40"
+            font-weight="700"
+            text-anchor="middle"
+            textLength="520"
+            lengthAdjust="spacing"
+          >COLLECTION</text>
+        </svg>
+        <div class="acilis-cubuk-hat" aria-hidden="true">
+          <div id="acilis-ilerleme-cubuk" class="acilis-ilerleme-cubuk"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fon" aria-hidden="true"></div>
+    <canvas id="sahne" aria-hidden="true"></canvas>
+
+    <!-- Minimal Sabit Üst Çubuk -->
+    <header id="ust-cubuk" class="ust-cubuk">
+      <div class="ust-sol">
+        <button
+          type="button"
+          id="cekmece-ac-dugme"
+          class="cekmece-ac-dugme"
+          aria-expanded="false"
+          aria-controls="yan-cekmece"
+          aria-label="Menüyü aç"
+        >
+          <svg class="cekmece-ikon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M3 6.5H21M3 12H21M3 17.5H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+          </svg>
+        </button>
+
+        <button type="button" class="ust-logo" data-git="ana-sayfa" aria-label="NCD Collection ana sayfa">
+          <svg class="logo-svg" viewBox="24 196 626 286" aria-hidden="true" focusable="false">
+            <g fill="currentColor">
+              <path d="M31 377V291A87 88 0 0 1 205 291V377Q167 373 167 340V291A49 50 0 0 0 69 291V340Q69 373 31 377Z" />
+              <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
+              <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
+            </g>
+            <path class="logo-serit-kutu" fill="#B91C22" d="M33 416H643V475H33Z" />
+            <text
+              x="338"
+              y="458"
+              fill="#F4F2EE"
+              font-family="'Sofia Sans Extra Condensed Variable', sans-serif"
+              font-size="40"
+              font-weight="700"
+              text-anchor="middle"
+              textLength="520"
+              lengthAdjust="spacing"
+            >COLLECTION</text>
+          </svg>
+        </button>
+      </div>
+
+      <span id="ust-gorunum-ad" class="ust-gorunum-ad">Ana Sayfa</span>
+
+      <div class="ust-sag">
+        <button type="button" id="ust-koli-dugme" class="ust-koli-dugme" data-git="siparis">
+          Koli (<span data-koli-sayi>0</span>)
+        </button>
+        <a
+          class="ust-whatsapp"
+          data-whatsapp-baglanti
+          href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+          target="_blank"
+          rel="noopener noreferrer"
+        >WhatsApp</a>
+      </div>
+    </header>
+
+    <!-- Sol Açılır Gezinme Çekmecesi -->
+    <div id="cekmece-perde" class="cekmece-perde" hidden></div>
+    <aside id="yan-cekmece" class="yan-cekmece" aria-label="Sayfa menüsü" aria-hidden="true">
+      <div class="cekmece-ust">
+        <span class="cekmece-baslik">Menü</span>
+        <button type="button" id="cekmece-kapat-dugme" class="cekmece-kapat-dugme" aria-label="Menüyü kapat">
+          <svg class="cekmece-ikon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="cekmece-menu" aria-label="Ana bölümler">
+        <a href="#ana-sayfa" class="cekmece-baglanti" data-git="ana-sayfa" aria-current="page">
+          <span class="cekmece-sira">01</span>
+          <span class="cekmece-etiket">Ana Sayfa</span>
+        </a>
+        <a href="#aski" class="cekmece-baglanti" data-git="aski">
+          <span class="cekmece-sira">02</span>
+          <span class="cekmece-etiket">Askı Vitrini</span>
+        </a>
+        <a href="#katalog" class="cekmece-baglanti" data-git="katalog">
+          <span class="cekmece-sira">03</span>
+          <span class="cekmece-etiket">Katalog</span>
+        </a>
+        <a href="#toptan" class="cekmece-baglanti" data-git="toptan">
+          <span class="cekmece-sira">04</span>
+          <span class="cekmece-etiket">Toptan Masası</span>
+        </a>
+        <a href="#kombin" class="cekmece-baglanti" data-git="kombin">
+          <span class="cekmece-sira">05</span>
+          <span class="cekmece-etiket">Kombin</span>
+        </a>
+        <a href="#siparis" class="cekmece-baglanti" data-git="siparis">
+          <span class="cekmece-sira">06</span>
+          <span class="cekmece-etiket">Sipariş Fişi</span>
+        </a>
+      </nav>
+
+      <div class="cekmece-alt">
+        <address id="cekmece-adres" class="cekmece-adres">
+          Beştelsiz Mah. 110. Sk. No: 12 B, Zeytinburnu / İstanbul
+        </address>
+        <div class="cekmece-iletisim-linkler">
+          <a id="cekmece-telefon" href="tel:+905444877334">0544 487 73 34</a>
+        </div>
+        <div class="cekmece-sosyal">
+          <a id="cekmece-instagram" href="https://www.instagram.com/ncdtekstil/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a id="cekmece-telegram" href="https://t.me/ncdtoptan" target="_blank" rel="noopener noreferrer">Telegram</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Çok Görünümlü Uygulama Kabuğu -->
+    <main id="icerik">
+      <!-- 01 · ANA SAYFA (Split-Reveal Kapak) -->
+      <section id="sayfa-ana" class="sayfa-gorunum sayfa-ana aktif" data-sayfa="ana-sayfa" aria-labelledby="kapak-baslik">
+        <div id="kapak-sahne" class="kapak-sahne">
+          <img
+            id="kapak-gorsel"
+            class="kapak-gorsel"
+            src="/img/kapak-hero.jpg"
+            alt="NCD Collection Zeytinburnu showroom askısında kadın giyim koleksiyonu"
+            decoding="async"
+          >
+          <div class="kapak-scrim" aria-hidden="true"></div>
+          <div class="kapak-perde kapak-perde-sol" aria-hidden="true"></div>
+          <div class="kapak-perde kapak-perde-sag" aria-hidden="true"></div>
+
+          <div class="kapak-icerik">
+            <div class="kapak-metin">
+              <h1 id="kapak-baslik" class="kapak-baslik">
+                NCD Collection<br>Zeytinburnu'ndan Butiğinize.
+              </h1>
+              <p class="kapak-aciklama">
+                54 model kadın örme ve modal toptan koleksiyonu; atölyeden seri seri tedarik.
+              </p>
+              <div class="kapak-eylemler">
+                <button type="button" class="dugme dugme-ana" data-git="aski">
+                  <span>Askı Vitrini</span>
+                  <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </button>
+                <button type="button" class="dugme dugme-cizgi kapak-ikincil-dugme" data-git="katalog">
+                  Katalog
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · ASKI VİTRİNİ (3D Fizikli Askı & Detay) -->
+      <section id="sayfa-aski" class="sayfa-gorunum sayfa-aski" data-sayfa="aski" aria-labelledby="vitrin-baslik" hidden>
+        <div id="vitrin" class="bolum bolum-vitrin">
+          <h2 id="vitrin-baslik" class="ekran-okuyucu-baslik">NCD Collection 3D Askı Kataloğu</h2>
+
+          <div id="rail-stage" class="rail-stage" data-mode="rail">
+            <div class="rail-topbar">
+              <div id="rail-topbar-left" class="rail-topbar-left">
+                <span id="rail-collection-label" class="rail-collection-label">Koleksiyon, 54 model</span>
+                <button type="button" id="rail-back-btn" class="rail-back-btn" hidden>
+                  <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M10.5 3.5L5.5 8L10.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                  <span>Askıya dön</span>
+                </button>
+              </div>
+
+              <div id="rail-categories" class="rail-categories" role="group" aria-label="Koleksiyon kategorileri"></div>
+            </div>
+
+            <div class="rail-workspace">
+              <div id="rail-hud" class="rail-hud" aria-live="polite">
+                <div class="rail-hud-meta-satir">
+                  <span id="rail-hud-code" class="rail-hud-code">1001-1</span>
+                  <span id="rail-hud-meta" class="rail-hud-meta">Bordo, 6 parça seri</span>
+                </div>
+                <h3 id="rail-hud-title" class="rail-hud-title">Yanı büzgülü uzun kol bluz</h3>
+                <div id="rail-hud-swatches" class="rail-hud-swatches" role="radiogroup" aria-label="Ürün rengi"></div>
+                <div class="rail-hud-eylemler">
+                  <button type="button" id="rail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
+                  <button type="button" id="rail-hud-cta" class="rail-cta-dugme">Parçayı incele</button>
+                  <button type="button" id="rail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
+                  <span id="rail-counter" class="rail-counter">01 / 54</span>
+                </div>
+              </div>
+
+              <aside id="detail-panel" class="detail-panel" aria-label="Parça detayı" hidden>
+                <div class="detail-ust">
+                  <div class="detail-meta-satir">
+                    <span id="detail-code" class="detail-code">1001-1</span>
+                    <span id="detail-kategori" class="detail-kategori">Bluz ve üst</span>
+                  </div>
+                  <h3 id="detail-title" class="detail-title">Yanı büzgülü uzun kol bluz</h3>
+                  <p id="detail-desc" class="detail-desc">Modal kumaş, yan dikişte büzgü, geniş uzun kol.</p>
+                  <div id="detail-detay-ozet" class="detail-detay-ozet" hidden></div>
+                </div>
+
+                <div class="detail-blok">
+                  <div class="detail-blok-ust">
+                    <span class="detail-etiket">Renk</span>
+                    <strong id="detail-color-name" class="detail-deger">Bordo</strong>
+                  </div>
+                  <div id="detail-swatches" class="renk-grup" role="radiogroup" aria-label="Parça rengi"></div>
+                </div>
+
+                <div class="detail-blok">
+                  <span class="detail-etiket">Bakış açısı</span>
+                  <div id="detail-bakis" class="detail-bakis-grup" role="group" aria-label="Bakış açısı">
+                    <button type="button" class="cizgi-dugme" data-bak="on" aria-pressed="true">Ön</button>
+                    <button type="button" class="cizgi-dugme" data-bak="yan" aria-pressed="false">Yan</button>
+                    <button type="button" class="cizgi-dugme" data-bak="arka" aria-pressed="false">Arka</button>
+                  </div>
+                </div>
+
+                <div class="detail-blok">
+                  <span class="detail-etiket">Seri beden dağılımı</span>
+                  <div id="detail-series-table" class="detail-series-table"></div>
+                </div>
+
+                <div class="detail-seri-satir">
+                  <div class="detail-seri-etiket-blok">
+                    <label class="detail-etiket" for="detail-qty-input">Seri adedi</label>
+                    <strong id="detail-total-pieces" class="detail-toplam-parca">1 seri, 6 parça</strong>
+                  </div>
+                  <div class="sayac-kutu">
+                    <button type="button" id="detail-qty-minus" class="sayac-dugme" aria-label="Seri azalt">−</button>
+                    <input
+                      type="number"
+                      id="detail-qty-input"
+                      class="sayac-girdi"
+                      min="1"
+                      max="99"
+                      value="1"
+                      inputmode="numeric"
+                    >
+                    <button type="button" id="detail-qty-plus" class="sayac-dugme" aria-label="Seri artır">+</button>
+                  </div>
+                </div>
+
+                <div class="detail-eylemler">
+                  <button type="button" id="detail-add-btn" class="dugme dugme-murekkep dugme-tam detail-add-btn">Koliye ekle</button>
+                  <a
+                    id="detail-telegram-link"
+                    class="dugme dugme-cizgi dugme-tam"
+                    href="https://t.me/ncdtoptan/4199"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Telegram kanalında gör</a>
+                </div>
+
+                <div class="detail-gezinme">
+                  <button type="button" id="detail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
+                  <span id="detail-counter" class="rail-counter">01 / 54</span>
+                  <button type="button" id="detail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
+                </div>
+              </aside>
+            </div>
+
+            <p id="rail-drag-hint" class="rail-drag-hint">Askıda gezinin veya tıklayın</p>
+          </div>
+
+          <div id="rail-fallback" class="rail-fallback">
+            <div class="rail-fallback-ic">
+              <h3 class="rail-fallback-baslik">NCD Collection, 54 model seri seri</h3>
+              <p class="rail-fallback-tanim">
+                Zeytinburnu kadın giyim toptancısı. Katalog görünümünden tüm modelleri inceleyip kolinizi hazırlayabilirsiniz.
+              </p>
+              <div class="rail-fallback-eylemler">
+                <button type="button" class="dugme dugme-ana" data-git="katalog">Kataloğu incele</button>
+                <button type="button" class="dugme dugme-cizgi" data-git="toptan">Toptan masasını aç</button>
+              </div>
+              <ul id="vitrin-urun-izgara" class="vitrin-urun-izgara"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · KATALOG (Tüm Modeller Galerisi) -->
+      <section id="sayfa-katalog" class="sayfa-gorunum sayfa-katalog" data-sayfa="katalog" aria-labelledby="duvar-baslik" hidden>
+        <div id="duvar" class="bolum bolum-duvar">
+          <div class="duvar-ic">
+            <div class="duvar-ust">
+              <div class="duvar-baslik-satir">
+                <h2 id="duvar-baslik">54 model, seri seri.</h2>
+                <div class="duvar-arama-kutu">
+                  <input
+                    type="search"
+                    id="duvar-arama"
+                    class="duvar-arama"
+                    placeholder="Kod ya da model ara"
+                    aria-label="Kod ya da model ara"
+                    autocomplete="off"
+                  >
+                </div>
+              </div>
+              <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
+            </div>
+
+            <div id="duvar-izgara" class="duvar-izgara" aria-live="polite"></div>
+
+            <div id="duvar-bos" class="duvar-bos" hidden>
+              <p>Aramanıza uygun model bulunamadı.</p>
+              <button type="button" id="duvar-temizle" class="dugme dugme-cizgi">Süzgeci temizle</button>
+            </div>
+
+            <div id="duvar-devam-alan" class="duvar-devam-alan" hidden>
+              <button type="button" id="duvar-devam" class="dugme dugme-cizgi"></button>
+            </div>
+          </div>
+
+          <dialog id="duvar-dialog" class="duvar-dialog" aria-labelledby="duvar-dialog-baslik">
+            <div class="duvar-dialog-kutu">
+              <div class="duvar-dialog-ust-cubuk">
+                <div class="duvar-dialog-gezinme">
+                  <button type="button" id="duvar-onceki" class="duvar-dialog-ok" aria-label="Önceki model">‹</button>
+                  <span id="duvar-sira" class="duvar-dialog-sira">1 / 54</span>
+                  <button type="button" id="duvar-sonraki" class="duvar-dialog-ok" aria-label="Sonraki model">›</button>
+                </div>
+                <button type="button" id="duvar-kapat" class="duvar-dialog-kapat" aria-label="Büyük görünümü kapat">Kapat</button>
+              </div>
+
+              <div class="duvar-dialog-govde">
+                <div class="duvar-dialog-sol">
+                  <div id="duvar-buyutec" class="duvar-buyutec">
+                    <img id="duvar-dialog-resim" class="duvar-dialog-resim" alt="" decoding="async">
+                  </div>
+                  <div id="duvar-kucukler" class="duvar-kucukler" hidden></div>
+                </div>
+
+                <div class="duvar-dialog-sag">
+                  <div class="duvar-dialog-baslik-blok">
+                    <span id="duvar-dialog-kod" class="duvar-dialog-kod"></span>
+                    <h3 id="duvar-dialog-baslik" class="duvar-dialog-ad"></h3>
+                  </div>
+
+                  <div class="duvar-seri-tablo-sarici">
+                    <table class="duvar-seri-tablo" aria-label="Seri beden dağılımı">
+                      <thead id="duvar-seri-baslik"></thead>
+                      <tbody id="duvar-seri-govde"></tbody>
+                    </table>
+                  </div>
+
+                  <div id="duvar-renk-sayaclar" class="duvar-renk-sayaclar"></div>
+
+                  <div class="duvar-dialog-alt">
+                    <div class="duvar-dialog-toplam-satir">
+                      <span>Seçili toplam</span>
+                      <strong id="duvar-dialog-toplam">0 seri, 0 parça</strong>
+                    </div>
+
+                    <button type="button" id="duvar-fise-ekle" class="dugme dugme-ana dugme-tam">Fişe ekle</button>
+
+                    <div class="duvar-dialog-ikincil">
+                      <a
+                        id="duvar-dialog-kanal"
+                        class="dugme dugme-cizgi"
+                        href="https://t.me/ncdtoptan"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >Kanalda gör</a>
+                      <button type="button" id="duvar-dialog-3d" class="dugme dugme-cizgi">3D askıda gör</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <!-- 04 · TOPTAN MASASI (3D Koli/Palet + Etkileşimli Seri Tablosu) -->
+      <section id="sayfa-toptan" class="sayfa-gorunum sayfa-toptan" data-sayfa="toptan" aria-labelledby="toptan-baslik" hidden>
+        <div id="toptan" class="bolum bolum-toptan">
+          <div class="toptan-duzen">
+            <div id="toptan-sahne-alani" class="toptan-sahne-alani" aria-label="Canlı 3D koli ve palet görünümü">
+              <div class="toptan-sahne-alt">
+                <div class="toptan-sahne-sayilar">
+                  <span><strong id="toptan-sahne-seri" data-koli-sayi>0</strong> seri</span>
+                  <span><strong id="toptan-sahne-parca" data-koli-parca>0</strong> parça</span>
+                </div>
+                <button type="button" class="dugme dugme-ana toptan-sahne-git" data-git="siparis">
+                  <span>Sipariş fişi ve Excel</span>
+                  <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="toptan-masa-sarici">
+              <div class="toptan-yapiskan">
+                <div class="toptan-masa">
+              <div class="toptan-ust">
+                <div class="toptan-baslik-blok">
+                  <h2 id="toptan-baslik">Toptan masası.</h2>
+                  <p class="toptan-alt-yazi">Rengi seç, seriyi yaz. Hazırlanan liste sipariş fişine aktarılır.</p>
+                </div>
+
+                <div class="toptan-sekmeler" role="tablist" aria-label="Toptan masası görünümü">
+                  <button
+                    type="button"
+                    id="toptan-sekme-tablo"
+                    class="toptan-sekme"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="toptan-panel-tablo"
+                  >Seri tablosu</button>
+                  <button
+                    type="button"
+                    id="toptan-sekme-doldur"
+                    class="toptan-sekme"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="toptan-panel-doldur"
+                    tabindex="-1"
+                  >Dükkânımı doldur</button>
+                </div>
+              </div>
+
+              <div
+                id="toptan-panel-tablo"
+                class="toptan-panel toptan-panel-tablo"
+                role="tabpanel"
+                aria-labelledby="toptan-sekme-tablo"
+              >
+                <div id="toptan-kategoriler" class="toptan-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
+
+                <div class="toptan-tablo-sarici">
+                  <table class="toptan-tablo">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="toptan-th-model">Model</th>
+                        <th scope="col" class="toptan-th-renk">Renk ve seri</th>
+                        <th scope="col" class="toptan-th-parca">Parça</th>
+                      </tr>
+                    </thead>
+                    <tbody id="toptan-tablo-govde"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div
+                id="toptan-panel-doldur"
+                class="toptan-panel toptan-panel-doldur"
+                role="tabpanel"
+                aria-labelledby="toptan-sekme-doldur"
+                hidden
+              >
+                <div class="doldur-govde">
+                  <div class="doldur-aski-blok">
+                    <div class="doldur-aski-ust">
+                      <label class="doldur-etiket" for="doldur-aski-girdi">Kaç askın var?</label>
+                      <div class="doldur-aski-sayi-kutu">
+                        <input
+                          type="number"
+                          id="doldur-aski-girdi"
+                          class="doldur-aski-girdi"
+                          min="12"
+                          max="600"
+                          step="6"
+                          value="120"
+                          inputmode="numeric"
+                        >
+                        <span class="doldur-aski-birim">askı</span>
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      id="doldur-aski-kaydirici"
+                      class="seri-kaydirici doldur-kaydirici"
+                      min="12"
+                      max="600"
+                      step="6"
+                      value="120"
+                      aria-label="Askı sayısı"
+                    >
+                    <div id="doldur-aski-sira" class="doldur-aski-sira" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="doldur-tip-blok">
+                    <span class="doldur-etiket">Dükkân tipi</span>
+                    <div id="doldur-tipler" class="doldur-tipler" role="group" aria-label="Dükkân tipi"></div>
+                  </div>
+
+                  <div class="doldur-sonuc-blok">
+                    <div id="doldur-ozet" class="doldur-ozet"></div>
+                    <div id="doldur-serit" class="doldur-serit"></div>
+                  </div>
+                </div>
+
+                <div class="doldur-eylemler">
+                  <button type="button" id="doldur-baska" class="dugme dugme-cizgi">Başka öner</button>
+                  <button type="button" id="doldur-koy" class="dugme dugme-ana">Bu öneriyi masaya koy</button>
+                  <button type="button" id="doldur-ekle" class="dugme dugme-cizgi" hidden>Fişe ekle</button>
+                </div>
+              </div>
+
+              <div class="toptan-alt">
+                <div class="toptan-toplam-satir">
+                  <div class="toptan-sayilar">
+                    <div class="toptan-sayi-kutu">
+                      <strong id="toptan-seri-sayi" class="toptan-rakam">0</strong>
+                      <span>seri</span>
+                    </div>
+                    <div class="toptan-sayi-kutu">
+                      <strong id="toptan-parca-sayi" class="toptan-rakam">0</strong>
+                      <span>parça</span>
+                    </div>
+                    <div class="toptan-sayi-kutu">
+                      <strong id="toptan-model-sayi" class="toptan-rakam">0</strong>
+                      <span>model</span>
+                    </div>
+                  </div>
+
+                  <div class="toptan-alt-eylemler">
+                    <button type="button" id="toptan-temizle" class="cizgi-dugme" disabled>Temizle</button>
+                    <button type="button" id="toptan-fise-gec" class="dugme dugme-ana" data-git="siparis">Fişe geç</button>
+                  </div>
+                </div>
+
+                <div id="toptan-beden-grafik" class="toptan-beden-grafik" aria-label="Beden dağılımı"></div>
+
+                <p class="toptan-not">Fiyat ve stok WhatsApp'ta netleşir.</p>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 · KOMBİN (3D Kombin ve Raf Görünümü) -->
+      <section id="sayfa-kombin" class="sayfa-gorunum sayfa-kombin" data-sayfa="kombin" aria-labelledby="kombin-baslik" hidden>
+        <div id="kombin" class="bolum bolum-kombin">
+          <div class="bolum-ic kombin-ic">
+            <div id="kombin-panel" class="panel kombin-panel">
+              <div class="kombin-baslik-satir">
+                <h2 id="kombin-baslik">Kombini kur, rafını doldur.</h2>
+                <button type="button" id="kombin-karistir" class="cizgi-dugme kombin-karistir">Karıştır</button>
+              </div>
+
+              <div class="kombin-parca">
+                <div class="alan-ust">
+                  <span class="alan-etiket">Üst</span>
+                  <strong id="kombin-ust-renk-ad" class="alan-deger">Bordo</strong>
+                </div>
+                <div class="kombin-secici-satir">
+                  <button type="button" id="ust-onceki" class="ok-dugme" aria-label="Önceki üst ürün">‹</button>
+                  <span id="kombin-ust-ad" class="kombin-urun-ad">Yanı büzgülü modal bluz</span>
+                  <button type="button" id="ust-sonraki" class="ok-dugme" aria-label="Sonraki üst ürün">›</button>
+                </div>
+                <div id="kombin-ust-renkler" class="renk-grup" role="radiogroup" aria-label="Üst ürün rengi"></div>
+              </div>
+
+              <div class="kombin-parca">
+                <div class="alan-ust">
+                  <span class="alan-etiket">Alt</span>
+                  <strong id="kombin-alt-renk-ad" class="alan-deger">Siyah</strong>
+                </div>
+                <div class="kombin-secici-satir">
+                  <button type="button" id="alt-onceki" class="ok-dugme" aria-label="Önceki alt ürün">‹</button>
+                  <span id="kombin-alt-ad" class="kombin-urun-ad">Modal düz palazzo pantolon</span>
+                  <button type="button" id="alt-sonraki" class="ok-dugme" aria-label="Sonraki alt ürün">›</button>
+                </div>
+                <div id="kombin-alt-renkler" class="renk-grup" role="radiogroup" aria-label="Alt ürün rengi"></div>
+              </div>
+
+              <div class="kombin-gorunum-grup" role="group" aria-label="Görünüm seçimi">
+                <button type="button" id="gorunum-aski" class="cizgi-dugme" data-gorunum="aski" aria-pressed="true">
+                  Askıda
+                </button>
+                <button type="button" id="gorunum-raf" class="cizgi-dugme" data-gorunum="raf" aria-pressed="false">
+                  Rafta
+                </button>
+              </div>
+
+              <div id="kombin-raf-ayar" class="kombin-raf-ayar">
+                <div class="alan-ust">
+                  <label class="alan-etiket" for="kombin-seri-kaydirici">Seri adedi</label>
+                  <strong id="kombin-seri-deger" class="alan-deger">3 seri</strong>
+                </div>
+                <input
+                  type="range"
+                  id="kombin-seri-kaydirici"
+                  class="seri-kaydirici"
+                  min="1"
+                  max="8"
+                  step="1"
+                  value="3"
+                >
+              </div>
+
+              <button type="button" id="kombin-ekle" class="dugme dugme-ana dugme-tam">Kombini koliye ekle</button>
+              <p class="kucuk-not">Askı ve raf görünümü temsilidir. Fiyat ve stok WhatsApp'ta netleşir.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 · SİPARİŞ FİŞİ VE SHOWROOM İLETİŞİM -->
+      <section id="sayfa-siparis" class="sayfa-gorunum sayfa-siparis" data-sayfa="siparis" aria-labelledby="koli-baslik" hidden>
+        <div class="sayfa-siparis-izgara">
+          <div id="koli" class="bolum bolum-koli">
+            <div class="bolum-ic koli-ic">
+              <div id="koli-panel" class="panel koli-panel koli-fis">
+                <div class="fis-ust">
+                  <span class="fis-marka">NCD Collection</span>
+                  <time id="koli-tarih" class="fis-tarih"></time>
+                </div>
+                <h2 id="koli-baslik">Sipariş fişi</h2>
+
+                <div id="koli-bos" class="koli-bos">
+                  <p>Fişiniz boş. Askıdan, katalogdan ya da toptan masasından seri ekleyin.</p>
+                  <button type="button" class="dugme dugme-cizgi" data-git="toptan">Toptan masasına geç</button>
+                </div>
+
+                <ul id="koli-liste" class="koli-liste" hidden></ul>
+
+                <div id="koli-toplam-satir" class="koli-toplam-satir" hidden>
+                  <span>Toplam</span>
+                  <strong id="koli-toplam-deger">0 seri, 0 parça</strong>
+                </div>
+
+                <div id="koli-beden-ozet" class="koli-beden-ozet" hidden></div>
+
+                <a
+                  id="koli-whatsapp"
+                  class="dugme dugme-ana dugme-tam dugme-buyuk"
+                  href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >WhatsApp'tan bilgi al</a>
+
+                <div class="ikili-eylem">
+                  <button type="button" id="koli-excel" class="dugme dugme-cizgi" disabled>Excel dosyası indir (.xlsx)</button>
+                  <a
+                    id="koli-telegram"
+                    class="dugme dugme-cizgi"
+                    href="https://t.me/ncdtoptan"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Telegram kanalına geç</a>
+                </div>
+
+                <p id="koli-bildirim" class="koli-bildirim" role="status" aria-live="polite"></p>
+
+                <p class="kucuk-not">
+                  Telegram kanalına liste gönderilemez, sipariş WhatsApp'tan alınır. Fiyat ve stok WhatsApp'ta netleşir.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="iletisim" class="bolum bolum-iletisim" aria-label="Showroom iletişim">
+            <div class="iletisim-ic">
+              <div class="iletisim-ust">
+                <a id="iletisim-telefon" class="iletisim-telefon" href="tel:+905444877334">0544 487 73 34</a>
+                <address id="iletisim-adres" class="iletisim-adres">
+                  Beştelsiz Mah. 110. Sk. No: 12 B, Zeytinburnu / İstanbul
+                </address>
+              </div>
+
+              <div class="iletisim-baglantilar">
+                <a
+                  id="iletisim-harita"
+                  href="https://www.google.com/maps/search/?api=1&query=Be%C5%9Ftelsiz%20Mah.%20110.%20Sk.%20No%2012%20B%20Zeytinburnu%20%C4%B0stanbul"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Haritada aç</a>
+                <a
+                  data-whatsapp-baglanti
+                  href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >WhatsApp</a>
+                <a
+                  id="iletisim-telegram"
+                  href="https://t.me/ncdtoptan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Telegram</a>
+                <a
+                  id="iletisim-instagram"
+                  href="https://www.instagram.com/ncdtekstil/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Instagram</a>
+              </div>
+
+              <div class="iletisim-alt">
+                <svg class="iletisim-logo" viewBox="24 196 626 286" role="img" aria-label="NCD Collection">
+                  <g fill="currentColor">
+                    <path d="M31 377V291A87 88 0 0 1 205 291V377Q167 373 167 340V291A49 50 0 0 0 69 291V340Q69 373 31 377Z" />
+                    <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
+                    <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
+                  </g>
+                  <path fill="#B91C22" d="M33 416H643V475H33Z" />
+                  <text
+                    x="338"
+                    y="458"
+                    fill="#F4F2EE"
+                    font-family="'Sofia Sans Extra Condensed Variable', sans-serif"
+                    font-size="40"
+                    font-weight="700"
+                    text-anchor="middle"
+                    textLength="520"
+                    lengthAdjust="spacing"
+                  >COLLECTION</text>
+                </svg>
+                <span class="iletisim-sehir">Zeytinburnu, İstanbul</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="mobil-alt-cubuk" aria-label="Hızlı sipariş çubuğu">
+      <button type="button" class="alt-koli-dugme" data-git="siparis">
+        Koli (<span data-koli-sayi>0</span>)
+      </button>
+      <a
+        class="alt-whatsapp"
+        data-whatsapp-baglanti
+        href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+        target="_blank"
+        rel="noopener noreferrer"
+      >WhatsApp</a>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
