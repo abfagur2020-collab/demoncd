@@ -227,13 +227,23 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     gorselSarici.className = 'duvar-kart-gorsel-sarici';
 
     const img = document.createElement('img');
-    img.className = 'duvar-kart-gorsel';
+    img.className = 'duvar-kart-gorsel duvar-kart-gorsel-ana';
     img.src = gorselYol(urun.foto, true);
     img.alt = `${urun.kod} ${urun.ad}`;
     img.loading = 'lazy';
     img.decoding = 'async';
-
     gorselSarici.appendChild(img);
+
+    if (urun.foto2) {
+      const img2 = document.createElement('img');
+      img2.className = 'duvar-kart-gorsel duvar-kart-gorsel-ikinci';
+      img2.src = gorselYol(urun.foto2, true);
+      img2.alt = '';
+      img2.loading = 'lazy';
+      img2.decoding = 'async';
+      gorselSarici.appendChild(img2);
+      gorselSarici.classList.add('cift-gorsel');
+    }
 
     const bilgi = document.createElement('div');
     bilgi.className = 'duvar-kart-bilgi';
@@ -247,10 +257,29 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
     ustSatir.appendChild(kodEl);
 
-    const ucB = document.createElement('span');
+    const ucB = document.createElement('button');
+    ucB.type = 'button';
     ucB.className = 'duvar-kart-3d-isaret';
     ucB.textContent = '3D';
+    ucB.setAttribute('aria-label', `${urun.kod} ${urun.ad} modelini 3D askıda aç`);
+    ucB.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const renkSec = seciliHizliRenk || urun.renkler[0];
+      depo.yaz({ urun: urun.id, renk: renkSec });
+      askidaGoster?.(urun.id, renkSec);
+    });
     ustSatir.appendChild(ucB);
+
+    const kumasId = urun.detay?.kumas;
+    if (kumasId) {
+      const kumasChip = document.createElement('span');
+      kumasChip.className = 'duvar-kumas-etiket';
+      kumasChip.textContent = KUMAS_ETIKET[kumasId] || kumasId;
+      bilgi.appendChild(ustSatir);
+      bilgi.appendChild(kumasChip);
+    } else {
+      bilgi.appendChild(ustSatir);
+    }
 
     const adEl = document.createElement('h3');
     adEl.className = 'duvar-kart-ad';
@@ -305,7 +334,6 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     seriEl.className = 'duvar-kart-seri';
     seriEl.textContent = `${seriYazi(urun)}, ${seriParca(urun)} parça`;
 
-    bilgi.appendChild(ustSatir);
     bilgi.appendChild(adEl);
     bilgi.appendChild(renklerEl);
     bilgi.appendChild(seriEl);

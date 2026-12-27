@@ -15,7 +15,7 @@ export function koliPaneliKur() {
   const excelDugme = document.getElementById('koli-excel') || document.getElementById('siparis-excel');
   const yazdirDugme = document.getElementById('koli-yazdir');
   const kopyalaDugme = document.getElementById('koli-kopyala');
-  const bildirimEl = document.getElementById('koli-bildirim');
+  const bildirimEl = document.getElementById('koli-durum');
   const aliciFirmaEl = document.getElementById('alici-firma');
   const aliciSehirEl = document.getElementById('alici-sehir');
   const aliciTeslimatEl = document.getElementById('alici-teslimat');
@@ -59,14 +59,59 @@ export function koliPaneliKur() {
 
   let bildirimZamanlayici = null;
 
+  function toastGoster(mesaj) {
+    if (!mesaj) return;
+    let toast = document.getElementById('koli-bildirim');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'koli-bildirim';
+      toast.className = 'koli-bildirim-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.classList.add('koli-bildirim-toast');
+    toast.hidden = false;
+    while (toast.firstChild) toast.removeChild(toast.firstChild);
+
+    const metinSpan = document.createElement('span');
+    metinSpan.textContent = mesaj;
+    toast.appendChild(metinSpan);
+
+    const gitBtn = document.createElement('button');
+    gitBtn.type = 'button';
+    gitBtn.className = 'koli-toast-git';
+    gitBtn.textContent = 'Fişe git';
+    gitBtn.addEventListener('click', () => {
+      toast.hidden = true;
+      window.dispatchEvent(new CustomEvent('ncd:git', { detail: { gorunum: 'siparis' } }));
+      const siparisTetik = document.querySelector('[data-git="siparis"]');
+      siparisTetik?.click();
+    });
+    toast.appendChild(gitBtn);
+
+    clearTimeout(toastZamanlayici);
+    toastZamanlayici = setTimeout(() => {
+      toast.hidden = true;
+    }, 3200);
+  }
+
+  let toastZamanlayici = null;
+  let oncekiKoliSayi = null;
+
   function bildirimGoster(metin) {
-    if (!bildirimEl) return;
-    bildirimEl.textContent = metin;
-    if (bildirimZamanlayici) clearTimeout(bildirimZamanlayici);
-    bildirimZamanlayici = setTimeout(() => {
-      bildirimEl.textContent = '';
-      bildirimZamanlayici = null;
-    }, 3500);
+    if (bildirimEl) {
+      bildirimEl.textContent = metin;
+      bildirimEl.hidden = false;
+      if (bildirimZamanlayici) clearTimeout(bildirimZamanlayici);
+      bildirimZamanlayici = setTimeout(() => {
+        bildirimEl.textContent = '';
+        if (bildirimEl.classList.contains('koli-bildirim-toast')) {
+          bildirimEl.hidden = true;
+        }
+        bildirimZamanlayici = null;
+      }, 3500);
+    }
   }
 
   async function excelTetikle(dugme) {
@@ -310,18 +355,33 @@ export function koliPaneliKur() {
 
     waBaglantilariniGuncelle(koli);
 
+    const aliciFormEl = document.querySelector('.alici-bilgi-form');
+    if (aliciFormEl) aliciFormEl.hidden = bos;
+
     if (excelDugme) {
+      excelDugme.hidden = bos;
       excelDugme.disabled = bos;
     }
     if (ekstraExcel && ekstraExcel !== excelDugme) {
+      ekstraExcel.hidden = bos;
       ekstraExcel.disabled = bos;
     }
     if (yazdirDugme) {
+      yazdirDugme.hidden = bos;
       yazdirDugme.disabled = bos;
     }
     if (kopyalaDugme) {
+      kopyalaDugme.hidden = bos;
       kopyalaDugme.disabled = bos;
     }
+
+    if (oncekiKoliSayi !== null && ozet.seri > oncekiKoliSayi) {
+      const fark = ozet.seri - oncekiKoliSayi;
+      if (document.body.dataset.gorunum !== 'siparis') {
+        toastGoster(`+${fark} seri koliye eklendi`);
+      }
+    }
+    oncekiKoliSayi = ozet.seri;
   }
 
   ciz(depo.al().koli);

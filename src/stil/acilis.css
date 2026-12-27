@@ -150,13 +150,18 @@
   position: relative;
   z-index: 3;
   width: 100%;
+  height: 100%;
   max-width: var(--max-genislik);
   margin: 0 auto;
-  padding: calc(var(--ust-boy) + 2rem) var(--kenar) clamp(2.5rem, 6vh, 4.5rem);
+  padding: calc(var(--ust-boy) + 2rem) var(--kenar) clamp(1.5rem, 3.5vh, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .kapak-metin {
-  max-width: min(500px, 44vw);
+  margin-block: auto;
+  max-width: min(560px, 48vw);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -177,13 +182,13 @@
 }
 
 .kapak-baslik {
-  font-family: var(--baslik-yazi);
-  font-size: clamp(2.9rem, 5.4vw, 5.15rem);
-  font-weight: 800;
-  line-height: 0.92;
+  font-family: var(--serif-yazi);
+  font-size: clamp(2.85rem, 5.2vw, 4.9rem);
+  font-weight: 500;
+  line-height: 0.99;
   letter-spacing: -0.02em;
   color: var(--murekkep);
-  text-transform: uppercase;
+  text-transform: none;
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -227,7 +232,51 @@
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--ikincil);
-  max-width: 44ch;
+  max-width: none;
+  white-space: nowrap;
+}
+
+.kapak-bolumler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(20, 19, 18, 0.14);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.6s ease 0.58s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.58s;
+}
+
+.kapak-sahne.acik .kapak-bolumler {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.kapak-sahne.aninda .kapak-bolumler {
+  transition: none;
+}
+
+.kapak-bolum-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-family: var(--metin-yazi);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--murekkep);
+  border-bottom: 1px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.kapak-bolum-link:hover {
+  color: var(--vurgu);
+  border-bottom-color: var(--vurgu);
+}
+
+.kapak-bolum-link:hover .kapak-ok-ikon {
+  transform: translate3d(3px, 0, 0);
 }
 
 /* 3. Sol Çizgili Açılır Gezinme Çekmecesi (#yan-cekmece) */
@@ -254,9 +303,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: var(--yuzey);
-  color: var(--murekkep);
-  border-right: 1px solid var(--cizgi);
+  background-color: var(--murekkep);
+  color: var(--zemin);
+  border-right: 1px solid rgba(244, 242, 238, 0.12);
   transform: translate3d(-100%, 0, 0);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -267,20 +316,24 @@
   transform: translate3d(0, 0, 0);
 }
 
+.yan-cekmece :focus-visible {
+  outline-color: var(--zemin);
+}
+
 .cekmece-ust {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: var(--ust-boy);
   padding: 0 1.25rem 0 1.5rem;
-  border-bottom: 1px solid var(--cizgi);
+  border-bottom: 1px solid rgba(244, 242, 238, 0.14);
   flex-shrink: 0;
 }
 
 .cekmece-baslik {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ikincil);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: rgba(244, 242, 238, 0.7);
 }
 
 .cekmece-kapat-dugme {
@@ -290,7 +343,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--murekkep);
+  color: var(--zemin);
   transition: opacity 0.16s ease, transform 0.14s ease;
 }
 
@@ -310,57 +363,69 @@
 }
 
 .cekmece-baglanti {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 1rem;
   padding: 0.95rem 1.5rem;
-  border-bottom: 1px solid var(--cizgi);
-  color: var(--murekkep);
+  border-bottom: 1px solid rgba(244, 242, 238, 0.14);
+  color: rgba(244, 242, 238, 0.9);
   transition: background-color 0.16s ease, color 0.16s ease, padding-left 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cekmece-baglanti:first-child {
-  border-top: 1px solid var(--cizgi);
+  border-top: 1px solid rgba(244, 242, 238, 0.14);
 }
 
 .cekmece-baglanti:hover {
-  background-color: var(--zemin);
+  background-color: rgba(244, 242, 238, 0.06);
+  color: var(--beyaz);
   padding-left: 1.75rem;
 }
 
 .cekmece-baglanti[aria-current='page'] {
-  color: var(--vurgu);
-  background-color: rgba(106, 21, 48, 0.04);
+  color: var(--beyaz);
+  background-color: rgba(185, 55, 94, 0.14);
+}
+
+.cekmece-baglanti[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: #B9375E;
 }
 
 .cekmece-sira {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--ikincil);
+  color: rgba(244, 242, 238, 0.6);
   min-width: 1.5rem;
 }
 
 .cekmece-baglanti[aria-current='page'] .cekmece-sira {
-  color: var(--vurgu);
+  color: #E2A2B4;
 }
 
 .cekmece-etiket {
-  font-family: var(--baslik-yazi);
-  font-size: 1.65rem;
-  font-weight: 700;
+  font-family: var(--serif-yazi);
+  font-size: 1.72rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: 1;
-  text-transform: uppercase;
+  line-height: 1.05;
+  text-transform: none;
 }
 
 .cekmece-alt {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1.4rem 1.5rem 1.75rem;
-  border-top: 1px solid var(--cizgi);
-  background-color: var(--zemin);
+  padding: 1.4rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(244, 242, 238, 0.14);
+  background-color: #0E0D0C;
   flex-shrink: 0;
 }
 
@@ -368,27 +433,28 @@
   font-style: normal;
   font-size: 0.86rem;
   line-height: 1.45;
-  color: var(--ikincil);
+  color: rgba(244, 242, 238, 0.74);
 }
 
 .cekmece-iletisim-linkler {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .cekmece-iletisim-linkler a {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  color: var(--murekkep);
-  transition: color 0.16s ease;
+  min-height: 34px;
+  color: var(--zemin);
+  transition: opacity 0.16s ease;
 }
 
 .cekmece-iletisim-linkler a:hover {
-  color: var(--vurgu);
+  opacity: 0.75;
 }
 
 .cekmece-sosyal {
@@ -396,13 +462,13 @@
   flex-wrap: wrap;
   gap: 1.1rem;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--cizgi);
+  border-top: 1px solid rgba(244, 242, 238, 0.14);
   font-size: 0.86rem;
-  color: var(--ikincil);
+  color: rgba(244, 242, 238, 0.72);
 }
 
 .cekmece-sosyal a:hover {
-  color: var(--murekkep);
+  color: var(--beyaz);
 }
 
 /* 4. Sipariş Fişi + İletişim İki Sütunlu Yerleşim (#sayfa-siparis) */
@@ -544,26 +610,44 @@
   }
 
   .kapak-icerik {
-    padding: calc(var(--ust-boy) + 1rem) var(--kenar) clamp(2.25rem, 6svh, 3.5rem);
+    padding: calc(var(--ust-boy) + 1rem) var(--kenar) clamp(1.25rem, 4svh, 2rem);
+    justify-content: flex-end;
+    gap: 1rem;
   }
 
   .kapak-metin {
+    margin-block: 0;
     max-width: 100%;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
 
   .kapak-baslik {
-    font-size: clamp(2.65rem, 11vw, 3.7rem);
+    font-size: clamp(2.55rem, 10.5vw, 3.6rem);
   }
 
   .kapak-aciklama {
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     max-width: 34ch;
+  }
+
+  .kapak-guven-serit {
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+
+  .kapak-bolumler {
+    gap: 0 1.15rem;
+    padding-top: 0.4rem;
+  }
+
+  .kapak-bolum-link {
+    font-size: 0.86rem;
+    min-height: 44px;
   }
 
   .sayfa-siparis-izgara {
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: calc(var(--alt-cubuk-boy) + 2.5rem);
+    padding-bottom: calc(var(--alt-cubuk-boy) + env(safe-area-inset-bottom, 0px) + 2.5rem);
   }
 
   .sayfa-siparis-izgara .bolum-iletisim {
@@ -604,6 +688,11 @@
   }
 
   .kapak-metin {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .kapak-bolumler {
     opacity: 1 !important;
     transform: none !important;
   }

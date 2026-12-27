@@ -276,21 +276,23 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px dashed var(--cizgi, rgba(20, 19, 18, 0.24));
+  margin: -1.75rem -1.65rem 0.5rem;
+  padding: 1rem 1.65rem;
+  background-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
 }
 
 .fis-marka {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.2rem;
+  font-family: var(--serif-yazi, var(--baslik-yazi));
+  font-weight: 600;
+  font-size: 1.15rem;
   letter-spacing: 0.04em;
-  color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
 }
 
 .fis-tarih {
-  font-size: 0.88rem;
-  color: var(--ikincil, #5C5854);
+  font-size: 0.86rem;
+  color: rgba(244, 242, 238, 0.76);
 }
 
 .koli-bos {
@@ -477,13 +479,62 @@
 .alici-bilgi-form input,
 .alici-bilgi-form select {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.45rem 0.65rem;
   background-color: var(--zemin, #F4F2EE);
   color: var(--murekkep);
   border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.24));
   font-family: inherit;
   font-size: 0.9rem;
+}
+
+.alici-bilgi-form select {
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23141312' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.koli-bildirim-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.9rem 0.65rem 1.15rem;
+  background-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
+  border: 1px solid rgba(244, 242, 238, 0.18);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: toastGir 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.koli-toast-git {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(244, 242, 238, 0.45);
+  color: var(--zemin, #F4F2EE);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@keyframes toastGir {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 800px) {
+  .koli-bildirim-toast {
+    bottom: calc(var(--alt-cubuk-boy) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  }
 }
 
 @media (max-width: 600px) {
@@ -548,6 +599,19 @@
     border-top: 1px solid #000 !important;
     padding: 1rem 0 0 !important;
     margin-top: 1.5rem !important;
+  }
+
+  .fis-ust {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 0 0.75rem !important;
+    padding: 0 0 0.5rem !important;
+    border-bottom: 1.5px solid #000000 !important;
+  }
+
+  .fis-marka,
+  .fis-tarih {
+    color: #000000 !important;
   }
 
   .iletisim-adres,

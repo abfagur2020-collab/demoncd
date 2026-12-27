@@ -156,12 +156,15 @@ export function askiKatalogKur({ sahneAl }) {
   const detailColorNameEl = document.getElementById('detail-color-name');
   const detailSwatchesEl = document.getElementById('detail-swatches');
   const detailBakisBtns = document.querySelectorAll('#detail-bakis [data-bak]');
+  const detailSifirlaBtn = document.getElementById('detail-sifirla');
   const detailMod3dBtn = document.getElementById('detail-mod-3d');
   const detailModFotoBtn = document.getElementById('detail-mod-foto');
+  const detailGorunumSecimEl = document.querySelector('.detail-gorunum-secim');
   const detailFotoKutuEl = document.getElementById('detail-foto-kutu');
   const detailFotoImgEl = document.getElementById('detail-foto-img');
   const detailFotoSecimEl = document.getElementById('detail-foto-secim');
   const detailSeriesTableEl = document.getElementById('detail-series-table');
+  const railYuklemeEl = document.getElementById('rail-yukleme-isaret');
   const detailQtyMinusBtn = document.getElementById('detail-qty-minus');
   const detailQtyInput = document.getElementById('detail-qty-input');
   const detailQtyPlusBtn = document.getElementById('detail-qty-plus');
@@ -289,6 +292,7 @@ export function askiKatalogKur({ sahneAl }) {
     if (stageEl) stageEl.dataset.mode = mod;
     if (railHudEl) railHudEl.hidden = mod === 'detail';
     if (detailPanelEl) detailPanelEl.hidden = mod !== 'detail';
+    if (detailGorunumSecimEl) detailGorunumSecimEl.hidden = mod !== 'detail';
     if (backBtn) backBtn.hidden = mod !== 'detail';
     if (collectionLabelEl) collectionLabelEl.hidden = mod === 'detail';
     if (mod === 'detail') {
@@ -594,6 +598,30 @@ export function askiKatalogKur({ sahneAl }) {
     });
   });
 
+  detailSifirlaBtn?.addEventListener('click', () => {
+    bakisGuncelle('on');
+    sahneAl()?.bak('on');
+  });
+
+  // İlk sürüklemeden sonra etkileşim ipucunu sessizce gizle
+  const tuvalEl = document.getElementById('sahne');
+  tuvalEl?.addEventListener(
+    'pointerdown',
+    () => {
+      dragHintEl?.classList.add('gizli');
+    },
+    { once: true, passive: true }
+  );
+
+  // Hero bölüm linklerinden gelen kategori ön-seçimi
+  window.addEventListener('ncd:kategori', (e) => {
+    const katId = e.detail?.kategoriId || e.detail?.kategori || e.detail;
+    if (typeof katId === 'string' && katId) {
+      modUygula('rail');
+      kategoriSec(katId, true);
+    }
+  });
+
   detailQtyMinusBtn?.addEventListener('click', () => seriYaz(seriAdet - 1));
   detailQtyPlusBtn?.addEventListener('click', () => seriYaz(seriAdet + 1));
   detailQtyInput?.addEventListener('change', () => seriYaz(detailQtyInput.value));
@@ -675,7 +703,11 @@ export function askiKatalogKur({ sahneAl }) {
           bilgiIleEsitle({ id: info.activeId, index: info.index, total: info.total });
         }
       },
-      onQueueState() {},
+      onQueueState(state) {
+        if (!railYuklemeEl) return;
+        const hazir = Boolean(state?.ready);
+        railYuklemeEl.hidden = hazir;
+      },
     },
   };
 }

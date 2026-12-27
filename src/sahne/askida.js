@@ -1296,6 +1296,16 @@ export class AskidaSahne {
     return icerik;
   }
 
+  _ariaEtiketGuncelle(urun, renkId) {
+    if (!this.tuval || typeof this.tuval.setAttribute !== 'function') return;
+    if (!urun) return;
+    const renkAd = renkBul(renkId)?.ad || renkId || '';
+    const etiket = renkAd
+      ? `NCD Collection 3D askı: ${urun.ad}, ${renkAd}`
+      : `NCD Collection 3D askı: ${urun.ad}`;
+    this.tuval.setAttribute('aria-label', etiket);
+  }
+
   _slotRenkUygula(slot, urun, renkId) {
     const icerik = slot.icerik;
     if (!icerik) return;
@@ -1382,6 +1392,9 @@ export class AskidaSahne {
     icerik.renkId = renk;
     slot.renkId = renk;
     this.renkTercihleri.set(urun.id, renk);
+    if (slot.offset === 0 || this.mod === 'detail') {
+      this._ariaEtiketGuncelle(urun, renk);
+    }
   }
 
   _aktifSlotAraligi() {
@@ -1502,6 +1515,7 @@ export class AskidaSahne {
     const merkezUrun = this.aktifListe[temizIdx];
     const merkezRenk = this._renkSec(merkezUrun, renk);
     this.seciliUrun = { id: merkezUrun.id, renk: merkezRenk };
+    this._ariaEtiketGuncelle(merkezUrun, merkezRenk);
     this._hedefleriHesapla();
   }
 
@@ -1585,6 +1599,7 @@ export class AskidaSahne {
     const merkezUrun = this.aktifListe[this.aktifIndeks];
     const merkezRenk = this._renkSec(merkezUrun, renkId);
     this.seciliUrun = { id: merkezUrun.id, renk: merkezRenk };
+    this._ariaEtiketGuncelle(merkezUrun, merkezRenk);
     this._hedefleriHesapla();
   }
 
@@ -1671,8 +1686,8 @@ export class AskidaSahne {
       }
     } else {
       const cift = [
-        { u: ustUrun, r: this.kombinUst?.renk, x: -0.52 },
-        { u: altUrun, r: this.kombinAlt?.renk, x: 0.52 },
+        { u: ustUrun, r: this.kombinUst?.renk, x: this._mobil ? -0.40 : -0.52 },
+        { u: altUrun, r: this.kombinAlt?.renk, x: this._mobil ? 0.40 : 0.52 },
       ];
       for (let i = 0; i < this.kombinSlotlar.length; i += 1) {
         const slot = this.kombinSlotlar[i];
@@ -1707,12 +1722,12 @@ export class AskidaSahne {
       const pBoyY = Math.max(0.14, this.paletSahnesi?.boyut?.y || 0.14);
       const merkezY = pBoyY * 0.42;
       if (dikeyEkran) {
-        // Mobil: üstte küçük 3D palet/koli önizlemesi, altta tablo
-        const zMesafe = MathUtils.clamp(2.8 + pBoyX * 1.1 + pBoyY * 0.55, 3.6, 5.8);
-        this.kamKonumHedef.set(0.45, merkezY + 0.95, zMesafe);
-        this.kamBakHedef.set(0, merkezY, 0);
+        // Mobil: kompakt 210px üst pencere içinde palet + kutular sayaç çubuğunun ÜSTÜNDE net görünür
+        const zMesafe = MathUtils.clamp(2.45 + pBoyX * 1.05 + pBoyY * 0.55, 3.3, 5.2);
+        this.kamKonumHedef.set(0.62, merkezY + 0.88, zMesafe);
+        this.kamBakHedef.set(0, merkezY - 0.14, 0);
         this.kaydirXHedef = 0;
-        this.kaydirYHedef = 0.28;
+        this.kaydirYHedef = 0.20;
       } else {
         // Masaüstü: sol %38 pencere içinde 3/4 açıyla canlı ahşap palet + düşen/yığılan karton koliler
         const zMesafe = MathUtils.clamp(2.25 + pBoyX * 0.95 + pBoyY * 0.55, 3.1, 5.4);
@@ -1734,10 +1749,11 @@ export class AskidaSahne {
 
     if (this.bolum === 'kombin') {
       if (dikeyEkran) {
-        this.kamKonumHedef.set(0, 1.60, 8.6);
-        this.kamBakHedef.set(0, 1.50, 0);
+        // Mobil: krom ray, her iki askı, NCD etiketler ve kolların tamamı temiz kenar boşluklarıyla sığar
+        this.kamKonumHedef.set(0, 1.66, 9.4);
+        this.kamBakHedef.set(0, 1.48, 0);
         this.kaydirXHedef = 0;
-        this.kaydirYHedef = 0.20;
+        this.kaydirYHedef = 0.24;
       } else {
         this.kamKonumHedef.set(0, 1.56, 6.1);
         this.kamBakHedef.set(0, 1.48, 0);
@@ -2391,10 +2407,24 @@ export class AskidaSahne {
     this.gorunumAd = temiz;
     const hedefBolum = Object.hasOwn(GORUNUM_HARITA, temiz) ? GORUNUM_HARITA[temiz] : null;
     if (hedefBolum) {
+      const bolumDegisti = hedefBolum !== this.bolum;
       this.bolum = hedefBolum;
       this.setPointerInteractive(temiz === 'aski');
       this._gorunurlukleriGuncelle();
       this._hedefleriHesapla();
+      // Görünümler arası geçişte (toptan <-> kombin <-> askı) kamerayı anında yeni hedefe oturt
+      if (bolumDegisti) {
+        this.kamKonum.copy(this.kamKonumHedef);
+        this.kamBak.copy(this.kamBakHedef);
+        this.kaydirX = this.kaydirXHedef;
+        this.kaydirY = this.kaydirYHedef;
+        this._kameraKaydirmaUygula();
+        this.kamera.position.copy(this.kamKonum);
+        this.kamera.lookAt(this.kamBak);
+        if (this.yuklendi && this.renderer && !this.baglamKayip) {
+          this.renderer.render(this.sahne, this.kamera);
+        }
+      }
       if (this.aktif) this._icBasla();
     } else {
       this.bolum = 'pasif';
@@ -2488,7 +2518,14 @@ export class AskidaSahne {
     const merkez = this.vitrinSlotlar.find((s) => s.gorunurHedef && s.offset === 0);
     if (merkez) {
       merkez.hedefYaw = this.detayAciHedef;
-      if (!this.azHareket) merkez.fiz.darbe(0.18 * Math.sign(fark || 1), 0.05, 0.15 * Math.sign(fark || 1));
+      if (yon === 'on') {
+        merkez.fiz.salX = 0;
+        merkez.fiz.velPitch = 0;
+        merkez.fiz.salZ = 0;
+        merkez.fiz.velZ = 0;
+      } else if (!this.azHareket) {
+        merkez.fiz.darbe(0.18 * Math.sign(fark || 1), 0.05, 0.15 * Math.sign(fark || 1));
+      }
     }
     this._canlandir();
   }

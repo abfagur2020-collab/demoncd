@@ -141,75 +141,99 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     sahneEtkilesiminiEsitle();
   }
 
-  function gorunumUygula(hedefId, { hashYaz = true, ilkKurulum = false } = {}) {
+  function gorunumUygula(hedefId, { hashYaz = true, ilkKurulum = false, kategoriId = null } = {}) {
     const viewId = GORUNUMLER.includes(hedefId) ? hedefId : 'ana-sayfa';
     const onceki = simdiki;
     simdiki = viewId;
 
-    document.body.dataset.gorunum = viewId;
-    document.body.dataset.tema = 'acik';
+    const uygula = () => {
+      document.body.dataset.gorunum = viewId;
+      document.body.dataset.tema = 'acik';
 
-    if (ustGorunumAdEl) {
-      ustGorunumAdEl.textContent = GORUNUM_BASLIK[viewId] || 'Ana Sayfa';
-    }
-
-    for (const bolum of sayfaBolumleri) {
-      const eslesir = bolum.dataset.sayfa === viewId;
-      bolum.hidden = !eslesir;
-      bolum.classList.toggle('aktif', eslesir);
-    }
-
-    for (const baglanti of cekmeceBaglantilari) {
-      if (baglanti.dataset.git === viewId) {
-        baglanti.setAttribute('aria-current', 'page');
-      } else {
-        baglanti.removeAttribute('aria-current');
+      if (ustGorunumAdEl) {
+        ustGorunumAdEl.textContent = GORUNUM_BASLIK[viewId] || 'Ana Sayfa';
       }
-    }
 
-    if (hashYaz) {
-      const hedefHash = `#${viewId}`;
-      if (window.location.hash !== hedefHash) {
-        try {
-          window.history.pushState(null, '', hedefHash);
-        } catch {
-          window.location.hash = hedefHash;
+      for (const bolum of sayfaBolumleri) {
+        const eslesir = bolum.dataset.sayfa === viewId;
+        bolum.hidden = !eslesir;
+        bolum.classList.toggle('aktif', eslesir);
+      }
+
+      for (const baglanti of cekmeceBaglantilari) {
+        if (baglanti.dataset.git === viewId) {
+          baglanti.setAttribute('aria-current', 'page');
+        } else {
+          baglanti.removeAttribute('aria-current');
         }
       }
-    }
+    };
 
-    if (!ilkKurulum) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }
+    const guncelleVeBildir = () => {
+      if (hashYaz) {
+        const hedefHash = `#${viewId}`;
+        if (window.location.hash !== hedefHash) {
+          try {
+            window.history.pushState(null, '', hedefHash);
+          } catch {
+            window.location.hash = hedefHash;
+          }
+        }
+      }
 
-    const s = sahneAl?.();
-    if (s && typeof s.setView === 'function') {
-      s.setView(viewId);
-    } else if (s && typeof s.setIlerleme === 'function') {
-      const eskiBolum = viewId === 'aski' ? 'vitrin' : viewId === 'kombin' ? 'kombin' : 'iletisim';
-      s.setIlerleme(eskiBolum, 0);
-    }
+      if (!ilkKurulum) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
 
-    sahneEtkilesiminiEsitle();
+      const s = sahneAl?.();
+      if (s && typeof s.setView === 'function') {
+        s.setView(viewId);
+      } else if (s && typeof s.setIlerleme === 'function') {
+        const eskiBolum = viewId === 'aski' ? 'vitrin' : viewId === 'kombin' ? 'kombin' : 'iletisim';
+        s.setIlerleme(eskiBolum, 0);
+      }
 
-    if (!ilkKurulum && onceki !== viewId) {
-      onViewChange?.({ onceki, simdiki: viewId });
-      window.dispatchEvent(
-        new CustomEvent('ncd:gorunum', {
-          detail: { onceki, simdiki: viewId },
-        })
-      );
-    }
+      sahneEtkilesiminiEsitle();
+
+      if (!ilkKurulum && onceki !== viewId) {
+        onViewChange?.({ onceki, simdiki: viewId });
+        window.dispatchEvent(
+          new CustomEvent('ncd:gorunum', {
+            detail: { onceki, simdiki: viewId },
+          })
+        );
+      }
+
+      if (kategoriId) {
+        window.dispatchEvent(
+          new CustomEvent('ncd:kategori', {
+            detail: { kategoriId, viewId },
+          })
+        );
+      }
+
+      if (!ilkKurulum && onceki !== viewId) {
+        const aktifBolum = sayfaBolumleri.find((b) => b.dataset.sayfa === viewId);
+        const baslik = aktifBolum?.querySelector('h1, h2');
+        if (baslik) {
+          if (!baslik.hasAttribute('tabindex')) baslik.setAttribute('tabindex', '-1');
+          baslik.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    uygula();
+    guncelleVeBildir();
   }
 
-  function git(viewId, { hashYaz = true } = {}) {
+  function git(viewId, { hashYaz = true, kategoriId = null } = {}) {
     const cozulmus = gorunumCoz(viewId) || 'ana-sayfa';
     if (cekmeceAcik) cekmeceKapat(false);
-    if (cozulmus === simdiki && !hashYaz) {
+    if (cozulmus === simdiki && !hashYaz && !kategoriId) {
       sahneEtkilesiminiEsitle();
       return;
     }
-    gorunumUygula(cozulmus, { hashYaz, ilkKurulum: false });
+    gorunumUygula(cozulmus, { hashYaz, ilkKurulum: false, kategoriId });
   }
 
   function bolumeGit(hedef) {
@@ -232,8 +256,9 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     if (!tetik) return;
     const hedef = tetik.dataset.git;
     if (!hedef) return;
+    const kategoriId = tetik.dataset.kategori || null;
     e.preventDefault();
-    git(hedef, { hashYaz: true });
+    git(hedef, { hashYaz: true, kategoriId });
   });
 
   document.addEventListener('keydown', (e) => {
