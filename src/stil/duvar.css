@@ -1,4 +1,4 @@
-/* #sayfa-katalog: 54 ürünlük katalog duvarı (sakin atölye zemini) */
+/* #sayfa-katalog: 54 ürünlük katalog ve B2B hızlı sipariş penceresi */
 .bolum-duvar {
   position: relative;
   z-index: 3;
@@ -10,19 +10,19 @@
 }
 
 .duvar-ic {
-  max-width: 1320px;
+  max-width: 1360px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
 .duvar-ust {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 2px solid var(--murekkep);
+  gap: 1.1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px solid var(--murekkep);
 }
 
 .duvar-baslik-satir {
@@ -30,28 +30,36 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem 2rem;
+  gap: 1rem 1.5rem;
 }
 
 .bolum-duvar h2 {
-  font-size: clamp(2.8rem, 6.2vw, 5.6rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
   color: var(--murekkep);
 }
 
 .duvar-arama-kutu {
-  flex: 0 1 320px;
-  min-width: 220px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .duvar-arama {
-  width: 100%;
-  min-height: 46px;
-  padding: 0.6rem 0.85rem;
-  background-color: #F6F4F0;
+  width: min(240px, 100%);
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  background-color: var(--yuzey, #FAF9F7);
   color: var(--murekkep);
-  border: 1px solid var(--murekkep);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
   border-radius: 0;
-  font-size: 1rem;
+  font-size: 0.94rem;
+}
+
+.duvar-arama::placeholder {
+  color: var(--ikincil, #5C5854);
 }
 
 .filtre-secim {
@@ -71,59 +79,10 @@
   cursor: pointer;
 }
 
-@media (max-width: 900px) {
-  .duvar-kategoriler {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 0.2rem;
-    max-width: 100%;
-  }
-
-  .duvar-kategoriler::-webkit-scrollbar {
-    display: none;
-  }
-
-  .duvar-renk-kare-btn {
-    min-width: 24px;
-    min-height: 24px;
-  }
-}
-
-.duvar-renk-kare-btn {
-  position: relative;
-  z-index: 2;
-  cursor: pointer;
-  border: 1px solid rgba(20, 19, 18, 0.26);
-  padding: 0;
-  transition: transform 0.12s ease, outline-color 0.12s ease;
-}
-
-.duvar-renk-kare-btn[aria-pressed='true'] {
-  outline: 2px solid var(--murekkep);
-  outline-offset: 2px;
-}
-
-.duvar-renk-kare-btn:hover {
-  transform: scale(1.12);
-}
-
-.duvar-arama::placeholder {
-  color: var(--koyu-ikincil);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .duvar-kart-gorsel-sarici {
-    animation: none;
-  }
-}
-
 .duvar-kategoriler {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .duvar-kat-dugme {
@@ -159,7 +118,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Uniform 3:4 cercevesiz galeri kartlari */
+/* 1:1 kırpmasız galeri kartları */
 .duvar-izgara {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -174,6 +133,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duvar-kart:has(.duvar-kart-ac:hover) {
+  transform: translateY(-2px);
 }
 
 .duvar-kart-ac {
@@ -193,31 +157,28 @@
 .duvar-kart-gorsel-sarici {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   flex-shrink: 0;
   overflow: hidden;
-  background: linear-gradient(90deg, #E7E4DE 0%, #EFECE7 50%, #E7E4DE 100%);
-  background-size: 200% 100%;
-  animation: duvarSkeleton 1.6s ease-in-out infinite;
-}
-
-@keyframes duvarSkeleton {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  padding: 0.35rem;
+  background-color: var(--yuzey, #FAF9F7);
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.12));
 }
 
 .duvar-kart-gorsel {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  object-fit: contain;
+  object-position: center;
+  transition: opacity 0.28s ease;
 }
 
 .duvar-kart-gorsel-ikinci {
   position: absolute;
-  inset: 0;
+  inset: 0.35rem;
+  width: calc(100% - 0.7rem);
+  height: calc(100% - 0.7rem);
   opacity: 0;
 }
 
@@ -226,19 +187,14 @@
   opacity: 1;
 }
 
-.duvar-kart:has(.duvar-kart-ac:hover) .duvar-kart-gorsel-ana,
-.duvar-kart:has(.duvar-kart-ac:focus-visible) .duvar-kart-gorsel-ana {
-  transform: scale(1.03);
-}
-
 .duvar-kart-bilgi {
   display: flex;
   flex-direction: column;
   flex: 1;
   width: 100%;
   min-width: 0;
-  gap: 0.35rem;
-  padding: 0.7rem 0 0.25rem;
+  gap: 0.32rem;
+  padding: 0.7rem 0 0.2rem;
 }
 
 .duvar-kart-ust {
@@ -253,16 +209,15 @@
 .duvar-kart-kod {
   font-family: var(--metin-yazi);
   font-weight: 700;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.94rem;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
   line-height: 1.1;
   color: var(--murekkep);
-  min-width: 0;
 }
 
 .duvar-kumas-etiket {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--ikincil, #5C5854);
   line-height: 1.2;
 }
@@ -275,9 +230,9 @@
   justify-content: center;
   flex-shrink: 0;
   white-space: nowrap;
-  min-height: 28px;
-  min-width: 36px;
-  font-size: 0.74rem;
+  min-height: 30px;
+  min-width: 38px;
+  font-size: 0.75rem;
   font-weight: 600;
   padding: 0.14rem 0.45rem;
   border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
@@ -297,7 +252,7 @@
 .duvar-kart-ad {
   font-family: var(--metin-yazi);
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   line-height: 1.32;
   text-transform: none;
   letter-spacing: 0;
@@ -313,16 +268,33 @@
 }
 
 .duvar-renk-kare {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   display: inline-block;
-  border: 1px solid rgba(20, 17, 18, 0.3);
+  border: 1px solid rgba(20, 17, 18, 0.28);
   flex-shrink: 0;
 }
 
+.duvar-renk-kare-btn {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.duvar-renk-kare-btn[aria-pressed='true'] {
+  outline: 2px solid var(--murekkep);
+  outline-offset: 2px;
+}
+
+.duvar-renk-kare-btn:hover {
+  transform: scale(1.12);
+}
+
 .duvar-renk-kare-buyuk {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .duvar-kart-seri {
@@ -347,10 +319,10 @@
   background-color: var(--murekkep);
   color: var(--zemin, #F4F2EE);
   border: 1px solid var(--murekkep);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 500;
   line-height: 1;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .duvar-hizli-ekle:hover {
@@ -361,7 +333,7 @@
 .duvar-hizli-ekle.eklendi {
   background-color: var(--onay, #1F5A3C);
   border-color: var(--onay, #1F5A3C);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .duvar-bos {
@@ -370,42 +342,39 @@
   align-items: flex-start;
   gap: 1rem;
   padding: 2rem 0;
-  border-top: 1px solid var(--koyu-cizgi);
-  border-bottom: 1px solid var(--koyu-cizgi);
+  border-top: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
 }
 
 .duvar-devam-alan {
   display: flex;
   justify-content: center;
-  padding-top: 1rem;
+  padding-top: 0.75rem;
 }
 
-/* Büyük görünüm dialog */
-body.dialog-acik {
-  overflow: hidden;
-}
-
+/* 2 sütunlu B2B Hızlı Sipariş Penceresi */
 .duvar-dialog {
-  width: min(1080px, calc(100% - 2rem));
-  max-width: none;
+  width: min(1120px, calc(100% - 2rem));
+  max-width: 1120px;
   max-height: calc(100svh - 2rem);
   padding: 0;
-  border: 2px solid var(--murekkep);
+  margin: auto;
+  border: 1px solid var(--murekkep);
   border-radius: 0;
-  background-color: var(--kagit);
+  background-color: var(--zemin, #F4F2EE);
   color: var(--murekkep);
-  font-variant-numeric: tabular-nums;
   overflow: hidden;
 }
 
 .duvar-dialog::backdrop {
-  background-color: rgba(20, 17, 18, 0.72);
+  background-color: rgba(20, 19, 18, 0.68);
 }
 
 .duvar-dialog-kutu {
   display: flex;
   flex-direction: column;
   max-height: calc(100svh - 2rem);
+  height: 100%;
 }
 
 .duvar-dialog-ust-cubuk {
@@ -413,190 +382,254 @@ body.dialog-acik {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--murekkep);
-  background-color: #F6F4F0;
+  padding: 0.45rem 0.6rem 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.18));
+  background-color: var(--yuzey, #FAF9F7);
   flex-shrink: 0;
 }
 
 .duvar-dialog-gezinme {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
 }
 
-.duvar-dialog-ok {
-  width: 44px;
-  height: 44px;
+.duvar-dialog-ok,
+.duvar-dialog-kapat {
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--koyu-cizgi);
-  font-size: 1.4rem;
-  line-height: 1;
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.2));
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.duvar-dialog-ok:hover:not(:disabled) {
+.duvar-dialog-ok:hover:not(:disabled),
+.duvar-dialog-kapat:hover {
+  background-color: var(--murekkep);
   border-color: var(--murekkep);
-  background-color: rgba(20, 17, 18, 0.06);
+  color: var(--zemin, #F4F2EE);
 }
 
 .duvar-dialog-sira {
-  min-width: 4.5rem;
-  text-align: center;
-  font-size: 0.92rem;
-  color: var(--koyu-ikincil);
-}
-
-.duvar-dialog-kapat {
-  min-height: 44px;
-  padding: 0 0.95rem;
-  border: 1px solid var(--murekkep);
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   font-weight: 500;
-}
-
-.duvar-dialog-kapat:hover {
-  background-color: var(--murekkep);
-  color: var(--kagit);
+  font-variant-numeric: lining-nums tabular-nums;
+  min-width: 4rem;
+  text-align: center;
+  color: var(--ikincil, #5C5854);
 }
 
 .duvar-dialog-govde {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
   min-height: 0;
+  flex: 1;
   overflow: hidden;
 }
 
-.duvar-dialog-sol {
+.duvar-dialog-galeri {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--koyu-cizgi);
-  background-color: #E2DFDA;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.1rem;
+  background-color: var(--yuzey, #FAF9F7);
+  border-right: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
+  min-width: 0;
   min-height: 0;
 }
 
 .duvar-buyutec {
   position: relative;
   flex: 1;
-  min-height: 320px;
+  min-height: 300px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  background-color: #EFECE7;
   cursor: zoom-in;
+}
+
+.duvar-buyutec.yakin {
+  cursor: zoom-out;
 }
 
 .duvar-dialog-resim {
   width: 100%;
   height: 100%;
+  max-height: 70vh;
   display: block;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.14s ease-out;
+  object-fit: contain;
+  object-position: center;
+  transform-origin: 50% 50%;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .duvar-buyutec.yakin .duvar-dialog-resim {
-  transform: scale(2.2);
+  transform: scale(1.85);
 }
 
-.duvar-buyutec.yakin-dokunmatik {
-  cursor: zoom-out;
+.duvar-dialog-yakin {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.24));
+  background-color: rgba(250, 249, 247, 0.94);
+  color: var(--murekkep);
+  font-size: 0.82rem;
+  font-weight: 500;
 }
 
-.duvar-buyutec.yakin-dokunmatik .duvar-dialog-resim {
-  transform: scale(2);
+.duvar-dialog-yakin[aria-pressed='true'] {
+  background-color: var(--murekkep);
+  border-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
 }
 
-.duvar-kucukler {
+.duvar-dialog-galeri-alt {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.65rem;
-  background-color: var(--kagit);
-  border-top: 1px solid var(--koyu-cizgi);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-shrink: 0;
 }
 
-.duvar-kucuk-dugme {
-  width: 58px;
-  aspect-ratio: 3 / 4;
-  padding: 2px;
-  border: 1px solid var(--koyu-cizgi);
+.duvar-dialog-foto-secim {
+  display: inline-flex;
+  gap: 0.35rem;
 }
 
-.duvar-kucuk-dugme[aria-pressed='true'] {
-  border: 2px solid var(--murekkep);
+.duvar-foto-sekme {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.24));
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  font-size: 0.84rem;
+  font-weight: 500;
 }
 
-.duvar-kucuk-dugme img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: top center;
+.duvar-foto-sekme[aria-pressed='true'] {
+  background-color: var(--murekkep);
+  border-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
 }
 
-.duvar-dialog-sag {
+.duvar-dialog-3d {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.duvar-dialog-bilgi {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background-color: var(--zemin, #F4F2EE);
+}
+
+.duvar-dialog-ust-icerik {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.15rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1.25rem;
-  overflow-y: auto;
-  min-height: 0;
 }
 
 .duvar-dialog-baslik-blok {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+}
+
+.duvar-dialog-meta-satir {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
 }
 
 .duvar-dialog-kod {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: clamp(2.4rem, 4vw, 3.2rem);
-  line-height: 0.9;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 1.05rem;
   color: var(--murekkep);
+}
+
+.duvar-dialog-kategori {
+  font-size: 0.84rem;
+  color: var(--ikincil, #5C5854);
 }
 
 .duvar-dialog-ad {
-  font-family: var(--metin-yazi);
+  font-family: var(--serif-yazi, var(--metin-yazi));
   font-weight: 500;
-  font-size: 1.1rem;
-  line-height: 1.3;
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+  line-height: 1.08;
   text-transform: none;
-  letter-spacing: 0;
   color: var(--murekkep);
 }
 
-.duvar-seri-tablo-sarici {
-  overflow-x: auto;
+.duvar-dialog-detay {
+  font-size: 0.86rem;
+  color: var(--ikincil, #5C5854);
+  line-height: 1.42;
 }
 
-.duvar-seri-tablo {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid var(--murekkep);
-  font-size: 0.92rem;
-}
-
-.duvar-seri-tablo th,
-.duvar-seri-tablo td {
-  padding: 0.42rem 0.55rem;
-  text-align: center;
-  border: 1px solid var(--koyu-cizgi);
-}
-
-.duvar-seri-tablo th {
-  background-color: #F6F4F0;
-  font-weight: 600;
-}
-
-.duvar-seri-toplam-hucre {
-  background-color: rgba(20, 17, 18, 0.06);
-  font-weight: 700;
-}
-
-.duvar-renk-sayaclar {
+.duvar-dialog-beden-blok,
+.duvar-dialog-matris-blok {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--koyu-cizgi);
+  gap: 0.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
+}
+
+.duvar-beden-ozet-yazi {
+  display: inline-block;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  background-color: var(--yuzey, #FAF9F7);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.duvar-dialog-matris-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.duvar-dialog-tum-renk {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  font-size: 0.82rem;
+}
+
+.duvar-dialog-renk-matris {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
 }
 
 .duvar-renk-satir {
@@ -604,12 +637,12 @@ body.dialog-acik {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.45rem 0.35rem;
-  border-bottom: 1px solid var(--koyu-cizgi);
+  padding: 0.45rem 0.25rem;
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
 }
 
 .duvar-renk-satir.secili {
-  background-color: rgba(20, 17, 18, 0.05);
+  background-color: rgba(106, 21, 48, 0.06);
 }
 
 .duvar-renk-kimlik {
@@ -619,18 +652,31 @@ body.dialog-acik {
   min-width: 0;
 }
 
+.duvar-renk-ad-kutu {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
 .duvar-renk-ad {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
 }
 
+.duvar-renk-adet-alt {
+  font-size: 0.78rem;
+  color: var(--ikincil, #5C5854);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .duvar-dialog-alt {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding-top: 0.6rem;
-  border-top: 2px solid var(--murekkep);
+  gap: 0.55rem;
+  padding: 0.9rem 1.25rem 1rem;
+  border-top: 1.5px solid var(--murekkep);
+  background-color: var(--yuzey, #FAF9F7);
 }
 
 .duvar-dialog-toplam-satir {
@@ -638,17 +684,12 @@ body.dialog-acik {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1rem;
+  font-size: 0.96rem;
 }
 
 .duvar-dialog-toplam-satir strong {
-  font-size: 1.08rem;
-}
-
-.duvar-dialog-ikincil {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.5rem;
+  font-size: 1.05rem;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Tablet ve mobil kırılımlar */
@@ -658,36 +699,28 @@ body.dialog-acik {
   }
 }
 
-@media (max-width: 800px) {
-  .bolum-duvar {
-    padding: calc(var(--ust-boy) + 1.5rem) var(--kenar) 3rem;
+@media (max-width: 900px) {
+  .duvar-kategoriler {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.2rem;
+    max-width: 100%;
   }
 
-  .duvar-arama-kutu {
-    flex: 1 1 100%;
-  }
-
-  .duvar-izgara {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 0.75rem;
-  }
-
-  .duvar-kart-bilgi {
-    padding: 0.65rem 0.65rem 0.75rem;
-  }
-
-  .duvar-kart-renkler,
-  .duvar-kart-seri {
-    padding-right: 2.95rem;
+  .duvar-kategoriler::-webkit-scrollbar {
+    display: none;
   }
 
   .duvar-dialog {
     width: calc(100% - 1rem);
-    max-height: calc(100svh - 1rem);
+    max-height: 92svh;
   }
 
   .duvar-dialog-kutu {
-    max-height: calc(100svh - 1rem);
+    max-height: 92svh;
   }
 
   .duvar-dialog-govde {
@@ -695,33 +728,62 @@ body.dialog-acik {
     overflow-y: auto;
   }
 
-  .duvar-dialog-sol {
+  .duvar-dialog-galeri {
     border-right: 0;
-    border-bottom: 1px solid var(--koyu-cizgi);
+    border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
+    padding: 0.75rem 0.9rem;
   }
 
   .duvar-buyutec {
-    min-height: 0;
-    aspect-ratio: 4 / 5;
+    min-height: 220px;
   }
 
-  .duvar-dialog-sag {
-    overflow: visible;
+  .duvar-dialog-resim {
+    max-height: 44svh;
+  }
+
+  .duvar-dialog-ust-icerik {
+    overflow-y: visible;
+    padding: 0.95rem 0.9rem;
+  }
+
+  .duvar-dialog-alt {
+    position: sticky;
+    bottom: 0;
+    padding: 0.75rem 0.9rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .duvar-kart-gorsel-sarici {
-    clip-path: none;
-    transition: none;
+@media (max-width: 800px) {
+  .bolum-duvar {
+    padding: calc(var(--ust-boy) + 1.35rem) var(--kenar) 4.5rem;
   }
 
-  .duvar-kart-gorsel {
-    transition: none;
+  .duvar-arama-kutu {
+    flex: 1 1 100%;
+    width: 100%;
   }
 
-  .duvar-kart:has(.duvar-kart-ac:hover) .duvar-kart-gorsel,
-  .duvar-kart:has(.duvar-kart-ac:focus-visible) .duvar-kart-gorsel {
-    transform: none;
+  .duvar-arama {
+    width: 100%;
+  }
+
+  .filtre-secim {
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+
+  .duvar-izgara {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 0.75rem;
+  }
+
+  .duvar-kart-renkler,
+  .duvar-kart-seri {
+    padding-right: 2.9rem;
+  }
+
+  .duvar-renk-kare-btn {
+    min-width: 24px;
+    min-height: 24px;
   }
 }

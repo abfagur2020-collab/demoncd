@@ -435,54 +435,94 @@
             <div class="duvar-dialog-kutu">
               <div class="duvar-dialog-ust-cubuk">
                 <div class="duvar-dialog-gezinme">
-                  <button type="button" id="duvar-onceki" class="duvar-dialog-ok" aria-label="Önceki model">‹</button>
+                  <button type="button" id="duvar-onceki" class="duvar-dialog-ok" aria-label="Önceki model">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
                   <span id="duvar-sira" class="duvar-dialog-sira">1 / 54</span>
-                  <button type="button" id="duvar-sonraki" class="duvar-dialog-ok" aria-label="Sonraki model">›</button>
+                  <button type="button" id="duvar-sonraki" class="duvar-dialog-ok" aria-label="Sonraki model">
+                    <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                  </button>
                 </div>
-                <button type="button" id="duvar-kapat" class="duvar-dialog-kapat" aria-label="Büyük görünümü kapat">Kapat</button>
+                <button type="button" id="duvar-kapat" class="duvar-dialog-kapat" aria-label="Kapat">
+                  <svg class="cekmece-ikon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                  </svg>
+                </button>
               </div>
 
               <div class="duvar-dialog-govde">
-                <div class="duvar-dialog-sol">
+                <div class="duvar-dialog-galeri">
                   <div id="duvar-buyutec" class="duvar-buyutec">
                     <img id="duvar-dialog-resim" class="duvar-dialog-resim" alt="" decoding="async">
+                    <button
+                      type="button"
+                      id="duvar-dialog-yakin"
+                      class="duvar-dialog-yakin"
+                      aria-pressed="false"
+                      aria-label="Görseli yakınlaştır"
+                    >
+                      <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                        <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M10.5 10.5L14 14M7 5V9M5 7H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+                      </svg>
+                      <span>Yakınlaştır</span>
+                    </button>
                   </div>
-                  <div id="duvar-kucukler" class="duvar-kucukler" hidden></div>
+
+                  <div class="duvar-dialog-galeri-alt">
+                    <div id="duvar-dialog-foto-secim" class="duvar-dialog-foto-secim" role="group" aria-label="Ürün görselleri" hidden></div>
+                    <button type="button" id="duvar-dialog-3d" class="dugme dugme-cizgi duvar-dialog-3d">
+                      3D Askıda İncele
+                    </button>
+                  </div>
                 </div>
 
-                <div class="duvar-dialog-sag">
-                  <div class="duvar-dialog-baslik-blok">
-                    <span id="duvar-dialog-kod" class="duvar-dialog-kod"></span>
-                    <h3 id="duvar-dialog-baslik" class="duvar-dialog-ad"></h3>
-                  </div>
+                <div class="duvar-dialog-bilgi">
+                  <div class="duvar-dialog-ust-icerik">
+                    <div class="duvar-dialog-baslik-blok">
+                      <div class="duvar-dialog-meta-satir">
+                        <span id="duvar-dialog-kod" class="duvar-dialog-kod"></span>
+                        <span id="duvar-dialog-kategori" class="duvar-dialog-kategori"></span>
+                      </div>
+                      <h3 id="duvar-dialog-baslik" class="duvar-dialog-ad"></h3>
+                      <p id="duvar-dialog-detay" class="duvar-dialog-detay" hidden></p>
+                    </div>
 
-                  <div class="duvar-seri-tablo-sarici">
-                    <table class="duvar-seri-tablo" aria-label="Seri beden dağılımı">
-                      <thead id="duvar-seri-baslik"></thead>
-                      <tbody id="duvar-seri-govde"></tbody>
-                    </table>
-                  </div>
+                    <div class="duvar-dialog-beden-blok">
+                      <span class="detail-etiket">Seri beden dağılımı</span>
+                      <div id="duvar-dialog-beden" class="duvar-dialog-beden"></div>
+                    </div>
 
-                  <div id="duvar-renk-sayaclar" class="duvar-renk-sayaclar"></div>
+                    <div class="duvar-dialog-matris-blok">
+                      <div class="duvar-dialog-matris-ust">
+                        <span class="detail-etiket">Renk ve seri seçimi</span>
+                        <button type="button" id="duvar-dialog-tum-renk" class="cizgi-dugme duvar-dialog-tum-renk">
+                          Tüm renkler +1
+                        </button>
+                      </div>
+                      <div id="duvar-dialog-renk-matris" class="duvar-dialog-renk-matris"></div>
+                    </div>
+                  </div>
 
                   <div class="duvar-dialog-alt">
                     <div class="duvar-dialog-toplam-satir">
                       <span>Seçili toplam</span>
-                      <strong id="duvar-dialog-toplam">0 seri, 0 parça</strong>
+                      <strong id="duvar-dialog-ozet">0 seri · 0 parça</strong>
                     </div>
 
-                    <button type="button" id="duvar-fise-ekle" class="dugme dugme-ana dugme-tam">Fişe ekle</button>
+                    <button type="button" id="duvar-dialog-ekle" class="dugme dugme-ana dugme-tam">Koliye ekle</button>
 
-                    <div class="duvar-dialog-ikincil">
-                      <a
-                        id="duvar-dialog-kanal"
-                        class="dugme dugme-cizgi"
-                        href="https://t.me/ncdtoptan"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >Kanalda gör</a>
-                      <button type="button" id="duvar-dialog-3d" class="dugme dugme-cizgi">3D askıda gör</button>
-                    </div>
+                    <a
+                      id="duvar-dialog-kanal"
+                      class="dugme dugme-cizgi dugme-tam"
+                      href="https://t.me/ncdtoptan"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >Telegram'da gör</a>
                   </div>
                 </div>
               </div>
