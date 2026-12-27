@@ -103,6 +103,37 @@
   display: none;
 }
 
+.toptan-ara-girdi {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.22));
+  font-size: 0.92rem;
+}
+
+.toptan-tum-renk-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  align-self: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.toptan-tum-renk-btn:hover {
+  background-color: var(--murekkep);
+  border-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
+}
+
 .toptan-model-link {
   display: flex;
   align-items: center;
@@ -917,6 +948,37 @@ body.sahnesiz .toptan-yapiskan {
 
 body.sahnesiz .toptan-bosluk {
   display: none;
+}
+
+.toptan-ara-girdi {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.22));
+  font-size: 0.92rem;
+}
+
+.toptan-tum-renk-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  align-self: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.toptan-tum-renk-btn:hover {
+  background-color: var(--murekkep);
+  border-color: var(--murekkep);
+  color: var(--zemin, #F4F2EE);
 }
 
 body.sahnesiz .toptan-masa {

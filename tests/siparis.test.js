@@ -271,3 +271,32 @@ test('excelSatirlariYap geçerli satırları ve TOPLAM özetini üretir', () => 
   assert.equal(toplam['Toplam Parça'], 18);
   assert.equal(toplam['Beden Dağılımı'], 'Tahmini Koli: 3');
 });
+
+test('alici bilgisi WhatsApp mesajına ve Excel satırlarına eklenir', () => {
+  const koli = [{ id: 'bluz', renk: 'bordo', seri: 2 }];
+  const alici = {
+    firma: 'Lina Butik',
+    sehir: 'İzmir',
+    teslimat: 'Şehirlerarası Ambar',
+    not: 'Ege Ambarı',
+  };
+
+  const mesaj = mesajYap(koli, alici);
+  assert.ok(mesaj.includes('Firma: Lina Butik'));
+  assert.ok(mesaj.includes('Şehir: İzmir'));
+  assert.ok(mesaj.includes('Teslimat: Şehirlerarası Ambar'));
+  assert.ok(mesaj.includes('Not: Ege Ambarı'));
+
+  const wa = new URL(whatsappAdresi(koli, alici)).searchParams.get('text');
+  assert.ok(wa.includes('Firma: Lina Butik'));
+
+  const satirlar = excelSatirlariYap(koli, alici);
+  assert.equal(satirlar.length, 3);
+  assert.equal(satirlar[0]['Model Kodu'], 'FİRMA');
+  assert.equal(satirlar[0]['Ürün Adı'], 'Lina Butik');
+  assert.equal(satirlar[0].Kategori, 'İzmir');
+  assert.equal(satirlar[0].Renk, 'Şehirlerarası Ambar');
+  assert.equal(satirlar[0]['Beden Dağılımı'], 'Ege Ambarı');
+  assert.equal(satirlar[2]['Model Kodu'], 'TOPLAM');
+  assert.equal(satirlar[2]['Ürün Adı'], '1 kalem');
+});

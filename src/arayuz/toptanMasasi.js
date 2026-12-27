@@ -63,6 +63,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
   const panelDoldur = document.getElementById('toptan-panel-doldur');
 
   const kategoriEl = document.getElementById('toptan-kategoriler');
+  const aramaEl = document.getElementById('toptan-ara');
   const tabloGovde = document.getElementById('toptan-tablo-govde');
   const sahneSeriEl = document.getElementById('toptan-sahne-seri');
   const sahneParcaEl = document.getElementById('toptan-sahne-parca');
@@ -87,6 +88,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
   if (!tabloGovde) return;
 
   let aktifKategori = 'tumu';
+  let aramaMetni = '';
   let aktifTip = DUKKAN_TIPLERI[0]?.id || 'karisik';
   let askiAdet = 120;
   let tohum = 1;
@@ -256,10 +258,29 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       tabloGovde.removeChild(tabloGovde.firstChild);
     }
 
-    const urunler =
-      aktifKategori === 'tumu'
-        ? KATALOG
-        : KATALOG.filter((u) => u.kategori === aktifKategori);
+    const aranan = aramaMetni
+      .toLocaleLowerCase('tr-TR')
+      .replace(/ç/g, 'c')
+      .replace(/ğ/g, 'g')
+      .replace(/ı/g, 'i')
+      .replace(/ö/g, 'o')
+      .replace(/ş/g, 's')
+      .replace(/ü/g, 'u')
+      .trim();
+
+    const urunler = KATALOG.filter((u) => {
+      if (aktifKategori !== 'tumu' && u.kategori !== aktifKategori) return false;
+      if (!aranan) return true;
+      const metin = `${u.kod} ${u.ad}`
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ç/g, 'c')
+        .replace(/ğ/g, 'g')
+        .replace(/ı/g, 'i')
+        .replace(/ö/g, 'o')
+        .replace(/ş/g, 's')
+        .replace(/ü/g, 'u');
+      return metin.includes(aranan);
+    });
 
     const frag = document.createDocumentFragment();
 
@@ -450,6 +471,25 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
         kutu.appendChild(btn);
         kutu.appendChild(eksiBtn);
         renkIzgara.appendChild(kutu);
+      }
+
+      if (urun.renkler.length > 1) {
+        const tumuBtn = document.createElement('button');
+        tumuBtn.type = 'button';
+        tumuBtn.className = 'toptan-tum-renk-btn';
+        tumuBtn.textContent = 'Tüm renkler +1';
+        tumuBtn.setAttribute(
+          'aria-label',
+          `${urun.kod} ${urun.ad} için tüm renklerden 1 seri ekle`
+        );
+        tumuBtn.addEventListener('click', () => {
+          let yeniKoli = depo.al().koli;
+          for (const rId of urun.renkler) {
+            yeniKoli = koliEkle(yeniKoli, { id: urun.id, renk: rId, seri: 1 });
+          }
+          depo.yaz({ koli: yeniKoli });
+        });
+        renkIzgara.appendChild(tumuBtn);
       }
 
       tdRenkler.appendChild(renkIzgara);
@@ -800,6 +840,11 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
   }
 
   void sahneAl;
+
+  aramaEl?.addEventListener('input', () => {
+    aramaMetni = aramaEl.value || '';
+    tabloyuCiz();
+  });
 
   kategorileriCiz();
   tabloyuCiz();

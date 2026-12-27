@@ -54,6 +54,35 @@
   font-size: 1rem;
 }
 
+.filtre-secim {
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  background-color: var(--yuzey, #FAF9F7);
+  color: var(--murekkep);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
+  border-radius: 0;
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.duvar-renk-kare-btn {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  border: 1px solid rgba(20, 19, 18, 0.26);
+  padding: 0;
+  transition: transform 0.12s ease, outline-color 0.12s ease;
+}
+
+.duvar-renk-kare-btn[aria-pressed='true'] {
+  outline: 2px solid var(--murekkep);
+  outline-offset: 2px;
+}
+
+.duvar-renk-kare-btn:hover {
+  transform: scale(1.12);
+}
+
 .duvar-arama::placeholder {
   color: var(--koyu-ikincil);
 }

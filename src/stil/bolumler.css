@@ -465,6 +465,97 @@
   min-height: 1.25em;
 }
 
+.alici-bilgi-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
+  border-bottom: 1px solid var(--cizgi, rgba(20, 19, 18, 0.14));
+}
+
+.alici-bilgi-form input,
+.alici-bilgi-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.45rem 0.65rem;
+  background-color: var(--zemin, #F4F2EE);
+  color: var(--murekkep);
+  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.24));
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .alici-bilgi-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  #ust-cubuk,
+  #yan-cekmece,
+  #cekmece-perde,
+  #acilis-yukleyici,
+  #sahne,
+  #fon,
+  .mobil-alt-cubuk,
+  .sayfa-gorunum:not(#sayfa-siparis),
+  #koli-whatsapp,
+  #koli-excel,
+  #koli-yazdir,
+  #koli-telegram,
+  .koli-sil-dugme,
+  .koli-sayac button,
+  .koli-bildirim,
+  .kucuk-not {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .bolum-siparis,
+  .koli-fis {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .siparis-duzen {
+    display: block !important;
+    max-width: 100% !important;
+  }
+
+  .koli-liste {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .alici-bilgi-form input,
+  .alici-bilgi-form select {
+    border: 0 !important;
+    border-bottom: 1px solid #888 !important;
+    background: transparent !important;
+    padding-left: 0 !important;
+  }
+
+  .bolum-iletisim {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-top: 1px solid #000 !important;
+    padding: 1rem 0 0 !important;
+    margin-top: 1.5rem !important;
+  }
+
+  .iletisim-adres,
+  .iletisim-sehir {
+    color: #333333 !important;
+  }
+}
+
 .kopya-yedek {
   width: 100%;
   padding: 0.6rem;

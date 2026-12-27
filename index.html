@@ -203,6 +203,7 @@
                   Katalog
                 </button>
               </div>
+              <p class="kapak-guven-serit">Seri bazlı üretim · 81 il kargo ve ambar · Yurt dışı ihracat · Zeytinburnu showroom</p>
             </div>
           </div>
         </div>
@@ -252,6 +253,11 @@
                 </div>
               </div>
 
+              <div id="detail-foto-kutu" class="detail-foto-kutu" hidden>
+                <img id="detail-foto-img" alt="" decoding="async">
+                <div id="detail-foto-secim" class="detail-foto-secim" hidden></div>
+              </div>
+
               <aside id="detail-panel" class="detail-panel" aria-label="Parça detayı" hidden>
                 <div class="detail-ust">
                   <div class="detail-meta-satir">
@@ -269,6 +275,14 @@
                     <strong id="detail-color-name" class="detail-deger">Bordo</strong>
                   </div>
                   <div id="detail-swatches" class="renk-grup" role="radiogroup" aria-label="Parça rengi"></div>
+                </div>
+
+                <div class="detail-blok detail-gorunum-blok">
+                  <span class="detail-etiket">İnceleme görünümü</span>
+                  <div class="detail-gorunum-secim" role="group" aria-label="İnceleme görünümü">
+                    <button type="button" id="detail-mod-3d" class="cizgi-dugme aktif" aria-pressed="true">3D Askı</button>
+                    <button type="button" id="detail-mod-foto" class="cizgi-dugme" aria-pressed="false">Gerçek foto</button>
+                  </div>
                 </div>
 
                 <div class="detail-blok">
@@ -367,6 +381,16 @@
                     aria-label="Kod ya da model ara"
                     autocomplete="off"
                   >
+                  <select id="duvar-kumas" class="filtre-secim" aria-label="Kumaş filtresi">
+                    <option value="hepsi">Tüm kumaşlar</option>
+                  </select>
+                  <select id="duvar-beden" class="filtre-secim" aria-label="Beden grubu filtresi">
+                    <option value="hepsi">Tüm bedenler</option>
+                    <option value="sml">S – L</option>
+                    <option value="sxl">S – XL</option>
+                    <option value="m2xl">M – 2XL</option>
+                    <option value="battal">Büyük beden (2XL+)</option>
+                  </select>
                 </div>
               </div>
               <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
@@ -499,6 +523,7 @@
                 role="tabpanel"
                 aria-labelledby="toptan-sekme-tablo"
               >
+                <input id="toptan-ara" class="toptan-ara-girdi" type="search" placeholder="Kod veya model ara..." aria-label="Toptan masasında model ara">
                 <div id="toptan-kategoriler" class="toptan-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
 
                 <div class="toptan-tablo-sarici">
@@ -691,6 +716,18 @@
 
                 <ul id="koli-liste" class="koli-liste" hidden></ul>
 
+                <div class="alici-bilgi-form" aria-label="Alıcı ve teslimat bilgileri">
+                  <input id="alici-firma" type="text" placeholder="Firma / Butik adı" autocomplete="organization">
+                  <input id="alici-sehir" type="text" placeholder="Şehir / Ülke" autocomplete="address-level2">
+                  <select id="alici-teslimat" aria-label="Teslimat şekli">
+                    <option value="Kargo">Kargo</option>
+                    <option value="Şehirlerarası Ambar">Şehirlerarası Ambar</option>
+                    <option value="Showroom Teslim">Showroom Teslim</option>
+                    <option value="Yurt Dışı / İhracat">Yurt Dışı / İhracat</option>
+                  </select>
+                  <input id="alici-not" type="text" placeholder="Ambar adı veya sipariş notu (opsiyonel)">
+                </div>
+
                 <div id="koli-toplam-satir" class="koli-toplam-satir" hidden>
                   <span>Toplam</span>
                   <strong id="koli-toplam-deger">0 seri, 0 parça</strong>
@@ -708,14 +745,16 @@
 
                 <div class="ikili-eylem">
                   <button type="button" id="koli-excel" class="dugme dugme-cizgi" disabled>Excel dosyası indir (.xlsx)</button>
-                  <a
-                    id="koli-telegram"
-                    class="dugme dugme-cizgi"
-                    href="https://t.me/ncdtoptan"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >Telegram kanalına geç</a>
+                  <button type="button" id="koli-yazdir" class="cizgi-dugme" disabled>PDF / Yazdır</button>
                 </div>
+
+                <a
+                  id="koli-telegram"
+                  class="dugme dugme-cizgi dugme-tam"
+                  href="https://t.me/ncdtoptan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Telegram kanalına geç</a>
 
                 <p id="koli-bildirim" class="koli-bildirim" role="status" aria-live="polite"></p>
 
@@ -760,6 +799,16 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >Instagram</a>
+              </div>
+
+              <div class="toptan-kosullar" aria-label="Toptan satış koşulları">
+                <h3 class="toptan-kosullar-baslik">Toptan satış koşulları</h3>
+                <ul class="toptan-kosullar-liste">
+                  <li>Seri bazlı toptan satış</li>
+                  <li>Kargo, şehirlerarası ambar ve ihracat</li>
+                  <li>Görüntülü showroom ve numune desteği</li>
+                  <li>Defolu ürün değişim güvencesi</li>
+                </ul>
               </div>
 
               <div class="iletisim-alt">

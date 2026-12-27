@@ -36,6 +36,8 @@ function seriKirpSifir(deger) {
 export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   const baslikEl = document.getElementById('duvar-baslik');
   const aramaEl = document.getElementById('duvar-arama');
+  const kumasSelectEl = document.getElementById('duvar-kumas');
+  const bedenSelectEl = document.getElementById('duvar-beden');
   const kategoriEl = document.getElementById('duvar-kategoriler');
   const izgaraEl = document.getElementById('duvar-izgara');
   const bosEl = document.getElementById('duvar-bos');
@@ -74,6 +76,8 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   }
 
   let aktifKategori = 'tumu';
+  let aktifKumas = 'hepsi';
+  let aktifBeden = 'hepsi';
   let aramaMetni = '';
   let tumuAcik = false;
   let suzulenListe = KATALOG;
@@ -145,10 +149,63 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     }
   }
 
+  const KUMAS_ETIKET = {
+    buzzy: 'Buzzy ribana',
+    modal: 'Modal',
+    selanik: 'Selanik',
+    kore: 'Kore kumaş',
+    'inci-celik': 'İnci çelik',
+    'uc-iplik': 'Üç iplik',
+    sardonlu: 'Şardonlu',
+    panda: 'Panda kumaş',
+    yumos: 'Yumoş',
+    'leopar-jakar': 'Leopar jakar',
+    pamuk: 'Pamuklu',
+  };
+
+  function bedenGrubuUygunMu(urun, grup) {
+    if (grup === 'hepsi') return true;
+    const bedenler = Object.keys(urun?.seri || {});
+    if (grup === 'battal') {
+      return urun.kategori === 'battal' || bedenler.some((b) => ['3XL', '4XL', '5XL', '6XL'].includes(b));
+    }
+    if (grup === 'sml') {
+      return bedenler.includes('S') && bedenler.includes('L') && !bedenler.includes('XL');
+    }
+    if (grup === 'sxl') {
+      return bedenler.includes('S') && bedenler.includes('XL');
+    }
+    if (grup === 'm2xl') {
+      return bedenler.includes('M') && bedenler.includes('2XL');
+    }
+    return true;
+  }
+
+  function kumasSecenekleriniKur() {
+    if (!kumasSelectEl) return;
+    while (kumasSelectEl.options.length > 1) {
+      kumasSelectEl.remove(1);
+    }
+    const kumaslar = [...new Set(KATALOG.map((u) => u.detay?.kumas).filter(Boolean))];
+    kumaslar.sort((a, b) => (KUMAS_ETIKET[a] || a).localeCompare(KUMAS_ETIKET[b] || b, 'tr'));
+    for (const k of kumaslar) {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = KUMAS_ETIKET[k] || k;
+      kumasSelectEl.appendChild(opt);
+    }
+  }
+
   function suz() {
     const aranan = turkceNorm(aramaMetni);
     return KATALOG.filter((urun) => {
       if (aktifKategori !== 'tumu' && urun.kategori !== aktifKategori) {
+        return false;
+      }
+      if (aktifKumas !== 'hepsi' && urun.detay?.kumas !== aktifKumas) {
+        return false;
+      }
+      if (!bedenGrubuUygunMu(urun, aktifBeden)) {
         return false;
       }
       if (!aranan) return true;
@@ -209,15 +266,38 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
     adEl.appendChild(acDugme);
 
+    let seciliHizliRenk = urun.renkler[0];
+    const ilkRenkAd = renkBul(seciliHizliRenk)?.ad || seciliHizliRenk;
+    const hizliEkle = document.createElement('button');
+    hizliEkle.type = 'button';
+    hizliEkle.className = 'duvar-hizli-ekle';
+    hizliEkle.textContent = '+';
+    hizliEkle.setAttribute(
+      'aria-label',
+      `${urun.kod} ${urun.ad}, ${ilkRenkAd}, 1 seri fişe ekle`
+    );
+
     const renklerEl = document.createElement('div');
     renklerEl.className = 'duvar-kart-renkler';
     renklerEl.setAttribute('aria-label', `${urun.renkler.length} renk`);
     for (const rId of urun.renkler) {
       const renk = renkBul(rId);
-      const kare = document.createElement('span');
-      kare.className = 'duvar-renk-kare';
+      const kare = document.createElement('button');
+      kare.type = 'button';
+      kare.className = 'duvar-renk-kare duvar-renk-kare-btn';
       kare.title = renk?.ad || rId;
+      kare.setAttribute('aria-label', `${renk?.ad || rId} rengini seç`);
+      kare.setAttribute('aria-pressed', rId === seciliHizliRenk ? 'true' : 'false');
       renkKaresiBoya(kare, renk);
+      kare.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seciliHizliRenk = rId;
+        renklerEl.querySelectorAll('.duvar-renk-kare-btn').forEach((d) => {
+          d.setAttribute('aria-pressed', d === kare ? 'true' : 'false');
+        });
+        const rAd = renk?.ad || rId;
+        hizliEkle.setAttribute('aria-label', `${urun.kod} ${urun.ad}, ${rAd}, 1 seri fişe ekle`);
+      });
       renklerEl.appendChild(kare);
     }
 
@@ -230,23 +310,12 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     bilgi.appendChild(renklerEl);
     bilgi.appendChild(seriEl);
 
-    const ilkRenkId = urun.renkler[0];
-    const ilkRenkAd = renkBul(ilkRenkId)?.ad || ilkRenkId;
-    const hizliEkle = document.createElement('button');
-    hizliEkle.type = 'button';
-    hizliEkle.className = 'duvar-hizli-ekle';
-    hizliEkle.textContent = '+';
-    hizliEkle.setAttribute(
-      'aria-label',
-      `${urun.kod} ${urun.ad}, ${ilkRenkAd}, 1 seri fişe ekle`
-    );
-
     let hizliZamanlayici = null;
     hizliEkle.addEventListener('click', (e) => {
       e.stopPropagation();
       const yeniKoli = koliEkle(depo.al().koli, {
         id: urun.id,
-        renk: ilkRenkId,
+        renk: seciliHizliRenk,
         seri: 1,
       });
       depo.yaz({ koli: yeniKoli });
@@ -273,7 +342,11 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
   function izgarayiCiz() {
     suzulenListe = suz();
-    const suzgecAktif = aktifKategori !== 'tumu' || aramaMetni.trim() !== '';
+    const suzgecAktif =
+      aktifKategori !== 'tumu' ||
+      aktifKumas !== 'hepsi' ||
+      aktifBeden !== 'hepsi' ||
+      aramaMetni.trim() !== '';
     const gosterilecek =
       suzgecAktif || tumuAcik
         ? suzulenListe
@@ -685,10 +758,24 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     izgarayiCiz();
   });
 
+  kumasSelectEl?.addEventListener('change', () => {
+    aktifKumas = kumasSelectEl.value || 'hepsi';
+    izgarayiCiz();
+  });
+
+  bedenSelectEl?.addEventListener('change', () => {
+    aktifBeden = bedenSelectEl.value || 'hepsi';
+    izgarayiCiz();
+  });
+
   temizleDugme?.addEventListener('click', () => {
     aktifKategori = 'tumu';
+    aktifKumas = 'hepsi';
+    aktifBeden = 'hepsi';
     aramaMetni = '';
     if (aramaEl) aramaEl.value = '';
+    if (kumasSelectEl) kumasSelectEl.value = 'hepsi';
+    if (bedenSelectEl) bedenSelectEl.value = 'hepsi';
     kategorileriCiz();
     izgarayiCiz();
     aramaEl?.focus();
@@ -718,6 +805,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   // toptanaGit opsiyonel callback'i ileride kullanım için hazır tutulur
   void toptanaGit;
 
+  kumasSecenekleriniKur();
   kategorileriCiz();
   izgarayiCiz();
 }

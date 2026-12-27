@@ -13,9 +13,39 @@ export function koliPaneliKur() {
   const bedenOzetEl = document.getElementById('koli-beden-ozet');
   const whatsappEl = document.getElementById('koli-whatsapp') || document.getElementById('koli-wa') || document.getElementById('siparis-wa');
   const excelDugme = document.getElementById('koli-excel') || document.getElementById('siparis-excel');
+  const yazdirDugme = document.getElementById('koli-yazdir');
   const kopyalaDugme = document.getElementById('koli-kopyala');
   const bildirimEl = document.getElementById('koli-bildirim');
-  const yedekAlan = document.getElementById('koli-kopya-yedek');
+  const aliciFirmaEl = document.getElementById('alici-firma');
+  const aliciSehirEl = document.getElementById('alici-sehir');
+  const aliciTeslimatEl = document.getElementById('alici-teslimat');
+  const aliciNotEl = document.getElementById('alici-not');
+
+  function aliciOku() {
+    return {
+      firma: aliciFirmaEl?.value?.trim() || '',
+      sehir: aliciSehirEl?.value?.trim() || '',
+      teslimat: aliciTeslimatEl?.value?.trim() || '',
+      not: aliciNotEl?.value?.trim() || '',
+    };
+  }
+
+  function waBaglantilariniGuncelle(koli) {
+    const adres = whatsappAdresi(koli, aliciOku());
+    if (whatsappEl) {
+      whatsappEl.href = adres;
+      const bos = !Array.isArray(koli) || koli.length === 0;
+      whatsappEl.textContent = bos ? "WhatsApp'tan bilgi al" : "WhatsApp'tan gönder";
+    }
+    document.querySelectorAll('[data-whatsapp-baglanti]').forEach((a) => {
+      a.href = adres;
+    });
+  }
+
+  [aliciFirmaEl, aliciSehirEl, aliciTeslimatEl, aliciNotEl].forEach((el) => {
+    el?.addEventListener('input', () => waBaglantilariniGuncelle(depo.al().koli));
+    el?.addEventListener('change', () => waBaglantilariniGuncelle(depo.al().koli));
+  });
 
   if (tarihEl) {
     const bugun = new Date();
@@ -45,7 +75,7 @@ export function koliPaneliKur() {
     const eskiYazi = dugme?.textContent || 'Excel dosyası indir (.xlsx)';
     if (dugme) dugme.disabled = true;
     try {
-      const dosyaAdi = await excelIndir(koli);
+      const dosyaAdi = await excelIndir(koli, aliciOku());
       if (dosyaAdi) {
         bildirimGoster(`Excel indirildi: ${dosyaAdi}`);
       }
@@ -67,11 +97,17 @@ export function koliPaneliKur() {
   }
   kopyalaDugme?.addEventListener('click', () => excelTetikle(kopyalaDugme));
 
+  yazdirDugme?.addEventListener('click', () => {
+    if (!depo.al().koli.length) return;
+    window.print();
+  });
+
   // WhatsApp'tan gönder tıklandığında popup'ı engellemeden eşzamanlı Excel (.xlsx) indir + satıcıya kopya gönder
   whatsappEl?.addEventListener('click', () => {
     const { koli } = depo.al();
     if (!koli.length) return;
-    excelIndir(koli)
+    waBaglantilariniGuncelle(koli);
+    excelIndir(koli, aliciOku())
       .then((dosyaAdi) => {
         if (dosyaAdi) {
           bildirimGoster(
@@ -272,10 +308,7 @@ export function koliPaneliKur() {
       }
     }
 
-    if (whatsappEl) {
-      whatsappEl.href = whatsappAdresi(koli);
-      whatsappEl.textContent = bos ? "WhatsApp'tan bilgi al" : "WhatsApp'tan gönder";
-    }
+    waBaglantilariniGuncelle(koli);
 
     if (excelDugme) {
       excelDugme.disabled = bos;
@@ -283,13 +316,11 @@ export function koliPaneliKur() {
     if (ekstraExcel && ekstraExcel !== excelDugme) {
       ekstraExcel.disabled = bos;
     }
+    if (yazdirDugme) {
+      yazdirDugme.disabled = bos;
+    }
     if (kopyalaDugme) {
       kopyalaDugme.disabled = bos;
-    }
-
-    if (yedekAlan) {
-      yedekAlan.hidden = true;
-      yedekAlan.value = '';
     }
   }
 

@@ -220,6 +220,16 @@
   border-color: var(--murekkep);
 }
 
+.kapak-guven-serit {
+  margin-top: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(20, 19, 18, 0.16);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ikincil);
+  max-width: 44ch;
+}
+
 /* 3. Sol Çizgili Açılır Gezinme Çekmecesi (#yan-cekmece) */
 .cekmece-perde {
   position: fixed;
@@ -457,6 +467,52 @@
 
 .sayfa-siparis-izgara .iletisim-sehir {
   color: var(--ikincil);
+}
+
+.toptan-kosullar {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cizgi);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.toptan-kosullar-baslik {
+  font-family: var(--metin-yazi);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--murekkep);
+}
+
+.toptan-kosullar-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.toptan-kosullar-liste li {
+  position: relative;
+  padding-left: 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ikincil);
+}
+
+.toptan-kosullar-liste li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 0.4rem;
+  height: 1px;
+  background-color: var(--vurgu);
 }
 
 .detail-detay-ozet {
