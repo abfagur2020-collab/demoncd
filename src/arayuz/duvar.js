@@ -111,6 +111,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   const devamDugme = document.getElementById('duvar-devam');
 
   const dialogEl = document.getElementById('duvar-dialog');
+  const dialogGovdeEl = dialogEl?.querySelector('.duvar-dialog-govde') || null;
   const oncekiDugme = document.getElementById('duvar-onceki');
   const sonrakiDugme = document.getElementById('duvar-sonraki');
   const siraEl = document.getElementById('duvar-sira');
@@ -160,9 +161,16 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     kategoriAdetleri.set(urun.kategori, (kategoriAdetleri.get(urun.kategori) || 0) + 1);
   }
 
+  const hoverDestekli =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   window.addEventListener('ncd:gorunum', (e) => {
     if (e.detail?.simdiki === 'katalog') {
       izgaraEl.querySelectorAll('.duvar-kart').forEach((k) => k.classList.add('gorundu'));
+    } else if (dialogEl?.open) {
+      dialogKapat(false);
     }
   });
 
@@ -275,7 +283,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     img.decoding = 'async';
     gorselSarici.appendChild(img);
 
-    if (urun.foto2) {
+    if (urun.foto2 && hoverDestekli) {
       const img2 = document.createElement('img');
       img2.className = 'duvar-kart-gorsel duvar-kart-gorsel-ikinci';
       img2.src = gorselYol(urun.foto2, true);
@@ -470,6 +478,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
     yakinAyarla(false);
     satirKontrolleri.clear();
+    if (dialogGovdeEl) dialogGovdeEl.scrollTop = 0;
 
     if (siraEl) siraEl.textContent = `${acikUrunIndex + 1} / ${suzulenListe.length}`;
     if (oncekiDugme) oncekiDugme.disabled = suzulenListe.length <= 1;

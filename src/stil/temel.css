@@ -39,7 +39,8 @@
   --metin-yazi: 'Sofia Sans Variable', system-ui, -apple-system, sans-serif;
 
   --kenar: clamp(1.125rem, 3vw, 2.75rem);
-  --ust-boy: 64px;
+  --ust-guvenli: env(safe-area-inset-top, 0px);
+  --ust-boy: calc(64px + var(--ust-guvenli));
   --alt-cubuk-boy: 56px;
   --max-genislik: 1440px;
 }
@@ -93,6 +94,12 @@ body::after {
   opacity: 0.022;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-size: 160px 160px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body::after {
+    display: none;
+  }
 }
 
 h1,
@@ -234,7 +241,7 @@ button:disabled {
 }
 
 .sayfa-gorunum.aktif {
-  animation: sayfaBelir 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sayfaBelir 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes sayfaBelir {
@@ -244,7 +251,7 @@ button:disabled {
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -264,17 +271,29 @@ button:disabled {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.75rem;
-  padding: 0 var(--kenar);
+  padding: var(--ust-guvenli) var(--kenar) 0;
   color: var(--murekkep);
   border-bottom: 1px solid var(--cizgi);
-  background-color: var(--cam-yuzey);
+  background-color: var(--zemin);
   backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
   transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
+/* iOS Safari durum çubuğu / Dynamic Island arkasına içerik taşmasını önle */
+.ust-cubuk::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 120px;
+  background-color: var(--zemin);
+  pointer-events: none;
+}
+
 body[data-gorunum='ana-sayfa'] .ust-cubuk {
-  background-color: rgba(244, 242, 238, 0.68);
+  background-color: rgba(244, 242, 238, 0.88);
   border-bottom-color: rgba(20, 19, 18, 0.08);
 }
 
@@ -566,7 +585,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
 
 @media (max-width: 760px) {
   :root {
-    --ust-boy: 58px;
+    --ust-boy: calc(58px + var(--ust-guvenli));
   }
 
   .ust-gorunum-ad {
@@ -718,7 +737,8 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   }
 }
 
-body.sahnesiz #sahne {
+body.sahnesiz #sahne,
+body.foto-modu #sahne {
   display: none !important;
 }
 
