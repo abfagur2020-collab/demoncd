@@ -99,26 +99,24 @@ test('dinleyicilerden biri hata fırlatırsa diğerleri yine çalışır ve cons
   assert.equal(hatalar[0][0].message, 'beklenen dinleyici hatası');
 });
 
-test('koli ncd-koli anahtarında saklanır, okunur ve bozuk veride boş başlar', () => {
-  const saklama = bellekSaklamaYap();
+test('koli yalnızca aktif oturum belleğinde tutulur ve eski localStorage kaydını temizler', () => {
+  const saklama = bellekSaklamaYap({
+    'ncd-koli': JSON.stringify([{ id: 'bluz', renk: 'bordo', seri: 2 }]),
+  });
 
   localStorageIle(saklama, () => {
     const d1 = depoYap({ seri: 3, koli: [] });
+    assert.deepEqual(d1.al().koli, []);
+    assert.equal(saklama.getItem('ncd-koli'), null);
+
     const yeniKoli = [{ id: 'bluz', renk: 'bordo', seri: 2 }];
     d1.yaz({ koli: yeniKoli });
+    assert.deepEqual(d1.al().koli, yeniKoli);
+    assert.equal(saklama.getItem('ncd-koli'), null);
 
-    assert.equal(saklama.getItem('ncd-koli'), JSON.stringify(yeniKoli));
-
+    // Yeni ziyaret (yeni depo) temiz boş koli ile başlar
     const d2 = depoYap({ seri: 3, koli: [] });
-    assert.deepEqual(d2.al().koli, yeniKoli);
-
-    saklama.setItem('ncd-koli', '{bozuk json');
-    const d3 = depoYap({ seri: 3, koli: [] });
-    assert.deepEqual(d3.al().koli, []);
-
-    saklama.setItem('ncd-koli', JSON.stringify([{ id: 'eski_urun' }]));
-    const d4 = depoYap({ seri: 3, koli: [] });
-    assert.deepEqual(d4.al().koli, []);
+    assert.deepEqual(d2.al().koli, []);
   });
 });
 

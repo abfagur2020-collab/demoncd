@@ -890,15 +890,24 @@ function kumasCiz(ctx, bCtx, rCtx, W, H, BW, BH, plan, ziper, tip) {
   return ayar;
 }
 
+function mobilCihazMi() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+  if (typeof window !== 'undefined' && window.innerWidth < 800) return true;
+  return false;
+}
+
 function setOlustur(urun, renkId, renk, { ziper = null, parcaTip = null, anisotropy = 8 } = {}) {
   if (typeof document === 'undefined') return null;
   const plan = dokuPlani(urun, renk);
   const tip = tipCoz(urun, parcaTip);
   const ziperCiz = ziper === null || ziper === undefined ? plan.fermuar && tip === 'ust' : Boolean(ziper);
-  const W = 1024;
-  const H = 1024;
-  const BW = 512;
-  const BH = 512;
+  const mobil = mobilCihazMi();
+  const W = mobil ? 512 : 1024;
+  const H = mobil ? 512 : 1024;
+  const BW = mobil ? 256 : 512;
+  const BH = mobil ? 256 : 512;
 
   const tuval = document.createElement('canvas');
   tuval.width = W;
@@ -1037,8 +1046,8 @@ export class DokuOnbellegi {
   }
 }
 
-export const dokuOnbellek = new DokuOnbellegi(64);
-const dokuSetiOnbellek = new DokuOnbellegi(48);
+export const dokuOnbellek = new DokuOnbellegi(mobilCihazMi() ? 18 : 64);
+const dokuSetiOnbellek = new DokuOnbellegi(mobilCihazMi() ? 14 : 48);
 
 // Ana önbellek temizlendiğinde eşli PBR doku setleri de sızıntısız boşaltılır
 const _eskiTemizle = dokuOnbellek.temizle.bind(dokuOnbellek);

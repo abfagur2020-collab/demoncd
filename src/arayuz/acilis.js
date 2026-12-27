@@ -106,17 +106,30 @@ export function acilisKur({ azHareket = false, anaSayfaMi = true } = {}) {
     if (aninda) {
       yukleyiciEl.classList.add('kapali', 'aninda');
       yukleyiciEl.setAttribute('aria-hidden', 'true');
+      yukleyiciEl.hidden = true;
       return;
     }
     yukleyiciEl.classList.add('kapali');
     yukleyiciEl.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      if (yukleyiciEl) yukleyiciEl.hidden = true;
+    }, 480);
   }
 
-  // Emniyet zaman aşımı: hiçbir koşulda kullanıcı yükleme ekranında kilitli kalmaz
+  // Emniyet zaman aşımı: iOS/mobil dahil hiçbir koşulda kullanıcı yükleme ekranında kilitli kalmaz
   const emniyetTimer = setTimeout(() => {
     yukleyiciyiKapat(false);
     perdeyiAc(false);
-  }, 5000);
+  }, 2600);
+
+  // iOS Safari BFCache dönüşünde takılı kalan overlay/scroll kilidini temizle
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      clearTimeout(emniyetTimer);
+      yukleyiciyiKapat(true);
+      perdeyiAc(true);
+    }
+  });
 
   async function oynat() {
     if (baslatildi) return;

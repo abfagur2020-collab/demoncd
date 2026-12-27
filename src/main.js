@@ -129,6 +129,8 @@ function olcumKutusuKur(aktifSahne) {
   setInterval(guncelle, 400);
 }
 
+const UCD_GORUNUMLER = new Set(['aski', 'toptan', 'kombin']);
+
 async function baslat() {
   const ilkSayfa = baslangicGorunumu();
   const acilis = acilisKur({
@@ -136,14 +138,80 @@ async function baslat() {
     anaSayfaMi: ilkSayfa === 'ana-sayfa',
   });
 
-  yonlendirme = yonlendirmeKur({ sahneAl, azHareket });
+  let sahneYuklemeSozu = null;
+  let bekleyenDetay = null;
+  const tuval = document.getElementById('sahne');
+
+  const askiKatalog = askiKatalogKur({ sahneAl });
+
+  function sahneyiHazirla() {
+    if (sahne) return Promise.resolve(sahne);
+    if (sahneYuklemeSozu) return sahneYuklemeSozu;
+    if (!tuval || !webglVar()) {
+      sahnesizModaGec();
+      return Promise.resolve(null);
+    }
+
+    sahneYuklemeSozu = (async () => {
+      try {
+        await Promise.race([
+          document.fonts?.load("800 38px 'Sofia Sans Extra Condensed Variable'", 'COLLECTION'),
+          new Promise((coz) => setTimeout(coz, 1500)),
+        ]).catch(() => {});
+
+        const yeniSahne = new AskidaSahne(tuval, {
+          azHareket,
+          katalog: KATALOG,
+          callbacks: askiKatalog.callbacks,
+        });
+        await yeniSahne.yukle((ilerleme) => {
+          acilis.ilerlemeYaz(ilerleme);
+        });
+        sahne = yeniSahne;
+        depoSahneBagla(sahne);
+        sahne.basla();
+        yonlendirme.sahneEsitle();
+
+        if (bekleyenDetay) {
+          const { urunId, renkId } = bekleyenDetay;
+          bekleyenDetay = null;
+          askiKatalog.detayaGir(urunId, renkId);
+        }
+
+        if (olcumIstendi) {
+          olcumKutusuKur(sahne);
+        }
+        return sahne;
+      } catch (err) {
+        console.error(err);
+        sahnesizModaGec();
+        return null;
+      }
+    })();
+
+    return sahneYuklemeSozu;
+  }
+
+  yonlendirme = yonlendirmeKur({
+    sahneAl,
+    azHareket,
+    onViewChange: ({ simdiki }) => {
+      if (UCD_GORUNUMLER.has(simdiki)) {
+        sahneyiHazirla();
+      }
+    },
+  });
   gezinmeKur({ kaydirma: yonlendirme, azHareket });
   yedekUrunListesiniKur();
 
-  const askiKatalog = askiKatalogKur({ sahneAl });
   const askidaGoster = (urunId, renkId) => {
     yonlendirme.git('aski');
-    askiKatalog.detayaGir(urunId, renkId);
+    if (sahne) {
+      askiKatalog.detayaGir(urunId, renkId);
+    } else {
+      bekleyenDetay = { urunId, renkId };
+      sahneyiHazirla();
+    }
   };
   duvarKur({
     kaydirma: yonlendirme,
@@ -154,63 +222,38 @@ async function baslat() {
   kombinKur();
   koliPaneliKur();
 
-  // Açılış dizisini hemen başlat (WebGL kapak perdesini bloke etmez)
-  const acilisSoz = acilis.oynat();
+  if (tuval) {
+    const kayipYakala = (e) => {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      document.body.classList.add('sahnesiz');
+      yonlendirme?.sahneEsitle();
+    };
 
-  const tuval = document.getElementById('sahne');
+    const geriGeldiYakala = () => {
+      if (sahne) {
+        document.body.classList.remove('sahnesiz');
+        yonlendirme?.sahneEsitle();
+      }
+    };
+
+    tuval.addEventListener('webglcontextlost', kayipYakala);
+    tuval.addEventListener('webglcontextrestored', geriGeldiYakala);
+    tuval.addEventListener('sahne:kayip', kayipYakala);
+    window.addEventListener('sahne:kayip', kayipYakala);
+    document.addEventListener('sahne:kayip', kayipYakala);
+  }
+
+  // Açılış dizisini hemen başlat — Ana Sayfa'da 3D WebGL ana iş parçacığını bloke etmez (iOS akıcı açılır)
+  await acilis.oynat();
+
   if (!tuval || !webglVar()) {
     sahnesizModaGec();
-    await acilisSoz;
     return;
   }
 
-  const kayipYakala = () => {
-    document.body.classList.add('sahnesiz');
-    yonlendirme?.sahneEsitle();
-  };
-
-  const geriGeldiYakala = () => {
-    if (sahne) {
-      document.body.classList.remove('sahnesiz');
-      yonlendirme?.sahneEsitle();
-    }
-  };
-
-  tuval.addEventListener('webglcontextlost', kayipYakala);
-  tuval.addEventListener('webglcontextrestored', geriGeldiYakala);
-  tuval.addEventListener('sahne:kayip', kayipYakala);
-  window.addEventListener('sahne:kayip', kayipYakala);
-  document.addEventListener('sahne:kayip', kayipYakala);
-
-  try {
-    await Promise.race([
-      document.fonts?.load("800 38px 'Sofia Sans Extra Condensed Variable'", 'COLLECTION'),
-      new Promise((coz) => setTimeout(coz, 2200)),
-    ]).catch(() => {});
-
-    const yeniSahne = new AskidaSahne(tuval, {
-      azHareket,
-      katalog: KATALOG,
-      callbacks: askiKatalog.callbacks,
-    });
-    await yeniSahne.yukle((ilerleme) => {
-      acilis.ilerlemeYaz(ilerleme);
-    });
-    sahne = yeniSahne;
-    depoSahneBagla(sahne);
-    sahne.basla();
-
-    // WebGL yalnızca aski ve kombin görünümlerinde aktif çizim yapar
-    yonlendirme.sahneEsitle();
-
-    if (olcumIstendi) {
-      olcumKutusuKur(sahne);
-    }
-  } catch (err) {
-    console.error(err);
-    sahnesizModaGec();
-  } finally {
-    await acilisSoz;
+  // Doğrudan 3D görünümle (#aski / #toptan / #kombin) açıldıysa hemen 3D'yi yükle
+  if (UCD_GORUNUMLER.has(yonlendirme.aktifGorunum())) {
+    await sahneyiHazirla();
   }
 }
 

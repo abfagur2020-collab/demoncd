@@ -314,26 +314,32 @@ export class AskidaSahne {
     this.aktifKategori = 'tumu';
     this.callbacks = callbacks || {};
 
+    this.en = tuval.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1280) || 1280;
+    this.boy = tuval.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 720) || 720;
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    this._ios = /iPhone|iPad|iPod/i.test(ua);
+    this._mobil = this.en < EKRAN_ESIK || this._ios;
+
     this.renderer = new WebGLRenderer({
       canvas: tuval,
       alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
+      antialias: !this._ios,
+      powerPreference: this._mobil ? 'default' : 'high-performance',
     });
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMappingExposure = 0.96;
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.shadowMap.enabled = true;
+    // Mobil / iOS'ta gölge haritasını kapat (GPU bellek ve takılmayı önler; temas gölgesi kalır)
+    this.renderer.shadowMap.enabled = !this._mobil;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
-    this._anisotropi = Math.min(8, this.renderer.capabilities.getMaxAnisotropy()) || 4;
-
-    this.en = tuval.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1280) || 1280;
-    this.boy = tuval.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 720) || 720;
-    this._mobil = this.en < EKRAN_ESIK;
+    this._anisotropi = Math.min(this._mobil ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()) || 4;
+    if (this.tuval?.style) {
+      this.tuval.style.touchAction = 'pan-y';
+    }
 
     const cihazOrani = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.tavanDpr = Math.min(cihazOrani, this._mobil ? 1.5 : 2);
+    this.tavanDpr = Math.min(cihazOrani, this._ios ? 1.25 : this._mobil ? 1.4 : 2);
     this.dpr = this.tavanDpr;
     this.renderer.setPixelRatio(this.dpr);
 
@@ -937,9 +943,9 @@ export class AskidaSahne {
     this.en = Math.max(1, Math.round(en));
     this.boy = Math.max(1, Math.round(boy));
     const eskiMobil = this._mobil;
-    this._mobil = this.en < EKRAN_ESIK;
+    this._mobil = this.en < EKRAN_ESIK || this._ios;
     const cihazOrani = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.tavanDpr = Math.min(cihazOrani, this._mobil ? 1.5 : 2);
+    this.tavanDpr = Math.min(cihazOrani, this._ios ? 1.25 : this._mobil ? 1.4 : 2);
     if (this.dpr > this.tavanDpr) {
       this.dpr = this.tavanDpr;
       this.renderer.setPixelRatio(this.dpr);
@@ -1377,7 +1383,7 @@ export class AskidaSahne {
   }
 
   _aktifSlotAraligi() {
-    const azami = this._mobil ? 5 : SLOT_SAYISI;
+    const azami = this._ios ? 3 : this._mobil ? 5 : SLOT_SAYISI;
     const sayi = Math.min(azami, this.aktifListe.length);
     if (sayi <= 0) return [];
     const yari = Math.floor(sayi / 2);
