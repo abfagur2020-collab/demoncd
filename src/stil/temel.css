@@ -573,6 +573,10 @@ body[data-gorunum='ana-sayfa'] .ust-cubuk {
     display: none;
   }
 
+  body:not([data-gorunum='ana-sayfa']) .ust-koli-dugme {
+    display: none;
+  }
+
   .alt-koli-dugme,
   .alt-whatsapp {
     display: inline-flex;

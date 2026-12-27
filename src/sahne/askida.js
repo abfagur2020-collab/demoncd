@@ -100,7 +100,7 @@ function urunGlbPlani(urun) {
   const tip = desenTipi(urun);
 
   if (tip === 'takim') {
-    const ustGlb = ad.includes('fermuar') ? 'aski-fermuarli' : 'aski-bluz';
+    const ustGlb = ad.includes('fermuar') ? 'aski-fermuarli' : 'aski-uzunkol';
     const altGlb = ad.includes('balon') ? 'aski-balon' : 'aski-palazzo';
     return [
       { glb: ustGlb, tip: 'ust', olcek: 1.12, ofsetY: 0, ziper: null },
@@ -120,7 +120,9 @@ function urunGlbPlani(urun) {
 
   if (tip === 'ust') {
     const fermuar = ad.includes('fermuar') || ad.includes('kapüşon') || ad.includes('mont');
-    return [{ glb: fermuar ? 'aski-fermuarli' : 'aski-bluz', tip: 'ust', olcek: 1.38, ofsetY: 0, ziper: null }];
+    const buzgulu = ad.includes('büzgülü');
+    const glb = fermuar ? 'aski-fermuarli' : buzgulu ? 'aski-bluz' : 'aski-uzunkol';
+    return [{ glb, tip: 'ust', olcek: 1.38, ofsetY: 0, ziper: null }];
   }
 
   if (tip === 'balon') return [{ glb: 'aski-balon', tip: 'alt', olcek: 1.12, ofsetY: 0, ziper: false }];
@@ -1731,24 +1733,31 @@ export class AskidaSahne {
     }
 
     if (this.bolum === 'kombin') {
-      this.kamKonumHedef.set(0, 1.54, dikeyEkran ? 6.6 : 4.5);
-      this.kamBakHedef.set(0, 1.42, 0);
-      this.kaydirXHedef = dikeyEkran ? 0 : -0.15;
-      this.kaydirYHedef = 0;
+      if (dikeyEkran) {
+        this.kamKonumHedef.set(0, 1.60, 8.6);
+        this.kamBakHedef.set(0, 1.50, 0);
+        this.kaydirXHedef = 0;
+        this.kaydirYHedef = 0.20;
+      } else {
+        this.kamKonumHedef.set(0, 1.56, 6.1);
+        this.kamBakHedef.set(0, 1.48, 0);
+        this.kaydirXHedef = 0.22;
+        this.kaydirYHedef = 0.04;
+      }
       return;
     }
 
     // Ana vitrin (rail / detail)
     if (this.mod === 'detail') {
       if (dikeyEkran) {
-        // Dikey mobil: tam giysi + askı + etiket üst %38 pencereye sığar, sağ/sol kenar kırpılmaz
-        const hedefEn = 1.42;
+        // Dikey mobil: ray + askı kancası + NCD etiket + tam giysi üst %42 pencereye sığar, üstten kırpılmaz
+        const hedefEn = 1.66;
         const zGerek = hedefEn / Math.max(0.18, 2 * TAN14 * oran);
-        const zMesafe = MathUtils.clamp(zGerek, 4.8, 7.6);
-        this.kamKonumHedef.set(0, 1.42, zMesafe);
-        this.kamBakHedef.set(0, 1.36, 0);
+        const zMesafe = MathUtils.clamp(zGerek, 5.4, 8.6);
+        this.kamKonumHedef.set(0, 1.56, zMesafe);
+        this.kamBakHedef.set(0, 1.50, 0);
         this.kaydirXHedef = 0;
-        this.kaydirYHedef = 0.22;
+        this.kaydirYHedef = 0.13;
       } else {
         const zMesafe = MathUtils.clamp(3.85 / Math.min(1.35, Math.max(0.82, oran * 0.72)), 3.25, 4.35);
         this.kamKonumHedef.set(0, 1.48, zMesafe);

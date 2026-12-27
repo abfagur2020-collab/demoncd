@@ -586,7 +586,17 @@ body.sahnesiz .rail-fallback {
   .rail-stage[data-mode='detail'] {
     height: auto;
     min-height: 100svh;
-    gap: 0.5rem;
+    gap: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+
+  .rail-stage[data-mode='detail'] .rail-back-btn {
+    position: fixed;
+    top: calc(var(--ust-boy) + 0.65rem);
+    left: var(--kenar);
+    z-index: 25;
   }
 
   .rail-topbar {
@@ -602,8 +612,8 @@ body.sahnesiz .rail-fallback {
   .rail-stage[data-mode='detail'] .rail-workspace {
     align-items: flex-end;
     justify-content: center;
-    padding-top: 38svh;
-    padding-bottom: 0.5rem;
+    padding-top: 42svh;
+    padding-bottom: 0;
   }
 
   .rail-hud {
@@ -617,9 +627,16 @@ body.sahnesiz .rail-fallback {
 
   .detail-panel {
     width: 100%;
+    margin-left: 0;
+    margin-right: 0;
     max-height: none;
+    min-height: 58svh;
     overflow: visible;
-    padding: 1rem 1rem 0.95rem;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: 0 -10px 28px rgba(20, 19, 18, 0.08);
+    padding: 1.05rem var(--kenar) calc(var(--alt-cubuk-boy) + 1.4rem);
     gap: 0.65rem;
   }
 
