@@ -323,7 +323,7 @@ export class AskidaSahne {
     this.renderer = new WebGLRenderer({
       canvas: tuval,
       alpha: true,
-      antialias: !this._ios,
+      antialias: true,
       powerPreference: this._mobil ? 'default' : 'high-performance',
     });
     this.renderer.toneMapping = AgXToneMapping;
@@ -333,13 +333,13 @@ export class AskidaSahne {
     // Mobil / iOS'ta gölge haritasını kapat (GPU bellek ve takılmayı önler; temas gölgesi kalır)
     this.renderer.shadowMap.enabled = !this._mobil;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
-    this._anisotropi = Math.min(this._mobil ? 4 : 8, this.renderer.capabilities.getMaxAnisotropy()) || 4;
+    this._anisotropi = Math.min(8, this.renderer.capabilities.getMaxAnisotropy()) || 4;
     if (this.tuval?.style) {
       this.tuval.style.touchAction = 'pan-y';
     }
 
     const cihazOrani = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.tavanDpr = Math.min(cihazOrani, this._ios ? 1.25 : this._mobil ? 1.4 : 2);
+    this.tavanDpr = Math.min(cihazOrani, this._mobil ? 2 : 2);
     this.dpr = this.tavanDpr;
     this.renderer.setPixelRatio(this.dpr);
 
@@ -945,7 +945,7 @@ export class AskidaSahne {
     const eskiMobil = this._mobil;
     this._mobil = this.en < EKRAN_ESIK || this._ios;
     const cihazOrani = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.tavanDpr = Math.min(cihazOrani, this._ios ? 1.25 : this._mobil ? 1.4 : 2);
+    this.tavanDpr = Math.min(cihazOrani, 2);
     if (this.dpr > this.tavanDpr) {
       this.dpr = this.tavanDpr;
       this.renderer.setPixelRatio(this.dpr);
@@ -1957,8 +1957,10 @@ export class AskidaSahne {
     const ortMs = toplam / 45;
     this.fps = MathUtils.damp(this.fps, 1000 / Math.max(1, ortMs), 4, dt);
 
+    const tabanDpr = this.tavanDpr >= 1.8 ? 1.5 : 1.0;
+
     if (this.dusmeOncesiMs > 0) {
-      if (ortMs > 19 && ortMs > this.dusmeOncesiMs * 0.93) {
+      if (ortMs > 38 && ortMs > this.dusmeOncesiMs * 0.93) {
         this.dprKilit = true;
         this.dpr = this.tavanDpr;
         this.renderer.setPixelRatio(this.dpr);
@@ -1969,10 +1971,11 @@ export class AskidaSahne {
       this.dusmeOncesiMs = 0;
     }
 
-    if (ortMs > 19 && this.dpr > 0.85 && !this.dprKilit) {
+    // Yalnız gerçekten 26fps altına düşerse DPR indir (iPhone 30fps güç tasarrufunda piksellenmesin)
+    if (ortMs > 38 && this.dpr > tabanDpr && !this.dprKilit) {
       if (this.zaman - this.sonYukseltmeSn < 25) this.yoyoKilit = true;
       this.dusmeOncesiMs = ortMs;
-      this.dpr = Math.max(0.85, Math.round((this.dpr - 0.2) * 100) / 100);
+      this.dpr = Math.max(tabanDpr, Math.round((this.dpr - 0.15) * 100) / 100);
       this.renderer.setPixelRatio(this.dpr);
       this.kareDolu = 0;
       this.iyiSure = 0;

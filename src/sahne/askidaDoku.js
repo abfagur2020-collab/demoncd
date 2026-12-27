@@ -904,10 +904,10 @@ function setOlustur(urun, renkId, renk, { ziper = null, parcaTip = null, anisotr
   const tip = tipCoz(urun, parcaTip);
   const ziperCiz = ziper === null || ziper === undefined ? plan.fermuar && tip === 'ust' : Boolean(ziper);
   const mobil = mobilCihazMi();
-  const W = mobil ? 512 : 1024;
-  const H = mobil ? 512 : 1024;
-  const BW = mobil ? 256 : 512;
-  const BH = mobil ? 256 : 512;
+  const W = mobil ? 768 : 1024;
+  const H = mobil ? 768 : 1024;
+  const BW = mobil ? 384 : 512;
+  const BH = mobil ? 384 : 512;
 
   const tuval = document.createElement('canvas');
   tuval.width = W;
