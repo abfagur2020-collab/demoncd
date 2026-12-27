@@ -433,7 +433,14 @@ body.dialog-acik {
   border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.2));
   background-color: var(--zemin, #F4F2EE);
   color: var(--murekkep);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.duvar-dialog-ok svg,
+.duvar-dialog-kapat svg {
+  pointer-events: none;
 }
 
 .duvar-dialog-ok:hover:not(:disabled),

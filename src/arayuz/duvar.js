@@ -647,6 +647,47 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     if (kanalBaglanti) kanalBaglanti.href = urun.kanal;
   }
 
+  function dialogKonumTemizle() {
+    if (!dialogEl) return;
+    dialogEl.style.top = '';
+    dialogEl.style.bottom = '';
+    dialogEl.style.margin = '';
+    dialogEl.style.height = '';
+    dialogEl.style.maxHeight = '';
+  }
+
+  function dialogKonumEsitle() {
+    if (!dialogEl || !dialogEl.open) return;
+    if (window.innerWidth > 900) {
+      dialogKonumTemizle();
+      return;
+    }
+    const vv = window.visualViewport;
+    const ust = Math.max(0, Math.round(vv ? vv.offsetTop : 0));
+    const yukseklik = Math.max(300, Math.round(vv ? vv.height : window.innerHeight));
+    const pay = 8;
+    const hedefBoy = Math.max(280, yukseklik - pay * 2);
+    dialogEl.style.top = `${ust + pay}px`;
+    dialogEl.style.bottom = 'auto';
+    dialogEl.style.margin = '0 auto';
+    dialogEl.style.height = `${hedefBoy}px`;
+    dialogEl.style.maxHeight = `${hedefBoy}px`;
+  }
+
+  let vvDinleniyor = false;
+  function vvBagla() {
+    if (vvDinleniyor || !window.visualViewport) return;
+    vvDinleniyor = true;
+    window.visualViewport.addEventListener('resize', dialogKonumEsitle);
+    window.visualViewport.addEventListener('scroll', dialogKonumEsitle);
+  }
+  function vvCoz() {
+    if (!vvDinleniyor || !window.visualViewport) return;
+    vvDinleniyor = false;
+    window.visualViewport.removeEventListener('resize', dialogKonumEsitle);
+    window.visualViewport.removeEventListener('scroll', dialogKonumEsitle);
+  }
+
   function dialogAc(dizin, tetikleyen) {
     if (!dialogEl) return;
     acanEleman = tetikleyen || document.activeElement;
@@ -658,6 +699,8 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     } else {
       dialogEl.setAttribute('open', '');
     }
+    dialogKonumEsitle();
+    vvBagla();
     kapatDugme?.focus({ preventScroll: true });
   }
 
@@ -665,6 +708,8 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     if (!dialogEl) return;
     yakinAyarla(false);
     dialogResimEl?.removeAttribute('src');
+    vvCoz();
+    dialogKonumTemizle();
     if (!odagiGeriVer) acanEleman = null;
     kaydirma?.surdur();
     document.body.classList.remove('dialog-acik');
@@ -683,6 +728,8 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   dialogEl?.addEventListener('close', () => {
     yakinAyarla(false);
     dialogResimEl?.removeAttribute('src');
+    vvCoz();
+    dialogKonumTemizle();
     kaydirma?.surdur();
     document.body.classList.remove('dialog-acik');
     if (acanEleman && typeof acanEleman.focus === 'function') {
