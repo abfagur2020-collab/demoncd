@@ -28,6 +28,7 @@ import { duvarKur } from './arayuz/duvar.js';
 import { toptanKur } from './arayuz/toptanMasasi.js';
 import { kombinKur } from './arayuz/kombin.js';
 import { koliPaneliKur } from './arayuz/koliPaneli.js';
+import { fisLinkindenKoliOku } from './siparis.js';
 
 const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const olcumIstendi = new URLSearchParams(window.location.search).has('olcum');
@@ -324,13 +325,23 @@ async function baslat() {
     },
   });
 
+  function fisLinkiniUygula(hash = window.location.hash) {
+    const yuklenenKoli = fisLinkindenKoliOku(hash);
+    if (yuklenenKoli.length > 0) {
+      depo.yaz({ koli: yuklenenKoli });
+    }
+  }
+
+  fisLinkiniUygula(window.location.hash);
+
   if (sorguluIlkGorunum && yonlendirme.aktifGorunum() !== sorguluIlkGorunum) {
     yonlendirme.git(sorguluIlkGorunum, { hashYaz: false });
   }
   ustNavDurumEsitle(yonlendirme.aktifGorunum());
 
-  // #katalog?urun=KOD gibi sorgulu hash'leri bilinmeyen rota saymadan doğru görünüme yönlendir
+  // #katalog?urun=KOD ve #siparis?fis=... gibi sorgulu hash'leri doğru görünüme yönlendir
   window.addEventListener('hashchange', () => {
+    fisLinkiniUygula(window.location.hash);
     const hedef = sorguluHashGorunumu();
     if (hedef && yonlendirme.aktifGorunum() !== hedef) {
       yonlendirme.git(hedef, { hashYaz: false });

@@ -11,6 +11,8 @@ import {
   mesajYap,
   excelSatirlariYap,
   whatsappAdresi,
+  fisLinkiYap,
+  fisLinkindenKoliOku,
 } from '../src/siparis.js';
 
 test('ayar ve ürün katalog sözleşmesi eksiksizdir', () => {
@@ -178,7 +180,28 @@ test('boş ve dolu kolide mesaj biçimi ürün bazında gruplanır', () => {
   assert.ok(mesaj.includes('• Bordo: *1 seri*'));
   assert.ok(mesaj.includes('_Ara toplam: 3 seri (24 parça)_'));
   assert.ok(mesaj.includes('*TOPLAM: 3 seri · 24 parça* (1 model)'));
+  assert.ok(mesaj.includes('Canlı sipariş fişi:'));
+  assert.ok(mesaj.includes('#siparis?fis=330:siyah:2,330:bordo:1'));
   assert.ok(mesaj.includes('Fiyat, stok ve kargo bilgisi alabilir miyim?'));
+});
+
+test('fisLinkiYap ve fisLinkindenKoliOku siparişi kayıpsız kodlar ve çözer', () => {
+  const koli = [
+    { id: 'yuruyus', renk: 'siyah', seri: 1 },
+    { id: 'yuruyus', renk: 'lacivert', seri: 2 },
+    { id: 'palazzo', renk: 'siyah', seri: 3 },
+  ];
+  const link = fisLinkiYap(koli, 'https://ncd-collection.vercel.app/');
+  assert.equal(
+    link,
+    'https://ncd-collection.vercel.app/#siparis?fis=323:siyah:1,323:lacivert:2,075:siyah:3'
+  );
+  assert.deepEqual(fisLinkindenKoliOku(link), koli);
+  assert.deepEqual(
+    fisLinkindenKoliOku('#siparis?fis=323:siyah:2,YOK:siyah:1,323:uydurma:1,bozuk'),
+    [{ id: 'yuruyus', renk: 'siyah', seri: 2 }]
+  );
+  assert.deepEqual(fisLinkindenKoliOku('#siparis'), []);
 });
 
 test('çok üründe WhatsApp adresi 1800 karakteri aşmaz ve sondaki ürünleri bütün olarak düşürür', () => {

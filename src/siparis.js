@@ -1,7 +1,9 @@
 import { AYAR } from './ayar.js';
-import { KATEGORILER, urunBul, renkBul } from './urunler.js';
+import { KATALOG, KATEGORILER, urunBul, renkBul } from './urunler.js';
 import { seriParca, seriYazi } from './toptan.js';
 import { dilAl } from './i18n.js';
+
+const VARSAYILAN_SITE_ADRESI = 'https://ncd-collection.vercel.app/';
 
 const BOS_MESAJ =
   'Merhaba NCD Collection, toptan ürünleriniz ve seri fiyatlarınız hakkında bilgi alabilir miyim?';
@@ -113,13 +115,79 @@ function aliciBlokuYap(alici) {
   return parcalar.join('\n');
 }
 
-function mesajBirlestir(bloklar, toplamS, toplamP, alici = null, modelSayisi = 0) {
+function siteTabanAdresiAl(tabanAdres = null) {
+  if (typeof tabanAdres === 'string' && tabanAdres.trim()) {
+    return tabanAdres.trim().replace(/#.*$/, '');
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location &&
+    /^https?:$/.test(window.location.protocol)
+  ) {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+  return VARSAYILAN_SITE_ADRESI;
+}
+
+export function fisLinkiYap(koli, tabanAdres = null) {
+  if (!Array.isArray(koli) || koli.length === 0) return '';
+  const parcalar = [];
+  for (const kalem of koli) {
+    if (!kalem || typeof kalem !== 'object') continue;
+    const urun = urunBul(kalem.id);
+    const kod = urun ? urun.kod : String(kalem.kod ?? kalem.id ?? '').trim();
+    const renk = String(kalem.renk ?? '').trim();
+    if (!kod || !renk) continue;
+    const seri = seriKirp(kalem.seri);
+    parcalar.push(`${encodeURIComponent(kod)}:${encodeURIComponent(renk)}:${seri}`);
+  }
+  if (parcalar.length === 0) return '';
+  return `${siteTabanAdresiAl(tabanAdres)}#siparis?fis=${parcalar.join(',')}`;
+}
+
+export function fisLinkindenKoliOku(hashVeyaUrl) {
+  if (typeof hashVeyaUrl !== 'string' || !hashVeyaUrl.includes('fis=')) return [];
+  const soruIndeks = hashVeyaUrl.indexOf('?');
+  const sorgu = soruIndeks >= 0 ? hashVeyaUrl.slice(soruIndeks + 1) : hashVeyaUrl;
+  const parametreler = new URLSearchParams(sorgu);
+  const ham = parametreler.get('fis');
+  if (!ham) return [];
+
+  let koli = [];
+  const kayitlar = ham.split(',').slice(0, AZAMI_KAYIT);
+  for (const kayit of kayitlar) {
+    const bolumler = kayit.split(':');
+    if (bolumler.length < 3) continue;
+    const hamKod = bolumler[0].trim();
+    const hamRenk = bolumler[1].trim();
+    const hamSeri = bolumler[2].trim();
+    if (!hamKod || !hamRenk) continue;
+
+    const urun =
+      urunBul(hamKod) ||
+      KATALOG.find((u) => u.kod.toLowerCase() === hamKod.toLowerCase());
+    if (!urun) continue;
+    if (!renkBul(hamRenk) || !urun.renkler.includes(hamRenk)) continue;
+    koli = koliEkle(koli, { id: urun.id, renk: hamRenk, seri: seriKirp(hamSeri) });
+  }
+  return koli;
+}
+
+function mesajBirlestir(
+  bloklar,
+  toplamS,
+  toplamP,
+  alici = null,
+  modelSayisi = 0,
+  fisLinki = ''
+) {
   const aliciBlok = aliciBlokuYap(alici);
   const dil = dilAl();
   const dilSatiri = dil !== 'tr' ? `\nDil / Language: ${dil.toUpperCase()}` : '';
   const ust = `${BASLIK}\nTarih: ${tarihEtiketi()}${dilSatiri}${aliciBlok ? `\n${aliciBlok}` : ''}`;
   const modelEk = modelSayisi > 0 ? ` (${modelSayisi} model)` : '';
-  const alt = `──────────────\n*TOPLAM: ${toplamS} seri · ${toplamP} parça*${modelEk}\n\n${ALT_SORU}`;
+  const linkBlok = fisLinki ? `\n\nCanlı sipariş fişi:\n${fisLinki}` : '';
+  const alt = `──────────────\n*TOPLAM: ${toplamS} seri · ${toplamP} parça*${modelEk}${linkBlok}\n\n${ALT_SORU}`;
   return `${ust}\n\n${bloklar.join('\n\n')}\n\n${alt}`;
 }
 
@@ -196,7 +264,8 @@ export function mesajYap(koli, alici = null) {
   }
   const { bloklar, toplamS, toplamP, modelSayisi } = urunBloklariYap(koli);
   if (bloklar.length === 0) return BOS_MESAJ;
-  return mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi);
+  const fisLinki = fisLinkiYap(koli);
+  return mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi, fisLinki);
 }
 
 export function excelSatirlariYap(koli, alici = null) {
@@ -478,9 +547,12 @@ export function whatsappAdresi(koli, alici = null) {
     return taban + encodeURIComponent(BOS_MESAJ);
   }
 
+  const fisLinki = fisLinkiYap(koli);
   const tamAdres =
     taban +
-    encodeURIComponent(mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi));
+    encodeURIComponent(
+      mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi, fisLinki)
+    );
   if (tamAdres.length <= AZAMI_ADRES_UZUNLUGU) {
     return tamAdres;
   }
@@ -490,13 +562,21 @@ export function whatsappAdresi(koli, alici = null) {
     const ekSatir = `… ve ${kalan} model daha (tam liste Excel dosyasında)`;
     const kisaltilmisBloklar =
       tutulan > 0 ? [...bloklar.slice(0, tutulan), ekSatir] : [ekSatir];
-    const aday =
+    const linkliAday =
       taban +
       encodeURIComponent(
-        mesajBirlestir(kisaltilmisBloklar, toplamS, toplamP, alici, modelSayisi)
+        mesajBirlestir(kisaltilmisBloklar, toplamS, toplamP, alici, modelSayisi, fisLinki)
       );
-    if (aday.length <= AZAMI_ADRES_UZUNLUGU || tutulan === 0) {
-      return aday;
+    if (linkliAday.length <= AZAMI_ADRES_UZUNLUGU) {
+      return linkliAday;
+    }
+    const linksizAday =
+      taban +
+      encodeURIComponent(
+        mesajBirlestir(kisaltilmisBloklar, toplamS, toplamP, alici, modelSayisi, '')
+      );
+    if (linksizAday.length <= AZAMI_ADRES_UZUNLUGU || tutulan === 0) {
+      return linksizAday;
     }
   }
 
