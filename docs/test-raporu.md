@@ -1,10 +1,10 @@
 # Test raporu
 
-Tarih: 29.12.2026. Dal: `site-v2` (yayında değil). Ölçümler yerel derlemede, kurulu Chrome ile yapıldı.
+Tarih: 29.12.2026. Sürüm 29.12.2026'da https://ncd-collection.vercel.app adresinde yayına alındı. Aşağıdaki tablo yerel derlemenin, "Canlı kontrol" bölümü yayındaki sitenin sonucudur.
 
 ## Sonuç
 
-Otomatik kontrollerin tamamı geçti. Gerçek telefonda WhatsApp denemesi ve canlı ortam kontrolü **yapılmadı**; ikisi de onay veya cihaz bekliyor.
+Otomatik kontrollerin tamamı geçti. Canlı site de kontrol edildi. Gerçek telefonda WhatsApp denemesi **yapılmadı**; cihaz gerekiyor.
 
 | Kontrol | Sonuç |
 |---|---|
@@ -14,6 +14,14 @@ Otomatik kontrollerin tamamı geçti. Gerçek telefonda WhatsApp denemesi ve can
 | axe, 9 adres | İhlal yok |
 | 50 ekran görüntüsü: 5 genişlik × 10 sayfa | Yatay taşma, konsol hatası, dış istek yok |
 | Lighthouse mobil | Performans 99, erişilebilirlik 100, en iyi uygulamalar 100, SEO 100 |
+
+## Canlı kontrol (29.12.2026)
+
+- Instagram linkinden giriş → `330` araması → 2 seri siyah → yenileme → WhatsApp metni: doğru ürün, 16 parça, sipariş numarası ve "Kaynak: Instagram". Mesaj gönderilmedi.
+- Fiş linki temiz bir tarayıcıda aynı toplamı ve numarayı açtı.
+- Katalog, toptan, askı, kombin, satıcı aracı, gizlilik ve ürün sayfası: konsol hatası, dış istek, yatay taşma yok.
+- Güvenlik başlıkları geliyor; `satici.html` `noindex`; belgeler ve ayar dosyası sitede açılmıyor (404).
+- Lighthouse mobil, tek ölçüm: performans, erişilebilirlik, en iyi uygulamalar ve SEO 100; LCP 0,9 sn, TBT 10 ms, 248 KB.
 
 ## Sipariş doğruluğu: önce ve sonra
 
@@ -44,7 +52,7 @@ Okuma: hızlı cihazda fark yok, ölçüm oynaklığı içinde. Yavaş cihazda e
 
 ## Güvenlik
 
-- İçerik güvenliği politikası dışarıya istek ve gömülü betik izni vermez. `vercel.json` başlıkları **yalnız yayından sonra** çalışır; canlıda doğrulanmadı.
+- İçerik güvenliği politikası dışarıya istek ve gömülü betik izni vermez. `vercel.json` başlıkları canlıda doğrulandı.
 - Link, yapıştırılan metin ve ürün paketi doğrulanır; ekrana metin olarak basılır, `innerHTML` yok.
 - Ürün ekleme komutu görselin imzasını denetler ve klasör dışına yazmaz.
 - Açık kalan: `xlsx` paketinde 1 yüksek önemli kayıt (GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9), npm'de düzeltmesi yok. İkisi de dosya okumayla ilgili; site yalnız Excel yazıyor.
@@ -57,7 +65,7 @@ Okuma: hızlı cihazda fark yok, ölçüm oynaklığı içinde. Yavaş cihazda e
 ## Yapılmayanlar
 
 - Gerçek iPhone ve Android'de WhatsApp gönderimi. Hazırlanan adres okundu, mesaj gönderilmedi.
-- Canlı sitede başlık ve paylaşım önizlemesi kontrolü.
+- WhatsApp ve Telegram uygulamasında link önizlemesinin görünüşü. Etiketler ve 1200×630 görsel canlıda doğrulandı, uygulamada bakılmadı.
 - Ekran okuyucu ile elle deneme. axe otomatik kusurları bulur, kullanılabilirliği kanıtlamaz.
 - İngilizce, Rusça ve Arapça metinleri ana dili konuşan biri okumadı.
 - Antigravity'nin son denetimi (kota doluydu). Yerine Claude denetledi.
