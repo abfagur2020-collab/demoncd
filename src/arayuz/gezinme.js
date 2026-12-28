@@ -1,6 +1,6 @@
 import { AYAR } from '../ayar.js';
 import { depo } from '../depo.js';
-import { toplamSeri, whatsappAdresi } from '../siparis.js';
+import { toplamSeri } from '../siparis.js';
 import { kurTaktil } from './taktil.js';
 
 export function renkKaresiBoya(el, renk) {
@@ -76,7 +76,6 @@ export function gezinmeKur({ kaydirma, azHareket }) {
   const ustKoliDugme = document.getElementById('ust-koli-dugme');
   const altKoliDugme = document.querySelector('.alt-koli-dugme');
   const sayiAlanlari = document.querySelectorAll('[data-koli-sayi]');
-  const whatsappBaglantilari = document.querySelectorAll('[data-whatsapp-baglanti]');
 
   // İletişim verilerini AYAR sabitinden eşitle
   const telEl = document.getElementById('iletisim-telefon');
@@ -200,10 +199,6 @@ export function gezinmeKur({ kaydirma, azHareket }) {
       el.textContent = String(toplam);
     });
     ustKoliDugme?.classList.toggle('dolu', toplam > 0);
-    const adres = whatsappAdresi(koli);
-    whatsappBaglantilari.forEach((a) => {
-      a.href = adres;
-    });
     if (oncekiToplam !== null && toplam > oncekiToplam) {
       sicrat();
     }

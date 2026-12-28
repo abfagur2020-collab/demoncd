@@ -123,7 +123,7 @@ function detayParcalari(urun) {
 
 function detaySatirMetni(urun, maks = 4) {
   const parcalar = detayParcalari(urun);
-  return parcalar.slice(0, maks).join(' · ');
+  return parcalar.slice(0, maks).join(', ');
 }
 
 function askiGorunumuAcikMi() {
@@ -373,7 +373,7 @@ export function askiKatalogKur({ sahneAl }) {
 
     if (collectionLabelEl) {
       const katAd = hedefKat === 'tumu' ? 'Koleksiyon' : kategoriAdi(hedefKat);
-      collectionLabelEl.textContent = `${katAd} · ${aktifListe.length} model`;
+      collectionLabelEl.textContent = `${katAd}, ${aktifListe.length} model`;
     }
 
     kategorileriCiz();
@@ -440,7 +440,7 @@ export function askiKatalogKur({ sahneAl }) {
         detailOzetEl.hidden = false;
         const p = document.createElement('p');
         p.className = 'detail-detay-satir';
-        p.textContent = etiketler.join(' · ');
+        p.textContent = etiketler.join(', ');
         detailOzetEl.appendChild(p);
       } else {
         detailOzetEl.hidden = true;
@@ -493,7 +493,7 @@ export function askiKatalogKur({ sahneAl }) {
         aktifListe = KATALOG.slice();
         aktifIndex = tumDizin;
         if (collectionLabelEl) {
-          collectionLabelEl.textContent = `Koleksiyon · ${aktifListe.length} model`;
+          collectionLabelEl.textContent = `Koleksiyon, ${aktifListe.length} model`;
         }
         kategorileriCiz();
       }
@@ -546,7 +546,7 @@ export function askiKatalogKur({ sahneAl }) {
       aktifListe = KATALOG.slice();
       dizin = aktifListe.findIndex((x) => x.id === hedef.id);
       if (collectionLabelEl) {
-        collectionLabelEl.textContent = `Koleksiyon · ${aktifListe.length} model`;
+        collectionLabelEl.textContent = `Koleksiyon, ${aktifListe.length} model`;
       }
       kategorileriCiz();
       sahneAl()?.setCategory('tumu', aktifListe);

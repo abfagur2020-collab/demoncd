@@ -24,6 +24,7 @@ test('t() çeviri, {n} enterpolasyonu ve geri dönüş', () => {
   dilAyarla('xx');
   assert.equal(dilAl(), 'tr');
   assert.equal(t('katalog.seriAdet'), '{n} seri');
+  assert.equal(t('katalog.seriRozet', { n: 6 }), '6 parça seri');
 });
 
 test('dilYon: ar rtl, diğerleri ltr', () => {

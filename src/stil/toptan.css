@@ -60,10 +60,12 @@
 }
 
 .toptan-sahne-sayilar strong {
-  font-family: var(--baslik-yazi);
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-family: var(--metin-yazi);
+  font-size: 1.32rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
+  color: var(--murekkep);
 }
 
 .toptan-sahne-sayilar span {
@@ -284,7 +286,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background-color: #E2DFDA;
+  background-color: var(--studyo-kenar);
   color: var(--murekkep);
   font-size: 0.84rem;
   font-weight: 600;
@@ -321,7 +323,7 @@
   object-fit: cover;
   object-position: top center;
   border: 1px solid var(--koyu-cizgi);
-  background-color: #E2DFDA;
+  background-color: var(--studyo-kenar);
   flex-shrink: 0;
   display: block;
 }
@@ -369,7 +371,7 @@
   min-height: 44px;
   padding: 0 0.35rem;
   border: 1px solid var(--koyu-cizgi);
-  background-color: #F6F4F0;
+  background-color: var(--yuzey-foto);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -414,9 +416,10 @@
 }
 
 .toptan-hucre-sayi {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.35rem;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
@@ -429,7 +432,7 @@
   min-height: 44px;
   border: 1px solid var(--murekkep);
   border-left: 0;
-  background-color: #F6F4F0;
+  background-color: var(--yuzey-foto);
   color: var(--murekkep);
   font-size: 1.05rem;
   font-weight: 600;
@@ -511,11 +514,12 @@
   min-height: 40px;
   padding: 0.2rem 0.45rem;
   border: 1px solid var(--murekkep);
-  background-color: #F6F4F0;
+  background-color: var(--yuzey-foto);
   text-align: right;
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.4rem;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 1.25rem;
   line-height: 1;
 }
 
@@ -586,10 +590,11 @@
 }
 
 .doldur-ozet {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.38rem;
-  line-height: 1.1;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 1.25rem;
+  line-height: 1.15;
   color: var(--murekkep);
 }
 
@@ -609,7 +614,7 @@
   gap: 0.45rem;
   padding: 0.35rem;
   border: 1px solid var(--koyu-cizgi);
-  background-color: #F6F4F0;
+  background-color: var(--yuzey-foto);
 }
 
 .doldur-kart-resim {
@@ -629,10 +634,11 @@
 }
 
 .doldur-kart-kod {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.1rem;
-  line-height: 1;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 0.98rem;
+  line-height: 1.1;
 }
 
 .doldur-kart-renk {
@@ -711,10 +717,11 @@
 }
 
 .toptan-rakam {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
-  line-height: 0.9;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  line-height: 0.95;
   color: var(--murekkep);
 }
 
@@ -867,7 +874,7 @@
 
   .toptan-td-model {
     min-width: 0;
-    width: 42%;
+    width: 40%;
   }
 
   .toptan-model-kutu {
@@ -878,8 +885,27 @@
     width: 34px;
   }
 
+  .toptan-renk-izgara {
+    gap: 0.3rem;
+  }
+
+  .toptan-hucre {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .toptan-hucre-eksi {
     min-width: 44px;
+    min-height: 44px;
+  }
+
+  .toptan-tum-renk-btn {
+    min-height: 44px;
+    padding: 0 0.65rem;
+    font-size: 0.78rem;
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.15rem;
   }
 
   .toptan-alt {
@@ -953,37 +979,6 @@ body.sahnesiz .toptan-yapiskan {
 
 body.sahnesiz .toptan-bosluk {
   display: none;
-}
-
-.toptan-ara-girdi {
-  width: 100%;
-  min-height: 42px;
-  padding: 0.5rem 0.8rem;
-  background-color: var(--zemin, #F4F2EE);
-  color: var(--murekkep);
-  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.22));
-  font-size: 0.92rem;
-}
-
-.toptan-tum-renk-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--cizgi, rgba(20, 19, 18, 0.28));
-  background-color: var(--zemin, #F4F2EE);
-  color: var(--murekkep);
-  font-size: 0.82rem;
-  font-weight: 500;
-  white-space: nowrap;
-  align-self: center;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.toptan-tum-renk-btn:hover {
-  background-color: var(--murekkep);
-  border-color: var(--murekkep);
-  color: var(--zemin, #F4F2EE);
 }
 
 body.sahnesiz .toptan-masa {

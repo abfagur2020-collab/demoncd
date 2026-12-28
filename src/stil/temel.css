@@ -173,7 +173,7 @@ button:disabled {
   background-color: var(--murekkep);
   color: var(--zemin);
   border: 1px solid var(--zemin);
-  border-radius: 6px;
+  border-radius: 2px;
   font-weight: 500;
 }
 
@@ -458,7 +458,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   padding: 0 0.42rem;
   border-radius: 0;
   font-family: var(--metin-yazi);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -509,6 +509,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   min-height: 38px;
   padding: 0 0.95rem;
   border-radius: 2px;
@@ -709,7 +710,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   background-color: var(--murekkep);
   color: var(--zemin);
   border: 1px solid var(--acik-cizgi);
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.78rem;
   pointer-events: none;
@@ -914,9 +915,9 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   }
 
   .dil-dugme {
-    min-width: 26px;
+    min-width: 28px;
     padding: 0 0.34rem;
-    font-size: 0.68rem;
+    font-size: 0.76rem;
   }
 }
 
@@ -983,6 +984,10 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
     display: none;
   }
 
+  #ust-koli-dugme {
+    min-height: 44px;
+  }
+
   .alt-koli-dugme,
   .alt-whatsapp {
     position: relative;
@@ -990,6 +995,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.25rem;
     min-height: 44px;
     height: 100%;
     font-weight: 500;
@@ -1088,7 +1094,7 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
 .duvar-dialog-sag::-webkit-scrollbar-thumb,
 .duvar-dialog-govde::-webkit-scrollbar-thumb {
   background-color: rgba(20, 19, 18, 0.26);
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -110,8 +110,8 @@
 }
 
 .deneme-dugme-ana:hover:not(:disabled) {
-  background: #bf1d24;
-  border-color: #bf1d24;
+  background: var(--vurgu-koyu);
+  border-color: var(--vurgu-koyu);
 }
 
 .deneme-pencere button:focus-visible,
@@ -127,7 +127,7 @@
   height: 100%;
   min-width: 0;
   min-height: 200px;
-  background: #0d0b0c;
+  background: var(--murekkep);
   overflow: hidden;
   touch-action: none;
   user-select: none;

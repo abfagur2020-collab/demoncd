@@ -46,6 +46,7 @@
           "streetAddress": "Beştelsiz Mah. 110. Sk. No: 12 B",
           "addressLocality": "Zeytinburnu",
           "addressRegion": "İstanbul",
+          "postalCode": "34034",
           "addressCountry": "TR"
         },
         "hasMap": "https://www.google.com/maps/search/?api=1&query=Be%C5%9Ftelsiz%20Mah.%20110.%20Sk.%20No%2012%20B%20Zeytinburnu%20%C4%B0stanbul",
@@ -235,7 +236,7 @@
                 Zeytinburnu atölyeden seri seri kadın giyim
               </h1>
               <p class="kapak-aciklama" data-i18n="hero.altMetin">
-                Zeytinburnu atölye, seri bazlı toptan satış ve aynı gün ambar sevkiyatı
+                Seri bazlı toptan satış ve aynı gün ambar sevkiyatı
               </p>
               <div class="kapak-eylemler">
                 <button type="button" class="kapak-eylem-kart kapak-eylem-ana" data-git="katalog">
@@ -719,15 +720,16 @@
                 <ul id="koli-liste" class="koli-liste" hidden></ul>
 
                 <div class="alici-bilgi-form" aria-label="Alıcı ve teslimat bilgileri">
-                  <input id="alici-firma" type="text" placeholder="Firma / Butik adı" autocomplete="organization">
-                  <input id="alici-sehir" type="text" placeholder="Şehir / Ülke" autocomplete="address-level2">
+                  <input id="alici-firma" type="text" maxlength="80" placeholder="Firma / Butik adı" autocomplete="organization">
+                  <input id="alici-sehir" type="text" maxlength="50" placeholder="Şehir / Ülke" autocomplete="address-level2">
                   <select id="alici-teslimat" aria-label="Teslimat şekli">
+                    <option value="" selected>Teslimat şekli (opsiyonel)</option>
                     <option value="Kargo">Kargo</option>
                     <option value="Şehirlerarası Ambar">Şehirlerarası Ambar</option>
                     <option value="Showroom Teslim">Showroom Teslim</option>
                     <option value="Yurt Dışı / İhracat">Yurt Dışı / İhracat</option>
                   </select>
-                  <input id="alici-not" type="text" placeholder="Ambar adı veya sipariş notu (opsiyonel)">
+                  <input id="alici-not" type="text" maxlength="240" placeholder="Ambar adı veya sipariş notu (opsiyonel)">
                 </div>
 
                 <div id="koli-toplam-satir" class="koli-toplam-satir" hidden>
@@ -740,7 +742,6 @@
                 <a
                   id="koli-whatsapp"
                   class="dugme dugme-ana dugme-tam dugme-buyuk"
-                  data-i18n="siparis.whatsappGonder"
                   href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
                   target="_blank"
                   rel="noopener noreferrer"

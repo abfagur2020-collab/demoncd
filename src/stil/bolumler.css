@@ -376,10 +376,11 @@
 }
 
 .koli-grup-kod {
-  font-family: var(--baslik-yazi);
-  font-weight: 800;
-  font-size: 1.3rem;
-  line-height: 1;
+  font-family: var(--metin-yazi);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 1.05rem;
+  line-height: 1.15;
   color: var(--murekkep);
   flex-shrink: 0;
 }
@@ -538,7 +539,7 @@
 .koli-bildirim-toast {
   position: fixed;
   left: 50%;
-  bottom: 1.5rem;
+  bottom: 5.25rem;
   transform: translateX(-50%);
   z-index: 45;
   display: inline-flex;

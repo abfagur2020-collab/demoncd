@@ -1750,10 +1750,10 @@ export class AskidaSahne {
     if (this.bolum === 'kombin') {
       if (dikeyEkran) {
         // Mobil: krom ray, her iki askı, NCD etiketler ve kolların tamamı temiz kenar boşluklarıyla sığar
-        this.kamKonumHedef.set(0, 1.66, 9.4);
-        this.kamBakHedef.set(0, 1.48, 0);
+        this.kamKonumHedef.set(0, 1.60, 10.6);
+        this.kamBakHedef.set(0, 1.44, 0);
         this.kaydirXHedef = 0;
-        this.kaydirYHedef = 0.24;
+        this.kaydirYHedef = 0.26;
       } else {
         this.kamKonumHedef.set(0, 1.56, 6.1);
         this.kamBakHedef.set(0, 1.48, 0);

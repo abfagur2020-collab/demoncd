@@ -1077,7 +1077,7 @@
   background-color: var(--murekkep, #141312);
   color: var(--zemin, #F4F2EE);
   border: 1px solid rgba(244, 242, 238, 0.18);
-  border-radius: 4px;
+  border-radius: 2px;
   box-shadow: 0 12px 28px rgba(20, 19, 18, 0.22);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
@@ -1223,7 +1223,7 @@ body.dialog-acik {
   padding: 0;
   margin: auto;
   border: 1px solid var(--murekkep, #141312);
-  border-radius: 4px;
+  border-radius: 2px;
   background-color: var(--zemin, #F4F2EE);
   color: var(--murekkep, #141312);
   overflow: hidden;
@@ -1796,7 +1796,7 @@ body.dialog-acik {
   }
 
   .duvar-arama-sarici {
-    flex: 1 1 calc(100% - 88px);
+    flex: 1 1 calc(100% - 100px);
     max-width: none;
     min-width: 0;
     order: 1;
@@ -1808,8 +1808,14 @@ body.dialog-acik {
   }
 
   .katalog-gorunum-dugme {
-    min-height: 38px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 0 0.55rem;
+  }
+
+  .katalog-sayac-dugme {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .katalog-gorunum-yazi {
@@ -1863,6 +1869,7 @@ body.dialog-acik {
   }
 
   .katalog-gorunum-dugme,
+  .katalog-sayac-dugme,
   .duvar-kat-dugme,
   .duvar-hizli-ekle,
   .duvar-arama,

@@ -369,8 +369,7 @@ export async function excelOnIsit(depo, alici = {}) {
   const sonuc = await excelDosyasiOlustur(koli, alici);
   if (!sonuc) return null;
 
-  const bugun = new Date().toISOString().slice(0, 10);
-  const dosyaAd = `ncd-siparis-${bugun}.xlsx`;
+  const dosyaAd = sonuc.dosyaAdi;
   const xlsxFile =
     typeof File === 'function'
       ? new File([sonuc.buf], dosyaAd, { type: XLSX_MIME })

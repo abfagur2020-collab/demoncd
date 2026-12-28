@@ -18,7 +18,6 @@ import './stil/toptan.css';
 
 import { KATALOG, renkBul } from './urunler.js';
 import { depo } from './depo.js';
-import { whatsappExcelIleGonder } from './siparis.js';
 import { dilBaslat, dilAyarla, t } from './i18n.js';
 import { acilisKur } from './arayuz/acilis.js';
 import { kurTaktil } from './arayuz/taktil.js';
@@ -71,7 +70,7 @@ function yedekUrunListesiniKur() {
     const li = document.createElement('li');
 
     const baslik = document.createElement('strong');
-    baslik.textContent = `${u.kod} · ${u.ad}`;
+    baslik.textContent = `${u.kod}, ${u.ad}`;
 
     const renkler = document.createElement('span');
     renkler.textContent = u.renkler.map((rId) => renkBul(rId)?.ad || rId).join(', ');
@@ -156,7 +155,7 @@ function olcumKutusuKur(aktifSahne) {
     ];
     if (ist.ucgen != null) parcalar.push(`Üçgen ${ist.ucgen}`);
     if (ist.mod) parcalar.push(`Mod ${ist.mod}`);
-    kutu.textContent = parcalar.join(' · ');
+    kutu.textContent = parcalar.join(', ');
   }
 
   guncelle();
@@ -375,21 +374,6 @@ async function baslat() {
   toptanKur({ sahneAl, azHareket, askidaGoster });
   kombinKur();
   koliPaneliKur();
-
-  // Mobil alt çubuk WhatsApp düğmesi: koli doluysa WhatsApp + Excel paylaşım akışı, boşsa normal sohbet.
-  // koliPaneliKur() ile aynı data-wa-excel-bagli korumasını paylaşır (çift dinleyici olmaz).
-  const mobilAltWa = document.getElementById('mobil-alt-whatsapp');
-  if (mobilAltWa && mobilAltWa.dataset.waExcelBagli !== '1') {
-    mobilAltWa.dataset.waExcelBagli = '1';
-    mobilAltWa.addEventListener('click', (e) => {
-      const { koli } = depo.al();
-      if (!Array.isArray(koli) || koli.length === 0) return;
-      e.preventDefault();
-      whatsappExcelIleGonder(depo).catch((err) => {
-        console.error('WhatsApp + Excel gönderilemedi:', err);
-      });
-    });
-  }
 
   if (tuval) {
     const kayipYakala = (e) => {

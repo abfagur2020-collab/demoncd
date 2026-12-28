@@ -211,7 +211,7 @@ function seriRozetMetni(urun) {
   const n = seriParca(urun);
   const aralik = bedenAraligi(urun);
   const temel = ceviri('katalog.seriRozet', `${n}'lı Seri`, { n });
-  return aralik ? `${temel} · ${aralik}` : temel;
+  return aralik ? `${temel}, ${aralik}` : temel;
 }
 
 function detayOzeti(urun) {
@@ -228,7 +228,7 @@ function detayOzeti(urun) {
       if (etiket && !parcalar.includes(etiket)) parcalar.push(etiket);
     }
   }
-  return parcalar.slice(0, 5).join(' · ') || urun?.aciklama || '';
+  return parcalar.slice(0, 5).join(', ') || urun?.aciklama || '';
 }
 
 function urunPaylasimLinki(urun) {
@@ -429,7 +429,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     const url = urunPaylasimLinki(urun);
     await panoyaKopyala(url);
     const kopyalandiMetin = ceviri('katalog.linkKopyalandi', 'Kopyalandı ✓');
-    toastGoster(`${urun.kod} · ${kopyalandiMetin}`);
+    toastGoster(`${urun.kod} — ${kopyalandiMetin}`);
     if (dugme) {
       dugme.classList.add('kopyalandi');
       const metinSpan = dugme.querySelector('.duvar-paylas-yazi');
@@ -584,14 +584,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
       koliBarWaLink = document.createElement('a');
       koliBarWaLink.className = 'katalog-koli-bar-dugme katalog-koli-bar-wa';
+      koliBarWaLink.setAttribute('data-whatsapp-baglanti', '');
       koliBarWaLink.target = '_blank';
       koliBarWaLink.rel = 'noopener noreferrer';
-      koliBarWaLink.addEventListener('click', (e) => {
-        if (typeof siparisMod.whatsappExcelIleGonder === 'function') {
-          e.preventDefault();
-          siparisMod.whatsappExcelIleGonder(depo.al().koli);
-        }
-      });
 
       eylemler.appendChild(koliBarFisDugme);
       eylemler.appendChild(koliBarWaLink);
@@ -603,6 +598,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
       koliBarOzetEl = koliBarEl.querySelector('.katalog-koli-bar-ozet');
       koliBarFisDugme = koliBarEl.querySelector('.katalog-koli-bar-fis');
       koliBarWaLink = koliBarEl.querySelector('.katalog-koli-bar-wa');
+      koliBarWaLink?.setAttribute('data-whatsapp-baglanti', '');
     }
   }
 
@@ -616,7 +612,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     if (koliBarOzetEl) {
       koliBarOzetEl.textContent = ceviri(
         'katalog.koliOzet',
-        `${ozet.seri} Seri · ${ozet.parca} Parça`,
+        `${ozet.seri} Seri, ${ozet.parca} Parça`,
         { n: ozet.seri, p: ozet.parca }
       );
     }
@@ -625,7 +621,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     }
     if (koliBarWaLink) {
       koliBarWaLink.textContent = ceviri('katalog.whatsappGonder', 'WhatsApp');
-      koliBarWaLink.href = whatsappAdresi(koli);
+      if (!koliBarWaLink.getAttribute('href')) {
+        koliBarWaLink.href = whatsappAdresi(koli);
+      }
     }
 
     if (nabiz && ozet.seri > oncekiKoliSeri) {
@@ -641,8 +639,8 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     if (baslikEl) {
       const baslikMetin =
         dil === 'tr'
-          ? `${KATALOG.length} model, seri seri.`
-          : `${ceviri('katalog.baslik', 'Toptan Katalog')} · ${KATALOG.length}`;
+          ? `${KATALOG.length} model, seri seri`
+          : `${ceviri('katalog.baslik', 'Toptan Katalog')} — ${KATALOG.length}`;
       const maskeIc = baslikEl.querySelector('.maske-ic');
       if (maskeIc) maskeIc.textContent = baslikMetin;
       else baslikEl.textContent = baslikMetin;
@@ -1094,7 +1092,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
       const metaSpan = document.createElement('span');
       metaSpan.className = 'duvar-oneri-meta';
-      metaSpan.textContent = kumasAd ? `${kumasAd} · ${seriKisa}` : seriKisa;
+      metaSpan.textContent = kumasAd ? `${kumasAd}, ${seriKisa}` : seriKisa;
       altSatir.appendChild(metaSpan);
 
       const renklerSpan = document.createElement('span');
@@ -1206,7 +1204,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     paylasDugme.type = 'button';
     paylasDugme.className = 'duvar-paylas-dugme duvar-kart-hap';
     paylasDugme.title = ceviri('katalog.linkKopyala', 'Linki kopyala');
-    paylasDugme.setAttribute('aria-label', `${urun.kod} · ${ceviri('katalog.linkKopyala', 'Linki kopyala')}`);
+    paylasDugme.setAttribute('aria-label', `${urun.kod}, ${ceviri('katalog.linkKopyala', 'Linki kopyala')}`);
     paylasDugme.appendChild(paylasIkonOlustur());
     paylasDugme.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1218,7 +1216,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     ucB.type = 'button';
     ucB.className = 'duvar-kart-3d-isaret duvar-kart-hap';
     ucB.textContent = '3D';
-    ucB.setAttribute('aria-label', `${urun.kod} ${urun.ad} · 3D`);
+    ucB.setAttribute('aria-label', `${urun.kod} ${urun.ad}, 3D`);
     ucB.addEventListener('click', (e) => {
       e.stopPropagation();
       const renkSec = seciliHizliRenk || urun.renkler[0];
@@ -1238,23 +1236,17 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     const acDugme = document.createElement('button');
     acDugme.type = 'button';
     acDugme.className = 'duvar-kart-ac';
-    acDugme.setAttribute('aria-label', `${urun.kod} ${urun.ad} · ${ceviri('katalog.detayAc', 'Detayı aç')}`);
+    acDugme.setAttribute('aria-label', `${urun.kod} ${urun.ad}, ${ceviri('katalog.detayAc', 'Detayı aç')}`);
 
     const kodEl = document.createElement('span');
     kodEl.className = 'duvar-kart-kod';
     kodEl.textContent = urun.kod;
-
-    const ayracEl = document.createElement('span');
-    ayracEl.className = 'duvar-kart-ayrac';
-    ayracEl.setAttribute('aria-hidden', 'true');
-    ayracEl.textContent = ' · ';
 
     const isimEl = document.createElement('span');
     isimEl.className = 'duvar-kart-isim';
     isimEl.textContent = urun.ad;
 
     acDugme.appendChild(kodEl);
-    acDugme.appendChild(ayracEl);
     acDugme.appendChild(isimEl);
     acDugme.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1273,7 +1265,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
     const metaYazi = document.createElement('span');
     metaYazi.className = 'duvar-kart-meta-yazi';
-    metaYazi.textContent = kumasAd ? `${seriKisa} · ${kumasAd}` : seriKisa;
+    metaYazi.textContent = kumasAd ? `${seriKisa}, ${kumasAd}` : seriKisa;
     metaSatir.appendChild(metaYazi);
 
     const ilkRenkAd = renkBul(seciliHizliRenk)?.ad || seciliHizliRenk;
@@ -1394,7 +1386,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     const thumbBtn = document.createElement('button');
     thumbBtn.type = 'button';
     thumbBtn.className = 'katalog-satir-thumb';
-    thumbBtn.setAttribute('aria-label', `${urun.kod} ${urun.ad} · ${ceviri('katalog.detayAc', 'Detayı aç')}`);
+    thumbBtn.setAttribute('aria-label', `${urun.kod} ${urun.ad}, ${ceviri('katalog.detayAc', 'Detayı aç')}`);
     const thumbImg = document.createElement('img');
     thumbImg.src = gorselYol(urun.foto, true);
     thumbImg.alt = `${urun.kod} ${urun.ad}`;
@@ -1522,7 +1514,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     paylasBtn.type = 'button';
     paylasBtn.className = 'duvar-paylas-dugme';
     paylasBtn.title = ceviri('katalog.linkKopyala', 'Linki kopyala');
-    paylasBtn.setAttribute('aria-label', `${urun.kod} · ${ceviri('katalog.linkKopyala', 'Linki kopyala')}`);
+    paylasBtn.setAttribute('aria-label', `${urun.kod}, ${ceviri('katalog.linkKopyala', 'Linki kopyala')}`);
     paylasBtn.appendChild(paylasIkonOlustur());
     paylasBtn.addEventListener('click', () => urunLinkiniPaylas(urun, paylasBtn));
 
@@ -1691,7 +1683,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
       lightboxResimEl.src = dialogResimEl.src;
       lightboxResimEl.alt = dialogResimEl.alt || '';
       if (lightboxBaslikEl) {
-        lightboxBaslikEl.textContent = urun ? `${urun.kod} · ${urun.ad}` : '';
+        lightboxBaslikEl.textContent = urun ? `${urun.kod} — ${urun.ad}` : '';
       }
       lightboxEl.hidden = false;
     } else {
@@ -1709,7 +1701,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     const parcaToplam = seriToplam * seriParca(urun);
     dialogOzetEl.textContent = ceviri(
       'katalog.koliOzet',
-      `${seriToplam} seri · ${parcaToplam} parça`,
+      `${seriToplam} seri, ${parcaToplam} parça`,
       { n: seriToplam, p: parcaToplam }
     );
   }

@@ -196,13 +196,21 @@ export function koliPaneliKur() {
     }
   }
 
-  const waTetikleyiciler = new Set(document.querySelectorAll('[data-whatsapp-baglanti]'));
-  if (whatsappEl) waTetikleyiciler.add(whatsappEl);
-  waTetikleyiciler.forEach((el) => {
-    if (el.dataset.waExcelBagli === '1') return;
+  document.querySelectorAll('[data-whatsapp-baglanti]').forEach((el) => {
     el.dataset.waExcelBagli = '1';
-    el.addEventListener('click', waExcelTetikle);
   });
+  if (whatsappEl) whatsappEl.dataset.waExcelBagli = '1';
+
+  if (document.documentElement.dataset.waExcelDelegasyon !== '1') {
+    document.documentElement.dataset.waExcelDelegasyon = '1';
+    document.addEventListener('click', (olay) => {
+      const hedef = olay.target?.closest?.(
+        'a[data-whatsapp-baglanti], #koli-whatsapp, #koli-wa, #siparis-wa'
+      );
+      if (!hedef) return;
+      waExcelTetikle(olay);
+    });
+  }
 
   window.addEventListener('ncd:dil', () => {
     waBaglantilariniGuncelle(depo.al().koli);
