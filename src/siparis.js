@@ -5,8 +5,7 @@ import { dilAl } from './i18n.js';
 
 const BOS_MESAJ =
   'Merhaba NCD Collection, toptan ürünleriniz ve seri fiyatlarınız hakkında bilgi alabilir miyim?';
-const BASLIK = '*NCD COLLECTION — TOPTAN SİPARİŞ FİŞİ*';
-const ALT_NOT = '📎 Detaylı Excel (.xlsx) dosyası ektedir.';
+const BASLIK = '*NCD COLLECTION — TOPTAN SİPARİŞ*';
 const ALT_SORU = 'Fiyat, stok ve kargo bilgisi alabilir miyim?';
 const AZAMI_ADRES_UZUNLUGU = 1800;
 const AZAMI_KAYIT = 400;
@@ -36,7 +35,7 @@ function tarihEtiketi() {
 }
 
 function urunBloklariYap(koli) {
-  const satirlar = [];
+  const gruplar = new Map();
   let toplamS = 0;
   let toplamP = 0;
 
@@ -52,19 +51,45 @@ function urunBloklariYap(koli) {
     toplamP += parca;
 
     const renkAdi = renk ? renk.ad : String(kalem.renkAd ?? kalem.renk ?? '');
-    if (urun) {
-      const dagilim = seriYazi(urun).replaceAll(' · ', '·');
-      satirlar.push(
-        `*${urun.kod}* | ${urun.ad} | ${renkAdi} | ${dagilim} | ${seri} seri (${parca} ad.)`
-      );
-    } else {
-      const ad = String(kalem.ad ?? kalem.id ?? '');
-      const kod = kalem.kod ? `*${kalem.kod}*` : '*—*';
-      satirlar.push(`${kod} | ${ad} | ${renkAdi} | — | ${seri} seri`);
+    const grupAnahtar = urun ? urun.id : String(kalem.id ?? kalem.ad ?? '');
+    if (!gruplar.has(grupAnahtar)) {
+      gruplar.set(grupAnahtar, {
+        kod: urun ? urun.kod : String(kalem.kod ?? '—'),
+        ad: urun ? urun.ad : String(kalem.ad ?? kalem.id ?? ''),
+        dagilim: urun ? seriYazi(urun).replaceAll(' · ', ' / ') : '',
+        seriIci,
+        renkler: [],
+        toplamSeri: 0,
+        toplamParca: 0,
+      });
     }
+    const grup = gruplar.get(grupAnahtar);
+    grup.renkler.push({ renkAdi, seri, parca });
+    grup.toplamSeri += seri;
+    grup.toplamParca += parca;
   }
 
-  return { bloklar: satirlar, toplamS, toplamP };
+  const bloklar = [];
+  let sira = 0;
+  for (const grup of gruplar.values()) {
+    sira += 1;
+    const satirlar = [`*${sira}) ${grup.kod} — ${grup.ad}*`];
+    if (grup.dagilim) {
+      satirlar.push(`Seri: ${grup.dagilim} (${grup.seriIci} parça)`);
+    }
+    const tekRenk = grup.renkler.length === 1;
+    for (const r of grup.renkler) {
+      const parcaEk = tekRenk && r.parca > 0 ? ` (${r.parca} parça)` : '';
+      satirlar.push(`• ${r.renkAdi}: *${r.seri} seri*${parcaEk}`);
+    }
+    if (!tekRenk) {
+      const araParca = grup.toplamParca > 0 ? ` (${grup.toplamParca} parça)` : '';
+      satirlar.push(`_Ara toplam: ${grup.toplamSeri} seri${araParca}_`);
+    }
+    bloklar.push(satirlar.join('\n'));
+  }
+
+  return { bloklar, toplamS, toplamP, modelSayisi: gruplar.size };
 }
 
 function aliciTemizle(alici) {
@@ -88,13 +113,14 @@ function aliciBlokuYap(alici) {
   return parcalar.join('\n');
 }
 
-function mesajBirlestir(bloklar, toplamS, toplamP, alici = null) {
+function mesajBirlestir(bloklar, toplamS, toplamP, alici = null, modelSayisi = 0) {
   const aliciBlok = aliciBlokuYap(alici);
   const dil = dilAl();
   const dilSatiri = dil !== 'tr' ? `\nDil / Language: ${dil.toUpperCase()}` : '';
-  const ust = `${BASLIK}\nTarih: ${tarihEtiketi()}${dilSatiri}${aliciBlok ? `\n${aliciBlok}` : ''}\nKod | Ürün | Renk | Beden | Adet`;
-  const alt = `*TOPLAM:* ${toplamS} seri · ${toplamP} parça · ~${toplamS} koli\n${ALT_NOT}\n${ALT_SORU}`;
-  return `${ust}\n\n${bloklar.join('\n')}\n\n${alt}`;
+  const ust = `${BASLIK}\nTarih: ${tarihEtiketi()}${dilSatiri}${aliciBlok ? `\n${aliciBlok}` : ''}`;
+  const modelEk = modelSayisi > 0 ? ` (${modelSayisi} model)` : '';
+  const alt = `──────────────\n*TOPLAM: ${toplamS} seri · ${toplamP} parça*${modelEk}\n\n${ALT_SORU}`;
+  return `${ust}\n\n${bloklar.join('\n\n')}\n\n${alt}`;
 }
 
 export function koliEkle(koli, kalem) {
@@ -168,9 +194,9 @@ export function mesajYap(koli, alici = null) {
   if (!Array.isArray(koli) || koli.length === 0) {
     return BOS_MESAJ;
   }
-  const { bloklar, toplamS, toplamP } = urunBloklariYap(koli);
+  const { bloklar, toplamS, toplamP, modelSayisi } = urunBloklariYap(koli);
   if (bloklar.length === 0) return BOS_MESAJ;
-  return mesajBirlestir(bloklar, toplamS, toplamP, alici);
+  return mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi);
 }
 
 export function excelSatirlariYap(koli, alici = null) {
@@ -447,25 +473,28 @@ export function whatsappAdresi(koli, alici = null) {
     return taban + encodeURIComponent(BOS_MESAJ);
   }
 
-  const { bloklar, toplamS, toplamP } = urunBloklariYap(koli);
+  const { bloklar, toplamS, toplamP, modelSayisi } = urunBloklariYap(koli);
   if (bloklar.length === 0) {
     return taban + encodeURIComponent(BOS_MESAJ);
   }
 
   const tamAdres =
-    taban + encodeURIComponent(mesajBirlestir(bloklar, toplamS, toplamP, alici));
+    taban +
+    encodeURIComponent(mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi));
   if (tamAdres.length <= AZAMI_ADRES_UZUNLUGU) {
     return tamAdres;
   }
 
   for (let tutulan = bloklar.length - 1; tutulan >= 0; tutulan -= 1) {
     const kalan = bloklar.length - tutulan;
-    const ekSatir = `… ve ${kalan} kalem daha (tam liste Excel dosyasında)`;
+    const ekSatir = `… ve ${kalan} model daha (tam liste Excel dosyasında)`;
     const kisaltilmisBloklar =
       tutulan > 0 ? [...bloklar.slice(0, tutulan), ekSatir] : [ekSatir];
     const aday =
       taban +
-      encodeURIComponent(mesajBirlestir(kisaltilmisBloklar, toplamS, toplamP, alici));
+      encodeURIComponent(
+        mesajBirlestir(kisaltilmisBloklar, toplamS, toplamP, alici, modelSayisi)
+      );
     if (aday.length <= AZAMI_ADRES_UZUNLUGU || tutulan === 0) {
       return aday;
     }

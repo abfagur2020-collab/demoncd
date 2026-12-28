@@ -167,7 +167,7 @@ export function koliPaneliKur() {
     window.print();
   });
 
-  // WhatsApp'tan gönder tıklandığında sepette ürün varsa Web Share Level 2 / Excel + WhatsApp akışını çalıştır
+  // WhatsApp'tan gönder tıklandığında sepette ürün varsa Excel indir + doğrudan WhatsApp sohbetini aç
   let waGonderiliyor = false;
 
   async function waExcelTetikle(olay) {
