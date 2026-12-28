@@ -942,19 +942,26 @@
       </div>
     </dialog>
 
-    <div class="mobil-alt-cubuk" aria-label="Hızlı sipariş çubuğu">
-      <button type="button" class="alt-koli-dugme" data-git="siparis">
-        <span data-i18n="nav.koli">Koli</span> (<span data-koli-sayi>0</span>)
-      </button>
-      <a
-        id="mobil-alt-whatsapp"
-        class="alt-whatsapp"
-        data-whatsapp-baglanti
-        data-i18n="genel.whatsapp"
-        href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
-        target="_blank"
-        rel="noopener noreferrer"
-      >WhatsApp</a>
+    <div id="mobil-alt-cubuk" class="mobil-alt-cubuk" role="region" aria-label="Hızlı sipariş çubuğu">
+      <div class="alt-cubuk-ozet" aria-live="polite">
+        <strong id="alt-cubuk-ozet-yazi" class="alt-cubuk-ozet-yazi">0 seri, 0 parça</strong>
+      </div>
+      <div class="alt-cubuk-eylemler">
+        <button type="button" class="alt-koli-dugme" data-git="siparis">
+          <span class="alt-koli-etiket" data-i18n="nav.koli">Koli</span>
+          <span class="alt-koli-sayac">(<span data-koli-sayi>0</span>)</span>
+          <span class="alt-koli-ok" aria-hidden="true">→</span>
+        </button>
+        <a
+          id="mobil-alt-whatsapp"
+          class="alt-whatsapp"
+          data-whatsapp-baglanti
+          data-i18n="genel.whatsapp"
+          href="https://wa.me/905444877334?text=Merhaba%20NCD%20Collection%2C%20toptan%20%C3%BCr%C3%BCnleriniz%20ve%20seri%20fiyatlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20alabilir%20miyim%3F"
+          target="_blank"
+          rel="noopener noreferrer"
+        >WhatsApp</a>
+      </div>
     </div>
 
     <div id="koli-bildirim" class="koli-bildirim" role="status" aria-live="polite" hidden></div>

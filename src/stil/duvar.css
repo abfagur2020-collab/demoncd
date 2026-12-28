@@ -1062,107 +1062,6 @@
   gap: 0.35rem;
 }
 
-/* --- CANLI YAPIŞKAN KOLİ ÖZETİ ÇUBUĞU (.katalog-koli-bar) --- */
-.katalog-koli-bar {
-  position: sticky;
-  bottom: 0.85rem;
-  z-index: 15;
-  max-width: 1360px;
-  margin: 2rem auto 0;
-  padding: 0.65rem 0.95rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  background-color: var(--murekkep, #141312);
-  color: var(--zemin, #F4F2EE);
-  border: 1px solid rgba(244, 242, 238, 0.18);
-  border-radius: 2px;
-  box-shadow: 0 12px 28px rgba(20, 19, 18, 0.22);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-}
-
-.katalog-koli-bar.bos {
-  display: none;
-}
-
-.katalog-koli-bar.sicra {
-  animation: duvarNabiz 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.katalog-koli-bar-bilgi {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-.katalog-koli-bar-nokta {
-  display: none;
-}
-
-.katalog-koli-bar-ozet {
-  font-size: 0.94rem;
-  font-weight: 600;
-  font-variant-numeric: lining-nums tabular-nums;
-  white-space: nowrap;
-}
-
-.katalog-koli-bar-eylemler {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-shrink: 0;
-}
-
-.katalog-koli-bar-dugme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 0.95rem;
-  border-radius: 2px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-  touch-action: manipulation;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-}
-
-.katalog-koli-bar-fis {
-  border: 1px solid rgba(244, 242, 238, 0.36);
-  color: var(--zemin, #F4F2EE);
-  background-color: transparent;
-}
-
-.katalog-koli-bar.bos .katalog-koli-bar-fis {
-  border-color: var(--cizgi-guclu, rgba(20, 19, 18, 0.28));
-  color: var(--murekkep, #141312);
-}
-
-.katalog-koli-bar-wa {
-  background-color: var(--vurgu, #6A1530);
-  border: 1px solid var(--vurgu, #6A1530);
-  color: var(--yuzey-acik, #FFFFFF);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .katalog-koli-bar-fis:hover {
-    background-color: var(--zemin, #F4F2EE);
-    color: var(--murekkep);
-  }
-
-  .katalog-koli-bar.bos .katalog-koli-bar-fis:hover {
-    background-color: var(--murekkep);
-    color: var(--zemin, #F4F2EE);
-  }
-
-  .katalog-koli-bar-wa:hover {
-    background-color: var(--vurgu-koyu, #4E0E23);
-    border-color: var(--vurgu-koyu, #4E0E23);
-  }
-}
-
 /* --- TOAST BİLDİRİMİ (Kopyalandı ✓) --- */
 .duvar-toast {
   position: fixed;
@@ -1862,10 +1761,6 @@ body.dialog-acik {
 @media (max-width: 760px) {
   .bolum-duvar {
     padding-bottom: calc(var(--alt-cubuk-boy, 56px) + env(safe-area-inset-bottom, 0px) + 2.5rem);
-  }
-
-  .katalog-koli-bar {
-    display: none !important;
   }
 
   .katalog-gorunum-dugme,

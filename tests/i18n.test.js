@@ -45,12 +45,17 @@ test('yeni katalog chip ve siparis WhatsApp+Excel anahtarları 4 dilde mevcut', 
     'katalog.yakinlastir',
     'siparis.excelWaToast',
     'siparis.excelWaPaylas',
+    'koli.sepetiGoruntule',
   ];
   for (const dil of DIL_SECENEKLERI) {
     for (const anahtar of beklenen) {
       assert.ok(SOZLUKLER[dil][anahtar]?.trim(), `Eksik anahtar: ${dil}:${anahtar}`);
     }
   }
+  assert.equal(SOZLUKLER.tr['koli.sepetiGoruntule'], 'Sepeti görüntüle');
+  assert.equal(SOZLUKLER.en['koli.sepetiGoruntule'], 'View cart');
+  assert.equal(SOZLUKLER.ru['koli.sepetiGoruntule'], 'Открыть корзину');
+  assert.equal(SOZLUKLER.ar['koli.sepetiGoruntule'], 'عرض السلة');
 });
 
 test('başlıklarda yapay son nokta ve metinlerde orta nokta (·) kullanılmaz', () => {

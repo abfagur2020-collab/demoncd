@@ -1,11 +1,11 @@
 import { KATALOG, KATEGORILER, OZELLIK_ETIKETLERI, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
 import * as siparisMod from '../siparis.js';
-import { koliOzeti, seriParca, seriYazi } from '../toptan.js';
+import { seriParca, seriYazi } from '../toptan.js';
 import { renkKaresiBoya } from './gezinme.js';
 import { t, dilAl } from '../i18n.js';
 
-const { koliEkle, koliSeri, koliSil, whatsappAdresi } = siparisMod;
+const { koliEkle, koliSeri, koliSil } = siparisMod;
 
 const BASE = import.meta.env.BASE_URL || './';
 const ILK_GOSTERIM = 24;
@@ -380,7 +380,6 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
   let lightboxAcik = false;
   let ekleZamanlayici = null;
   let toastZamanlayici = null;
-  let oncekiKoliSeri = 0;
   const satirKontrolleri = new Map();
   const tabloSatirGuncelleyicileri = new Map();
 
@@ -547,93 +546,6 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     tabloModDugme.setAttribute('aria-label', tabloLabel);
   }
 
-  // --- Canlı Yapışkan Koli Özeti Çubuğu (.katalog-koli-bar) ---
-  let koliBarEl = null;
-  let koliBarOzetEl = null;
-  let koliBarFisDugme = null;
-  let koliBarWaLink = null;
-
-  if (bolumEl) {
-    koliBarEl = bolumEl.querySelector('.katalog-koli-bar');
-    if (!koliBarEl) {
-      koliBarEl = document.createElement('div');
-      koliBarEl.className = 'katalog-koli-bar bos';
-      koliBarEl.setAttribute('role', 'region');
-      koliBarEl.setAttribute('aria-live', 'polite');
-
-      const sol = document.createElement('div');
-      sol.className = 'katalog-koli-bar-bilgi';
-
-      const nokta = document.createElement('span');
-      nokta.className = 'katalog-koli-bar-nokta';
-      nokta.setAttribute('aria-hidden', 'true');
-
-      koliBarOzetEl = document.createElement('strong');
-      koliBarOzetEl.className = 'katalog-koli-bar-ozet';
-
-      sol.appendChild(nokta);
-      sol.appendChild(koliBarOzetEl);
-
-      const eylemler = document.createElement('div');
-      eylemler.className = 'katalog-koli-bar-eylemler';
-
-      koliBarFisDugme = document.createElement('button');
-      koliBarFisDugme.type = 'button';
-      koliBarFisDugme.className = 'katalog-koli-bar-dugme katalog-koli-bar-fis';
-      koliBarFisDugme.setAttribute('data-git', 'siparis');
-
-      koliBarWaLink = document.createElement('a');
-      koliBarWaLink.className = 'katalog-koli-bar-dugme katalog-koli-bar-wa';
-      koliBarWaLink.setAttribute('data-whatsapp-baglanti', '');
-      koliBarWaLink.target = '_blank';
-      koliBarWaLink.rel = 'noopener noreferrer';
-
-      eylemler.appendChild(koliBarFisDugme);
-      eylemler.appendChild(koliBarWaLink);
-
-      koliBarEl.appendChild(sol);
-      koliBarEl.appendChild(eylemler);
-      bolumEl.appendChild(koliBarEl);
-    } else {
-      koliBarOzetEl = koliBarEl.querySelector('.katalog-koli-bar-ozet');
-      koliBarFisDugme = koliBarEl.querySelector('.katalog-koli-bar-fis');
-      koliBarWaLink = koliBarEl.querySelector('.katalog-koli-bar-wa');
-      koliBarWaLink?.setAttribute('data-whatsapp-baglanti', '');
-    }
-  }
-
-  function koliBarGuncelle(koli = depo.al().koli, nabiz = false) {
-    if (!koliBarEl) return;
-    const ozet = koliOzeti(koli);
-    const dolu = ozet.seri > 0;
-    koliBarEl.classList.toggle('dolu', dolu);
-    koliBarEl.classList.toggle('bos', !dolu);
-
-    if (koliBarOzetEl) {
-      koliBarOzetEl.textContent = ceviri(
-        'katalog.koliOzet',
-        `${ozet.seri} Seri, ${ozet.parca} Parça`,
-        { n: ozet.seri, p: ozet.parca }
-      );
-    }
-    if (koliBarFisDugme) {
-      koliBarFisDugme.textContent = ceviri('katalog.fisiAc', 'Sipariş Fişi');
-    }
-    if (koliBarWaLink) {
-      koliBarWaLink.textContent = ceviri('katalog.whatsappGonder', 'WhatsApp');
-      if (!koliBarWaLink.getAttribute('href')) {
-        koliBarWaLink.href = whatsappAdresi(koli);
-      }
-    }
-
-    if (nabiz && ozet.seri > oncekiKoliSeri) {
-      koliBarEl.classList.remove('sicra');
-      void koliBarEl.offsetWidth;
-      koliBarEl.classList.add('sicra');
-    }
-    oncekiKoliSeri = ozet.seri;
-  }
-
   function statikMetinleriGuncelle() {
     const dil = aktifDilKodu();
     if (baslikEl) {
@@ -682,7 +594,6 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
       ucBDugme.textContent = ceviri('dialog.askiGor', '3D Askıda İncele');
     }
     gorunumSeciciGuncelle();
-    koliBarGuncelle(depo.al().koli, false);
   }
 
   window.addEventListener('ncd:gorunum', (e) => {
@@ -2225,10 +2136,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     }
   });
 
-  // Canlı koli değişikliklerini sticky bar ve linesheet satırlarına yansıt
+  // Canlı koli değişikliklerini linesheet satırlarına yansıt
   depo.dinle((yeni, eski) => {
     if (yeni.koli !== eski.koli) {
-      koliBarGuncelle(yeni.koli, true);
       if (gorunumModu === 'tablo') {
         for (const esitle of tabloSatirGuncelleyicileri.values()) {
           esitle(yeni.koli);
@@ -2264,7 +2174,6 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
 
   void toptanaGit;
 
-  oncekiKoliSeri = koliOzeti(depo.al().koli).seri;
   kumasSecenekleriniKur();
   statikMetinleriGuncelle();
   kategorileriCiz();

@@ -1,6 +1,8 @@
 import { AYAR } from '../ayar.js';
 import { depo } from '../depo.js';
 import { toplamSeri } from '../siparis.js';
+import { koliOzeti } from '../toptan.js';
+import { t } from '../i18n.js';
 import { kurTaktil } from './taktil.js';
 
 export function renkKaresiBoya(el, renk) {
@@ -74,7 +76,10 @@ export function gezinmeKur({ kaydirma, azHareket }) {
   const menuDugme = document.getElementById('menu-dugme');
   const anaGezinme = document.getElementById('ana-gezinme');
   const ustKoliDugme = document.getElementById('ust-koli-dugme');
+  const mobilAltCubuk = document.getElementById('mobil-alt-cubuk') || document.querySelector('.mobil-alt-cubuk');
   const altKoliDugme = document.querySelector('.alt-koli-dugme');
+  const altKoliEtiket = altKoliDugme?.querySelector('.alt-koli-etiket') || null;
+  const altOzetYazi = document.getElementById('alt-cubuk-ozet-yazi');
   const sayiAlanlari = document.querySelectorAll('[data-koli-sayi]');
 
   // İletişim verilerini AYAR sabitinden eşitle
@@ -185,7 +190,7 @@ export function gezinmeKur({ kaydirma, azHareket }) {
 
   function sicrat() {
     if (azHareket) return;
-    [ustKoliDugme, altKoliDugme].forEach((el) => {
+    [ustKoliDugme, altKoliDugme, mobilAltCubuk].forEach((el) => {
       if (!el) return;
       el.classList.remove('sicra');
       void el.offsetWidth;
@@ -194,11 +199,28 @@ export function gezinmeKur({ kaydirma, azHareket }) {
   }
 
   function koliBaglantilariniGuncelle(koli, oncekiToplam = null) {
-    const toplam = toplamSeri(koli);
+    const ozet = koliOzeti(koli);
+    const toplam = ozet.seri;
+    const dolu = toplam > 0;
+
     sayiAlanlari.forEach((el) => {
       el.textContent = String(toplam);
     });
-    ustKoliDugme?.classList.toggle('dolu', toplam > 0);
+
+    if (altOzetYazi) {
+      altOzetYazi.textContent = t('katalog.koliOzet', { n: ozet.seri, p: ozet.parca });
+    }
+
+    ustKoliDugme?.classList.toggle('dolu', dolu);
+    mobilAltCubuk?.classList.toggle('dolu', dolu);
+    altKoliDugme?.classList.toggle('dolu', dolu);
+
+    if (altKoliEtiket) {
+      const anahtar = dolu ? 'koli.sepetiGoruntule' : 'nav.koli';
+      altKoliEtiket.setAttribute('data-i18n', anahtar);
+      altKoliEtiket.textContent = t(anahtar);
+    }
+
     if (oncekiToplam !== null && toplam > oncekiToplam) {
       sicrat();
     }
@@ -209,5 +231,8 @@ export function gezinmeKur({ kaydirma, azHareket }) {
     if (yeni.koli !== eski.koli) {
       koliBaglantilariniGuncelle(yeni.koli, toplamSeri(eski.koli));
     }
+  });
+  window.addEventListener('ncd:dil', () => {
+    koliBaglantilariniGuncelle(depo.al().koli);
   });
 }

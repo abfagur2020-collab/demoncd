@@ -695,9 +695,150 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   border-color: var(--murekkep);
 }
 
-/* Mobil alt sabit çubuk */
+/* Küresel sabit alt sepet çubuğu (Masaüstü: seri > 0 iken yüzen şerit, Mobil: tam genişlik sabit çubuk) */
 .mobil-alt-cubuk {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: min(540px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.65rem 0.5rem 1.15rem;
+  background-color: var(--murekkep);
+  color: var(--zemin);
+  border: 1px solid rgba(244, 242, 238, 0.16);
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(20, 19, 18, 0.24);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-50%, calc(100% + 1.5rem), 0);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    visibility 200ms ease;
+}
+
+.mobil-alt-cubuk.dolu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.mobil-alt-cubuk.dolu.sicra {
+  animation: altCubukMasaustuSicra 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes altCubukMasaustuSicra {
+  0% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-50%, -3px, 0) scale(1.018);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+body[data-gorunum='siparis'] .mobil-alt-cubuk {
+  display: none !important;
+}
+
+.alt-cubuk-ozet {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.alt-cubuk-ozet-yazi {
+  font-size: 0.94rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  color: var(--zemin);
+}
+
+.alt-cubuk-eylemler {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.alt-koli-dugme,
+.alt-whatsapp {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: 2px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.alt-koli-dugme {
+  background-color: var(--vurgu);
+  border: 1px solid var(--vurgu);
+  color: var(--yuzey-acik);
+}
+
+.alt-koli-dugme:hover {
+  background-color: var(--vurgu-koyu);
+  border-color: var(--vurgu-koyu);
+}
+
+.alt-koli-sayac {
   display: none;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.alt-koli-ok {
+  display: none;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobil-alt-cubuk.dolu .alt-koli-ok {
+  display: inline-block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .alt-koli-dugme:hover .alt-koli-ok {
+    transform: translateX(3px);
+  }
+
+  [dir='rtl'] .alt-koli-dugme:hover .alt-koli-ok {
+    transform: scaleX(-1) translateX(3px);
+  }
+}
+
+[dir='rtl'] .alt-koli-ok {
+  transform: scaleX(-1);
+}
+
+.alt-whatsapp {
+  background-color: transparent;
+  border: 1px solid rgba(244, 242, 238, 0.32);
+  color: var(--zemin);
+}
+
+.alt-whatsapp:hover {
+  background-color: rgba(244, 242, 238, 0.12);
+  border-color: rgba(244, 242, 238, 0.56);
 }
 
 /* Geliştirici ölçüm kutusu */
@@ -966,18 +1107,57 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
     bottom: 0;
     left: 0;
     right: 0;
+    min-width: 0;
+    max-width: none;
     height: calc(var(--alt-cubuk-boy) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    z-index: 18;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
+    z-index: 25;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 0;
     background-color: var(--murekkep);
     color: var(--acik-metin);
+    border: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0;
+    box-shadow: 0 -6px 20px rgba(20, 19, 18, 0.14);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
   }
 
-  body[data-gorunum='ana-sayfa'] .mobil-alt-cubuk {
+  .mobil-alt-cubuk.dolu {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    transform: none;
+  }
+
+  .mobil-alt-cubuk.dolu.sicra {
+    animation: altCubukMobilSicra 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes altCubukMobilSicra {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    38% {
+      transform: translate3d(0, -3px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  body[data-gorunum='ana-sayfa'] .mobil-alt-cubuk:not(.dolu) {
     display: none;
+  }
+
+  .alt-cubuk-ozet {
+    display: none;
+  }
+
+  .alt-cubuk-eylemler {
+    display: contents;
   }
 
   body:not([data-gorunum='ana-sayfa']) .ust-koli-dugme {
@@ -995,12 +1175,19 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
     min-height: 44px;
     height: 100%;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 0;
     font-weight: 500;
     font-size: 0.94rem;
     touch-action: manipulation;
+  }
+
+  .alt-koli-sayac {
+    display: inline;
   }
 
   .alt-koli-dugme {
@@ -1011,6 +1198,18 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   .alt-whatsapp {
     background-color: var(--vurgu);
     color: var(--beyaz);
+  }
+
+  .mobil-alt-cubuk.dolu .alt-koli-dugme {
+    background-color: var(--vurgu);
+    color: var(--yuzey-acik);
+    font-weight: 600;
+  }
+
+  .mobil-alt-cubuk.dolu .alt-whatsapp {
+    background-color: var(--murekkep);
+    color: var(--acik-metin);
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .olcum-kutu {
