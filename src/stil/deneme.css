@@ -64,9 +64,8 @@
   font-family: 'Sofia Sans Extra Condensed Variable', 'Sofia Sans Extra Condensed', 'Sofia Sans', sans-serif;
   font-weight: 800;
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
-  line-height: 0.9;
+  line-height: 0.96;
   letter-spacing: -0.01em;
-  text-transform: uppercase;
   color: var(--dn-kagit);
 }
 
@@ -78,7 +77,7 @@
   min-width: 44px;
   padding: 8px 14px;
   border: 1px solid var(--dn-cizgi);
-  border-radius: 0;
+  border-radius: 2px;
   background: transparent;
   color: var(--dn-kagit);
   font-family: inherit;
@@ -88,6 +87,8 @@
   text-align: center;
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -104,7 +105,7 @@
 .deneme-dugme-ana {
   background: var(--dn-kirmizi);
   border-color: var(--dn-kirmizi);
-  color: #ffffff;
+  color: var(--yuzey-acik, #FFFFFF);
   font-weight: 600;
 }
 
@@ -176,9 +177,8 @@
   font-family: 'Sofia Sans Extra Condensed Variable', 'Sofia Sans Extra Condensed', 'Sofia Sans', sans-serif;
   font-weight: 800;
   font-size: clamp(2rem, 6vw, 3.4rem);
-  line-height: 0.88;
+  line-height: 0.94;
   letter-spacing: -0.01em;
-  text-transform: uppercase;
 }
 
 .deneme-acilis-dugmeler {
@@ -293,12 +293,14 @@
   min-width: 0;
   padding: 6px 8px;
   border: 1px solid var(--dn-cizgi);
-  border-radius: 0;
+  border-radius: 2px;
   background: transparent;
   color: var(--dn-kagit);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .deneme-urun-dugme:hover {
@@ -350,9 +352,11 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--dn-cizgi);
-  border-radius: 0;
+  border-radius: 2px;
   background: transparent;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .deneme-renk-dugme[aria-pressed='true'] {

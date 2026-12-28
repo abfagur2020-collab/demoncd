@@ -229,8 +229,45 @@
 .seri-kaydirici {
   width: 100%;
   min-height: 44px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
   accent-color: var(--vurgu, #6A1530);
   cursor: pointer;
+}
+
+.seri-kaydirici::-webkit-slider-runnable-track {
+  height: 4px;
+  background-color: var(--cizgi-guclu, rgba(20, 19, 18, 0.28));
+  border-radius: 0;
+}
+
+.seri-kaydirici::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 0;
+  background-color: var(--vurgu, #6A1530);
+  border: 2px solid var(--yuzey, #FAF9F7);
+  box-shadow: 0 0 0 1px var(--murekkep);
+}
+
+.seri-kaydirici::-moz-range-track {
+  height: 4px;
+  background-color: var(--cizgi-guclu, rgba(20, 19, 18, 0.28));
+  border-radius: 0;
+  border: 0;
+}
+
+.seri-kaydirici::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background-color: var(--vurgu, #6A1530);
+  border: 2px solid var(--yuzey, #FAF9F7);
+  box-shadow: 0 0 0 1px var(--murekkep);
 }
 
 /* #sayfa-siparis: 2 sutunlu mimari duzen (Siparis Fisi + Zeytinburnu Iletisim) */
@@ -567,8 +604,8 @@
   body,
   .bolum-siparis,
   .koli-fis {
-    background: #FFFFFF !important;
-    color: #000000 !important;
+    background: var(--yuzey-acik, #FFFFFF) !important;
+    color: var(--murekkep, #141312) !important;
     padding: 0 !important;
     margin: 0 !important;
     border: 0 !important;
@@ -588,44 +625,45 @@
   .alici-bilgi-form input,
   .alici-bilgi-form select {
     border: 0 !important;
-    border-bottom: 1px solid #888 !important;
+    border-bottom: 1px solid var(--ikincil, #5C5854) !important;
     background: transparent !important;
     padding-left: 0 !important;
   }
 
   .bolum-iletisim {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    border-top: 1px solid #000 !important;
+    background: var(--yuzey-acik, #FFFFFF) !important;
+    color: var(--murekkep, #141312) !important;
+    border-top: 1px solid var(--murekkep, #141312) !important;
     padding: 1rem 0 0 !important;
     margin-top: 1.5rem !important;
   }
 
   .fis-ust {
-    background: #FFFFFF !important;
-    color: #000000 !important;
+    background: var(--yuzey-acik, #FFFFFF) !important;
+    color: var(--murekkep, #141312) !important;
     margin: 0 0 0.75rem !important;
     padding: 0 0 0.5rem !important;
-    border-bottom: 1.5px solid #000000 !important;
+    border-bottom: 1.5px solid var(--murekkep, #141312) !important;
   }
 
   .fis-marka,
   .fis-tarih {
-    color: #000000 !important;
+    color: var(--murekkep, #141312) !important;
   }
 
   .iletisim-adres,
   .iletisim-sehir {
-    color: #333333 !important;
+    color: var(--ikincil, #5C5854) !important;
   }
 }
 
 .kopya-yedek {
   width: 100%;
   padding: 0.6rem;
-  border: 1px solid var(--murekkep);
-  background-color: var(--beyaz, #FFFFFF);
-  color: var(--murekkep);
+  border: 1px solid var(--murekkep, #141312);
+  border-radius: 2px;
+  background-color: var(--yuzey-acik, #FFFFFF);
+  color: var(--murekkep, #141312);
   font-size: 0.9rem;
   resize: vertical;
 }
@@ -731,7 +769,7 @@
     height: auto;
     min-height: 100svh;
     align-items: flex-end;
-    padding: calc(var(--ust-boy) + 40svh) var(--kenar) calc(var(--alt-cubuk-boy) + 1rem);
+    padding: calc(var(--ust-boy) + 42svh) var(--kenar) calc(var(--alt-cubuk-boy) + env(safe-area-inset-bottom, 0px) + 1.5rem);
   }
 
   .kombin-panel {

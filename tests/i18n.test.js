@@ -52,6 +52,25 @@ test('yeni katalog chip ve siparis WhatsApp+Excel anahtarları 4 dilde mevcut', 
   }
 });
 
+test('başlıklarda yapay son nokta ve metinlerde orta nokta (·) kullanılmaz', () => {
+  const baslikAnahtarlari = [
+    'hero.baslik',
+    'katalog.baslik',
+    'toptan.baslik',
+    'kombin.baslik',
+    'siparis.baslik',
+  ];
+  for (const dil of DIL_SECENEKLERI) {
+    for (const anahtar of baslikAnahtarlari) {
+      const metin = SOZLUKLER[dil][anahtar];
+      assert.ok(metin && !metin.endsWith('.'), `Başlıkta nokta olmamalı: ${dil}:${anahtar}`);
+    }
+    for (const [anahtar, deger] of Object.entries(SOZLUKLER[dil])) {
+      assert.ok(!deger.includes('·'), `Orta nokta (·) bulunmamalı: ${dil}:${anahtar}`);
+    }
+  }
+});
+
 
 
 

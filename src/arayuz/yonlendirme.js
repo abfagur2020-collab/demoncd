@@ -2,6 +2,15 @@ import { AYAR } from '../ayar.js';
 
 export const GORUNUMLER = ['ana-sayfa', 'aski', 'katalog', 'toptan', 'kombin', 'siparis'];
 
+const GORUNUM_SIRA = {
+  'ana-sayfa': 0,
+  katalog: 1,
+  aski: 2,
+  toptan: 3,
+  kombin: 4,
+  siparis: 5,
+};
+
 const GORUNUM_BASLIK = {
   'ana-sayfa': 'Ana Sayfa',
   aski: 'Askı Vitrini',
@@ -154,10 +163,29 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
         ustGorunumAdEl.textContent = GORUNUM_BASLIK[viewId] || 'Ana Sayfa';
       }
 
+      const eskiSira = GORUNUM_SIRA[onceki] ?? 0;
+      const yeniSira = GORUNUM_SIRA[viewId] ?? 0;
+      const yon = yeniSira >= eskiSira ? 'ileri' : 'geri';
+
       for (const bolum of sayfaBolumleri) {
         const eslesir = bolum.dataset.sayfa === viewId;
-        bolum.hidden = !eslesir;
-        bolum.classList.toggle('aktif', eslesir);
+        if (eslesir) {
+          if (!ilkKurulum && onceki !== viewId) {
+            bolum.classList.remove('aktif');
+            bolum.hidden = false;
+            bolum.dataset.yon = yon;
+            void bolum.offsetWidth;
+            bolum.classList.add('aktif');
+          } else {
+            if (ilkKurulum) delete bolum.dataset.yon;
+            bolum.hidden = false;
+            bolum.classList.add('aktif');
+          }
+        } else {
+          bolum.hidden = true;
+          bolum.classList.remove('aktif');
+          delete bolum.dataset.yon;
+        }
       }
 
       for (const baglanti of cekmeceBaglantilari) {

@@ -68,7 +68,7 @@
             <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
             <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
           </g>
-          <path fill="#B91C22" d="M33 416H643V475H33Z" />
+          <path fill="var(--vurgu, #6A1530)" d="M33 416H643V475H33Z" />
           <text
             x="338"
             y="458"
@@ -114,7 +114,7 @@
               <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
               <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
             </g>
-            <path class="logo-serit-kutu" fill="#B91C22" d="M33 416H643V475H33Z" />
+            <path class="logo-serit-kutu" fill="var(--vurgu, #6A1530)" d="M33 416H643V475H33Z" />
             <text
               x="338"
               y="458"
@@ -174,27 +174,21 @@
 
       <nav class="cekmece-menu" aria-label="Ana bölümler">
         <a href="#ana-sayfa" class="cekmece-baglanti" data-git="ana-sayfa" aria-current="page">
-          <span class="cekmece-sira">01</span>
           <span class="cekmece-etiket" data-i18n="nav.ana">Ana Sayfa</span>
         </a>
         <a href="#katalog" class="cekmece-baglanti" data-git="katalog">
-          <span class="cekmece-sira">02</span>
           <span class="cekmece-etiket" data-i18n="nav.katalog">Katalog</span>
         </a>
         <a href="#aski" class="cekmece-baglanti" data-git="aski">
-          <span class="cekmece-sira">03</span>
           <span class="cekmece-etiket" data-i18n="nav.aski">Askı Vitrini</span>
         </a>
         <a href="#toptan" class="cekmece-baglanti" data-git="toptan">
-          <span class="cekmece-sira">04</span>
           <span class="cekmece-etiket" data-i18n="nav.toptan">Toptan Masası</span>
         </a>
         <a href="#kombin" class="cekmece-baglanti" data-git="kombin">
-          <span class="cekmece-sira">05</span>
           <span class="cekmece-etiket" data-i18n="nav.kombin">Kombin</span>
         </a>
         <a href="#siparis" class="cekmece-baglanti" data-git="siparis">
-          <span class="cekmece-sira">06</span>
           <span class="cekmece-etiket" data-i18n="nav.siparis">Sipariş Fişi</span>
         </a>
       </nav>
@@ -237,18 +231,17 @@
 
           <div class="kapak-icerik">
             <div class="kapak-metin">
-              <p class="kapak-ust-baslik" data-i18n="hero.ustBaslik">Zeytinburnu · Kadın Toptan Giyim</p>
               <h1 id="kapak-baslik" class="kapak-baslik" data-i18n="hero.baslik">
-                Butiğinizi seri seri büyütün
+                Zeytinburnu atölyeden seri seri kadın giyim
               </h1>
               <p class="kapak-aciklama" data-i18n="hero.altMetin">
-                54 model kadın örme ve modal toptan koleksiyonu; atölyeden seri seri tedarik.
+                Zeytinburnu atölye, seri bazlı toptan satış ve aynı gün ambar sevkiyatı
               </p>
               <div class="kapak-eylemler">
                 <button type="button" class="kapak-eylem-kart kapak-eylem-ana" data-git="katalog">
                   <span class="kapak-eylem-metin">
-                    <span class="kapak-eylem-baslik" data-i18n="hero.katalogBaslik">Kataloğu İncele</span>
-                    <span class="kapak-eylem-alt" data-i18n="hero.katalogAlt">54 Model · Seri &amp; Koli · Hızlı Sipariş</span>
+                    <span class="kapak-eylem-baslik" data-i18n="hero.katalogBaslik">Katalog</span>
+                    <span class="kapak-eylem-alt" data-i18n="hero.katalogAlt">54 model, seri ve renk seçenekleri</span>
                   </span>
                   <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
@@ -256,44 +249,15 @@
                 </button>
                 <button type="button" class="kapak-eylem-kart kapak-eylem-ikincil" data-git="aski">
                   <span class="kapak-eylem-metin">
-                    <span class="kapak-eylem-baslik" data-i18n="hero.askiBaslik">Askı Vitrini</span>
-                    <span class="kapak-eylem-alt" data-i18n="hero.askiAlt">3D İnteraktif Askı</span>
+                    <span class="kapak-eylem-baslik" data-i18n="hero.askiBaslik">Askı vitrini</span>
+                    <span class="kapak-eylem-alt" data-i18n="hero.askiAlt">Askıda 360° incele</span>
                   </span>
                   <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                   </svg>
                 </button>
               </div>
-              <ul class="guven-seridi" aria-label="Doğrulanmış üretici güvencesi">
-                <li class="guven-oge" data-i18n="guven.atolye">Zeytinburnu Atölye · Beştelsiz</li>
-                <li class="guven-oge" data-i18n="guven.seri">Seri Bazlı Toptan</li>
-                <li class="guven-oge" data-i18n="guven.kargo">Aynı Gün Kargo &amp; Ambar</li>
-                <li class="guven-oge" data-i18n="guven.ihracat">İhracat · TR/EN/RU/AR</li>
-                <li class="guven-oge" data-i18n="guven.degisim">Defolu Değişim Güvencesi</li>
-                <li class="guven-oge" data-i18n="guven.resmi">Doğrulanmış Resmi Katalog</li>
-              </ul>
             </div>
-
-            <nav class="kapak-bolumler" aria-label="Koleksiyon bölümleri">
-              <button type="button" class="kapak-bolum-link" data-git="katalog" data-kategori="body">
-                <span data-i18n="hero.katBody">Body Serisi</span>
-                <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-                </svg>
-              </button>
-              <button type="button" class="kapak-bolum-link" data-git="katalog" data-kategori="alt">
-                <span data-i18n="hero.katPantolon">Pantolon &amp; Tayt</span>
-                <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-                </svg>
-              </button>
-              <button type="button" class="kapak-bolum-link" data-git="katalog" data-kategori="battal">
-                <span data-i18n="hero.katBuyukBeden">Büyük Beden</span>
-                <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-                </svg>
-              </button>
-            </nav>
           </div>
         </div>
       </section>
@@ -463,7 +427,7 @@
           <div class="duvar-ic">
             <div class="duvar-ust">
               <div class="duvar-baslik-satir">
-                <h2 id="duvar-baslik" data-i18n="katalog.baslik">54 model, seri seri.</h2>
+                <h2 id="duvar-baslik" data-i18n="katalog.baslik">54 model, seri seri</h2>
                 <div class="duvar-arama-kutu">
                   <input
                     type="search"
@@ -528,7 +492,7 @@
                 <div class="toptan-masa">
               <div class="toptan-ust">
                 <div class="toptan-baslik-blok">
-                  <h2 id="toptan-baslik" data-i18n="toptan.baslik">Toptan masası.</h2>
+                  <h2 id="toptan-baslik" data-i18n="toptan.baslik">Toptan masası</h2>
                   <p class="toptan-alt-yazi">Rengi seç, seriyi yaz. Hazırlanan liste sipariş fişine aktarılır.</p>
                 </div>
 
@@ -673,7 +637,7 @@
           <div class="bolum-ic kombin-ic">
             <div id="kombin-panel" class="panel kombin-panel">
               <div class="kombin-baslik-satir">
-                <h2 id="kombin-baslik" data-i18n="kombin.baslik">Kombini kur, rafını doldur.</h2>
+                <h2 id="kombin-baslik" data-i18n="kombin.baslik">Kombini kur, rafını doldur</h2>
                 <button type="button" id="kombin-karistir" class="cizgi-dugme kombin-karistir" data-i18n="kombin.karistir">Karıştır</button>
               </div>
 
@@ -857,7 +821,7 @@
                     <path d="M424 203H322A88 88 0 0 0 322 379H424Q418 340 385 340H322A49.500 49.500 0 0 1 322 241H385Q418 241 424 203Z" />
                     <path d="M458 203H560A88 88 0 0 1 560 379H458Q464 340 497 340H560A49.500 49.500 0 0 0 560 241H497Q464 241 458 203Z" />
                   </g>
-                  <path fill="#B91C22" d="M33 416H643V475H33Z" />
+                  <path fill="var(--vurgu, #6A1530)" d="M33 416H643V475H33Z" />
                   <text
                     x="338"
                     y="458"
@@ -959,7 +923,7 @@
             <div class="duvar-dialog-alt">
               <div class="duvar-dialog-toplam-satir">
                 <span data-i18n="katalog.toplam">Seçili toplam</span>
-                <strong id="duvar-dialog-ozet">0 seri · 0 parça</strong>
+                <strong id="duvar-dialog-ozet">0 seri, 0 parça</strong>
               </div>
 
               <button type="button" id="duvar-dialog-ekle" class="dugme dugme-ana dugme-tam" data-i18n="dialog.koliyeEkle">Koliye ekle</button>
