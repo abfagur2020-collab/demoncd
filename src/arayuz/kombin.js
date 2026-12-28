@@ -2,6 +2,7 @@ import { URUNLER, urunBul, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
 import { koliEkle } from '../siparis.js';
 import { renkRadyoGrubuKur } from './gezinme.js';
+import { t } from '../i18n.js';
 
 const UYUMLU_CIFTLER = [
   ['bordo', 'siyah'],
@@ -144,10 +145,10 @@ export function kombinKur() {
     yeniKoli = koliEkle(yeniKoli, { id: alt.id, renk: alt.renk, seri: adet });
     depo.yaz({ koli: yeniKoli });
 
-    kombinEkleDugme.textContent = 'Koliye eklendi';
+    kombinEkleDugme.textContent = t('katalog.eklendi');
     if (ekleZamanlayici) clearTimeout(ekleZamanlayici);
     ekleZamanlayici = setTimeout(() => {
-      kombinEkleDugme.textContent = 'Kombini koliye ekle';
+      kombinEkleDugme.textContent = t('kombin.koliyeEkle');
       ekleZamanlayici = null;
     }, 1400);
   });

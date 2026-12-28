@@ -1,0 +1,19 @@
+{
+  "name": "NCD Collection · Toptan Kadın Giyim",
+  "short_name": "NCD",
+  "description": "Kadın giyim toptancısı NCD Collection. Zeytinburnu atölyesinden butiğinize 54 model seri seri modal bluz, body, takım, pantolon ve tayt koleksiyonu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#141312",
+  "background_color": "#F4F2EE",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./img/kapak-hero.jpg",
+      "sizes": "1344x756",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

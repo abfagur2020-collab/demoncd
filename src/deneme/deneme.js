@@ -7,6 +7,7 @@ import { modelYukle } from '../sahne/yukle.js';
 import { kumasCizgi, kumasMalzemesi, kumasRenk } from '../sahne/kumas.js';
 import { pozBaslat } from './poz.js';
 import { aciYumusat, kolAcilari, yerlestir, yumusat } from './yerlestir.js';
+import { t } from '../i18n.js';
 
 const OMUZ_REFERANS_Y = 1.40;
 const KALCA_REFERANS_Y = 0.88;
@@ -45,12 +46,12 @@ function akisiDurdur(akis) {
 function kameraHataMesaji(hata) {
   const ad = hata && hata.name ? hata.name : '';
   if (ad === 'NotAllowedError' || ad === 'PermissionDeniedError' || ad === 'SecurityError') {
-    return 'Kamera izni verilmedi. Tarayıcı ayarından izin verin ya da fotoğraf seçin.';
+    return t('deneme.kameraIzin');
   }
   if (ad === 'NotFoundError' || ad === 'DevicesNotFoundError' || ad === 'OverconstrainedError') {
-    return 'Kamera bulunamadı. Bağlı bir kamera kontrol edin ya da fotoğraf seçin.';
+    return t('deneme.kameraYok');
   }
-  return 'Kamera açılamadı. Başka bir uygulama kullanıyor olabilir; fotoğraf seçebilirsiniz.';
+  return t('deneme.kameraAcilamadi');
 }
 
 function onYuzKumasYap(hex, azHareket) {
@@ -239,22 +240,22 @@ export async function denemeAc({ urunId, renk } = {}) {
 
   // DOM kurulumu
   const pencere = el('dialog', 'deneme-pencere');
-  pencere.setAttribute('aria-label', 'Üstünde dene');
+  pencere.setAttribute('aria-label', t('deneme.pencereAria'));
 
   const iskelet = el('div', 'deneme-iskelet');
 
   const ustCubuk = el('header', 'deneme-ust');
-  const baslik = el('h2', 'deneme-baslik', 'ÜSTÜNDE DENE');
-  const kapatDugme = el('button', 'deneme-dugme', 'Kapat');
+  const baslik = el('h2', 'deneme-baslik', t('deneme.baslik'));
+  const kapatDugme = el('button', 'deneme-dugme', t('deneme.kapat'));
   kapatDugme.type = 'button';
-  kapatDugme.setAttribute('aria-label', 'Deneme penceresini kapat');
+  kapatDugme.setAttribute('aria-label', t('deneme.kapatAria'));
   ustCubuk.append(baslik, kapatDugme);
 
   const goruntuAlani = el('div', 'deneme-goruntu-alani');
   goruntuAlani.tabIndex = 0;
   goruntuAlani.setAttribute(
     'aria-label',
-    'Deneme görüntüsü. Sürükleyerek ya da ok tuşlarıyla giysiyi taşıyın, artı ve eksi ile ölçekleyin.'
+    t('deneme.goruntuAria')
   );
 
   const videoEl = el('video', 'deneme-video');
@@ -270,23 +271,23 @@ export async function denemeAc({ urunId, renk } = {}) {
 
   // Açılış katmanı
   const acilisKatmani = el('div', 'deneme-acilis');
-  const acilisBaslik = el('p', 'deneme-acilis-baslik', 'ÜSTÜNDE DENE');
+  const acilisBaslik = el('p', 'deneme-acilis-baslik', t('deneme.baslik'));
   const acilisDugmeler = el('div', 'deneme-acilis-dugmeler');
-  const acilisKameraDugme = el('button', 'deneme-dugme deneme-dugme-ana', 'Kamerayı aç');
+  const acilisKameraDugme = el('button', 'deneme-dugme deneme-dugme-ana', t('deneme.kameraAc'));
   acilisKameraDugme.type = 'button';
-  const acilisFotoDugme = el('button', 'deneme-dugme', 'Fotoğraf seç');
+  const acilisFotoDugme = el('button', 'deneme-dugme', t('deneme.fotoSec'));
   acilisFotoDugme.type = 'button';
   acilisDugmeler.append(acilisKameraDugme, acilisFotoDugme);
   const gizlilikNotu = el(
     'p',
     'deneme-gizlilik',
-    'Görüntü bu cihazda işlenir, hiçbir yere gönderilmez.'
+    t('deneme.gizlilik')
   );
   acilisKatmani.append(acilisBaslik, acilisDugmeler, gizlilikNotu);
 
   // Bildirimler
   const bildirimler = el('div', 'deneme-bildirimler');
-  const pozUyariEl = el('p', 'deneme-uyari', 'Omuzlarınız ve kalçanız görünsün');
+  const pozUyariEl = el('p', 'deneme-uyari', t('deneme.pozUyari'));
   pozUyariEl.setAttribute('role', 'status');
   pozUyariEl.setAttribute('aria-live', 'polite');
   pozUyariEl.hidden = true;
@@ -298,11 +299,11 @@ export async function denemeAc({ urunId, renk } = {}) {
 
   // Elle düzeltme düğmeleri
   const ayarCubugu = el('div', 'deneme-ayar-cubugu');
-  const buyutDugme = el('button', 'deneme-dugme', 'Büyüt');
+  const buyutDugme = el('button', 'deneme-dugme', t('deneme.buyut'));
   buyutDugme.type = 'button';
-  const kucultDugme = el('button', 'deneme-dugme', 'Küçült');
+  const kucultDugme = el('button', 'deneme-dugme', t('deneme.kucult'));
   kucultDugme.type = 'button';
-  const sifirlaDugme = el('button', 'deneme-dugme', 'Sıfırla');
+  const sifirlaDugme = el('button', 'deneme-dugme', t('deneme.sifirla'));
   sifirlaDugme.type = 'button';
   ayarCubugu.append(buyutDugme, kucultDugme, sifirlaDugme);
 
@@ -312,9 +313,9 @@ export async function denemeAc({ urunId, renk } = {}) {
   const panel = el('aside', 'deneme-panel');
 
   const kaynakSatiri = el('div', 'deneme-kaynak-satiri');
-  const panelKameraDugme = el('button', 'deneme-dugme', 'Kamerayı aç');
+  const panelKameraDugme = el('button', 'deneme-dugme', t('deneme.kameraAc'));
   panelKameraDugme.type = 'button';
-  const panelFotoDugme = el('button', 'deneme-dugme', 'Fotoğraf seç');
+  const panelFotoDugme = el('button', 'deneme-dugme', t('deneme.fotoSec'));
   panelFotoDugme.type = 'button';
   kaynakSatiri.append(panelKameraDugme, panelFotoDugme);
 
@@ -323,7 +324,7 @@ export async function denemeAc({ urunId, renk } = {}) {
   dosyaGirdi.accept = 'image/*';
 
   const urunBolumu = el('div');
-  const urunEtiket = el('p', 'deneme-bolum-etiket', 'Ürünler (üst ve alt birlikte seçilebilir)');
+  const urunEtiket = el('p', 'deneme-bolum-etiket', t('deneme.urunler'));
   const urunSeridi = el('div', 'deneme-urun-seridi');
   const urunDugmeleri = new Map();
 
@@ -331,7 +332,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     const dugme = el('button', 'deneme-urun-dugme');
     dugme.type = 'button';
     dugme.title = urun.ad;
-    const turYazi = el('span', 'deneme-urun-tur', urun.tur === 'ust' ? 'Üst' : 'Alt');
+    const turYazi = el('span', 'deneme-urun-tur', t(urun.tur === 'ust' ? 'deneme.ust' : 'deneme.alt'));
     const adYazi = el('span', 'deneme-urun-ad', urun.kisa || urun.ad);
     dugme.append(turYazi, adYazi);
     dugme.addEventListener('click', () => {
@@ -345,16 +346,16 @@ export async function denemeAc({ urunId, renk } = {}) {
   const renkAlani = el('div', 'deneme-renk-alani');
 
   const eylemler = el('div', 'deneme-eylemler');
-  const kaydetDugme = el('button', 'deneme-dugme', 'Fotoğrafı kaydet');
+  const kaydetDugme = el('button', 'deneme-dugme', t('deneme.fotoKaydet'));
   kaydetDugme.type = 'button';
-  const koliDugme = el('button', 'deneme-dugme deneme-dugme-ana', 'Koliye ekle');
+  const koliDugme = el('button', 'deneme-dugme deneme-dugme-ana', t('aski.koliyeEkle'));
   koliDugme.type = 'button';
   eylemler.append(kaydetDugme, koliDugme);
 
   const altNot = el(
     'p',
     'deneme-alt-not',
-    '3D modeller temsilidir. Görüntü bu cihazda işlenir, hiçbir yere gönderilmez. Seri içeriği ve fiyat WhatsApp\'ta netleşir.'
+    t('deneme.altNot')
   );
 
   panel.append(kaynakSatiri, dosyaGirdi, urunBolumu, renkAlani, eylemler, altNot);
@@ -398,7 +399,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     cizici.toneMappingExposure = 1.04;
     cizici.setClearColor(0x000000, 0);
   } catch {
-    hataGoster('Cihazınızda 3D görüntüleme (WebGL) başlatılamadı.');
+    hataGoster(t('deneme.webglHata'));
   }
 
   function donguDurdur() {
@@ -418,7 +419,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     olay.preventDefault();
     baglamKayip = true;
     donguDurdur();
-    hataGoster('3D görüntüleme bağlamı kesildi. Bağlam geri geldiğinde otomatik devam eder.');
+    hataGoster(t('deneme.baglamKesildi'));
   }
 
   function baglamGeriGeldi() {
@@ -504,7 +505,7 @@ export async function denemeAc({ urunId, renk } = {}) {
             hataGoster(
               hata instanceof Error
                 ? hata.message
-                : 'Beden algılama modeli yüklenemedi.'
+                : t('deneme.pozModelHata')
             );
           }
           return null;
@@ -611,7 +612,7 @@ export async function denemeAc({ urunId, renk } = {}) {
       yuvalar[tur] = kayit;
     } catch {
       if (!kapandi && istekNo === yuvaIstekNo[tur]) {
-        hataGoster('3D ürün modeli yüklenemedi. Lütfen tekrar deneyin.');
+        hataGoster(t('deneme.modelHata'));
       }
     }
   }
@@ -632,7 +633,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     ].filter(Boolean);
 
     if (giyililer.length === 0) {
-      const ipucu = el('p', 'deneme-bolum-etiket', 'Denemek için yukarıdan bir ürün seçin.');
+      const ipucu = el('p', 'deneme-bolum-etiket', t('deneme.urunSecIpucu'));
       renkAlani.appendChild(ipucu);
     } else {
       for (const { tur, secim } of giyililer) {
@@ -731,7 +732,7 @@ export async function denemeAc({ urunId, renk } = {}) {
   async function kameraBaslat() {
     hataGoster('');
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      hataGoster('Kamera yalnızca https adresinde açılır. Fotoğraf seçebilirsiniz.');
+      hataGoster(t('deneme.httpsGerek'));
       return;
     }
 
@@ -796,7 +797,7 @@ export async function denemeAc({ urunId, renk } = {}) {
           };
           const hatali = () => {
             temizle();
-            reddet(new Error('Kamera görüntüsü okunamadı.'));
+            reddet(new Error(t('deneme.kameraOkunamadi')));
           };
           const temizle = () => {
             videoEl.removeEventListener('loadedmetadata', yuklendi);
@@ -814,7 +815,7 @@ export async function denemeAc({ urunId, renk } = {}) {
         videoEl.srcObject = null;
       }
       if (!kapandi && istekNo === kaynakIstekNo) {
-        hataGoster('Kamera akışı başlatılamadı. Fotoğraf seçebilirsiniz.');
+        hataGoster(t('deneme.akisHata'));
       }
       return;
     }
@@ -850,12 +851,12 @@ export async function denemeAc({ urunId, renk } = {}) {
     hataGoster('');
 
     if (dosya.size > AZAMI_FOTO_BOYUT) {
-      hataGoster('Dosya boyutu 20 MB sınırını aşıyor. Daha küçük bir fotoğraf seçin.');
+      hataGoster(t('deneme.dosyaBuyuk'));
       return;
     }
 
     if (dosya.type && !dosya.type.startsWith('image/')) {
-      hataGoster('Seçilen dosya bir görüntü değil. Lütfen geçerli bir fotoğraf seçin.');
+      hataGoster(t('deneme.dosyaGoruntuDegil'));
       return;
     }
 
@@ -866,7 +867,7 @@ export async function denemeAc({ urunId, renk } = {}) {
       bitmap = await resimBitmapCoz(dosya);
     } catch {
       if (!kapandi && istekNo === kaynakIstekNo) {
-        hataGoster('Fotoğraf okunamadı. Lütfen JPG, PNG veya WebP biçiminde bir görüntü seçin.');
+        hataGoster(t('deneme.fotoOkunamadi'));
       }
       return;
     }
@@ -878,7 +879,7 @@ export async function denemeAc({ urunId, renk } = {}) {
 
     if (!bitmap.width || !bitmap.height) {
       bitmap.close();
-      hataGoster('Geçersiz görüntü boyutu. Başka bir fotoğraf seçin.');
+      hataGoster(t('deneme.boyutGecersiz'));
       return;
     }
 
@@ -926,7 +927,7 @@ export async function denemeAc({ urunId, renk } = {}) {
       }
     } catch {
       if (!kapandi && istekNo === kaynakIstekNo) {
-        hataGoster('Fotoğrafta beden noktaları işlenemedi; giysiyi elle yerleştirebilirsiniz.');
+        hataGoster(t('deneme.pozIslenemedi'));
       }
     }
   }
@@ -1209,7 +1210,7 @@ export async function denemeAc({ urunId, renk } = {}) {
   // Fotoğraf kaydetme (görüntü + giysi birleştirilmiş PNG)
   function fotografiKaydet() {
     if (!kaynakTuru || kaynakEn <= 0 || kaynakBoy <= 0) {
-      hataGoster('Kaydetmek için önce kamerayı açın ya da bir fotoğraf seçin.');
+      hataGoster(t('deneme.kaydetOnce'));
       return;
     }
 
@@ -1275,7 +1276,7 @@ export async function denemeAc({ urunId, renk } = {}) {
   function giyilileriKoliyeEkle() {
     const secimler = [seciliUst, seciliAlt].filter(Boolean);
     if (secimler.length === 0) {
-      hataGoster('Koliye eklemek için önce bir ürün seçin.');
+      hataGoster(t('deneme.koliOnce'));
       return;
     }
 
@@ -1286,10 +1287,10 @@ export async function denemeAc({ urunId, renk } = {}) {
     }
     depo.yaz({ koli: yeniKoli });
 
-    koliDugme.textContent = 'Koliye eklendi';
+    koliDugme.textContent = t('katalog.eklendi');
     if (koliZamanlayici) clearTimeout(koliZamanlayici);
     koliZamanlayici = setTimeout(() => {
-      if (!kapandi) koliDugme.textContent = 'Koliye ekle';
+      if (!kapandi) koliDugme.textContent = t('aski.koliyeEkle');
     }, 1500);
   }
 

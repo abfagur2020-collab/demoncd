@@ -1,6 +1,7 @@
 import { AYAR } from './ayar.js';
 import { KATEGORILER, urunBul, renkBul } from './urunler.js';
 import { seriParca, seriYazi } from './toptan.js';
+import { dilAl } from './i18n.js';
 
 const BOS_MESAJ =
   'Merhaba NCD Collection, toptan ürünleriniz ve seri fiyatlarınız hakkında bilgi alabilir miyim?';
@@ -89,7 +90,9 @@ function aliciBlokuYap(alici) {
 
 function mesajBirlestir(bloklar, toplamS, toplamP, alici = null) {
   const aliciBlok = aliciBlokuYap(alici);
-  const ust = `${BASLIK}\nTarih: ${tarihEtiketi()}${aliciBlok ? `\n${aliciBlok}` : ''}\nKod | Ürün | Renk | Beden | Adet`;
+  const dil = dilAl();
+  const dilSatiri = dil !== 'tr' ? `\nDil / Language: ${dil.toUpperCase()}` : '';
+  const ust = `${BASLIK}\nTarih: ${tarihEtiketi()}${dilSatiri}${aliciBlok ? `\n${aliciBlok}` : ''}\nKod | Ürün | Renk | Beden | Adet`;
   const alt = `*TOPLAM:* ${toplamS} seri · ${toplamP} parça · ~${toplamS} koli\n${ALT_NOT}\n${ALT_SORU}`;
   return `${ust}\n\n${bloklar.join('\n')}\n\n${alt}`;
 }

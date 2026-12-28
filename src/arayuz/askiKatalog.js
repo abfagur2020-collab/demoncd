@@ -3,6 +3,7 @@ import { depo } from '../depo.js';
 import { koliEkle } from '../siparis.js';
 import { seriParca, seriYazi } from '../toptan.js';
 import { renkRadyoGrubuKur } from './gezinme.js';
+import { t } from '../i18n.js';
 
 const YAKA_AD = {
   bisiklet: 'Bisiklet yaka',
@@ -156,6 +157,7 @@ export function askiKatalogKur({ sahneAl }) {
   const detailColorNameEl = document.getElementById('detail-color-name');
   const detailSwatchesEl = document.getElementById('detail-swatches');
   const detailBakisBtns = document.querySelectorAll('#detail-bakis [data-bak]');
+  const detailBakisBlokEl = document.getElementById('detail-bakis')?.closest('.detail-blok') || null;
   const detailSifirlaBtn = document.getElementById('detail-sifirla');
   const detailMod3dBtn = document.getElementById('detail-mod-3d');
   const detailModFotoBtn = document.getElementById('detail-mod-foto');
@@ -220,19 +222,19 @@ export function askiKatalogKur({ sahneAl }) {
     if (!detailTotalPiecesEl) return;
     const u = aktifUrun();
     const parca = seriAdet * seriParca(u);
-    detailTotalPiecesEl.textContent = `${seriAdet} seri, ${parca} parça`;
+    detailTotalPiecesEl.textContent = t('genel.seriParca', { seri: seriAdet, parca });
   }
 
   function ipucuGuncelle() {
     if (!dragHintEl) return;
     if (mod === 'detail') {
       dragHintEl.textContent = dokunmatikMi
-        ? 'Sürükleyerek çevirin'
-        : 'Sürükleyerek 360° çevirin';
+        ? t('aski.cevir')
+        : t('aski.cevir360');
     } else {
       dragHintEl.textContent = dokunmatikMi
-        ? 'Gezinmek için dokunun veya kaydırın'
-        : 'Parça seçmek için gezinin veya tıklayın';
+        ? t('aski.gezDokun')
+        : t('aski.gezTikla');
     }
   }
 
@@ -250,6 +252,10 @@ export function askiKatalogKur({ sahneAl }) {
     if (stageEl) {
       stageEl.dataset.detayGorunum = fotoModu ? 'foto' : '3d';
     }
+    if (detailBakisBlokEl) {
+      detailBakisBlokEl.hidden = fotoModu;
+    }
+    document.body.classList.toggle('foto-modu', fotoModu && askiGorunumuAcikMi());
     if (detailFotoKutuEl) {
       detailFotoKutuEl.hidden = !fotoModu;
     }
@@ -261,7 +267,7 @@ export function askiKatalogKur({ sahneAl }) {
     if (seciliFotoIndeks >= fotolar.length) seciliFotoIndeks = 0;
     const base = import.meta.env.BASE_URL || './';
     detailFotoImgEl.src = `${base}urun/${fotolar[seciliFotoIndeks]}.webp`;
-    detailFotoImgEl.alt = `${u.kod} ${u.ad} gerçek ürün fotoğrafı`;
+    detailFotoImgEl.alt = t('aski.fotoAlt', { kod: u.kod, ad: u.ad });
 
     if (detailFotoSecimEl) {
       while (detailFotoSecimEl.firstChild) {
@@ -274,7 +280,7 @@ export function askiKatalogKur({ sahneAl }) {
           btn.type = 'button';
           btn.className = 'detail-foto-sekme';
           btn.setAttribute('aria-pressed', i === seciliFotoIndeks ? 'true' : 'false');
-          btn.textContent = i === 0 ? 'Görsel 1' : 'Görsel 2';
+          btn.textContent = t('aski.gorsel', { n: i === 0 ? 1 : 2 });
           btn.addEventListener('click', () => {
             seciliFotoIndeks = i;
             detayFotoGuncelle();
@@ -317,7 +323,7 @@ export function askiKatalogKur({ sahneAl }) {
     }
 
     const secenekler = [
-      { id: 'tumu', ad: 'Tümü', adet: KATALOG.length },
+      { id: 'tumu', ad: t('genel.tumu'), adet: KATALOG.length },
       ...KATEGORILER.map((k) => ({
         id: k.id,
         ad: k.ad,
@@ -405,8 +411,8 @@ export function askiKatalogKur({ sahneAl }) {
     if (hudMetaEl) {
       const kisaDetay = detaySatirMetni(u, 2);
       hudMetaEl.textContent = kisaDetay
-        ? `${renkAd}, ${parca} parça · ${kisaDetay}`
-        : `${renkAd}, ${parca} parça seri`;
+        ? t('aski.hudDetay', { renk: renkAd, parca, detay: kisaDetay })
+        : t('aski.hudSeri', { renk: renkAd, parca });
     }
     if (hudTitleEl) hudTitleEl.textContent = u.ad;
     if (railCounterEl) railCounterEl.textContent = sayacMetin;
@@ -423,7 +429,7 @@ export function askiKatalogKur({ sahneAl }) {
     if (detailTitleEl) detailTitleEl.textContent = u.ad;
     if (detailDescEl) {
       detailDescEl.textContent =
-        u.aciklama || `${kategoriAdi(u.kategori)} koleksiyonu. ${seriYazi(u)} (${parca} parça seri).`;
+        u.aciklama || t('aski.aciklama', { kategori: kategoriAdi(u.kategori), seri: seriYazi(u), parca });
     }
     if (detailOzetEl) {
       const etiketler = detayParcalari(u);
@@ -622,6 +628,11 @@ export function askiKatalogKur({ sahneAl }) {
     }
   });
 
+  window.addEventListener('ncd:gorunum', (e) => {
+    const askidaMi = e.detail?.simdiki === 'aski';
+    document.body.classList.toggle('foto-modu', askidaMi && mod === 'detail' && detayGorunum === 'foto');
+  });
+
   detailQtyMinusBtn?.addEventListener('click', () => seriYaz(seriAdet - 1));
   detailQtyPlusBtn?.addEventListener('click', () => seriYaz(seriAdet + 1));
   detailQtyInput?.addEventListener('change', () => seriYaz(detailQtyInput.value));
@@ -634,11 +645,11 @@ export function askiKatalogKur({ sahneAl }) {
     const yeniKoli = koliEkle(depo.al().koli, { id: u.id, renk: aktifRenk, seri: seriAdet });
     depo.yaz({ koli: yeniKoli });
 
-    detailAddBtn.textContent = 'Kolide';
+    detailAddBtn.textContent = t('genel.kolide');
     detailAddBtn.classList.add('eklendi');
     if (ekleZamanlayici) clearTimeout(ekleZamanlayici);
     ekleZamanlayici = setTimeout(() => {
-      detailAddBtn.textContent = 'Koliye ekle';
+      detailAddBtn.textContent = t('aski.koliyeEkle');
       detailAddBtn.classList.remove('eklendi');
       ekleZamanlayici = null;
     }, 1500);

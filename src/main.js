@@ -16,7 +16,6 @@ import './stil/toptan.css';
 import { KATALOG, renkBul } from './urunler.js';
 import { depo } from './depo.js';
 import { dilBaslat, dilAyarla, t } from './i18n.js';
-import { AskidaSahne, webglVar } from './sahne/askida.js';
 import { acilisKur } from './arayuz/acilis.js';
 import { kurTaktil } from './arayuz/taktil.js';
 import { yonlendirmeKur, baslangicGorunumu } from './arayuz/yonlendirme.js';
@@ -33,6 +32,25 @@ const olcumIstendi = new URLSearchParams(window.location.search).has('olcum');
 let sahne = null;
 let yonlendirme = null;
 
+function webglVar() {
+  if (typeof document === 'undefined') return false;
+  try {
+    const tuvalEl = document.createElement('canvas');
+    const gl = tuvalEl.getContext('webgl2') || tuvalEl.getContext('webgl');
+    if (!gl) return false;
+    const eklenti = gl.getExtension('WEBGL_lose_context');
+    if (eklenti) eklenti.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function kanaldaGorMetni() {
+  const ceviri = t('genel.kanaldaGor');
+  return ceviri && ceviri !== 'genel.kanaldaGor' ? ceviri : 'Kanalda gör';
+}
+
 function sahneAl() {
   return sahne;
 }
@@ -44,6 +62,7 @@ function yedekUrunListesiniKur() {
     listeEl.removeChild(listeEl.firstChild);
   }
   const frag = document.createDocumentFragment();
+  const baglantiMetni = kanaldaGorMetni();
   for (const u of KATALOG.slice(0, 12)) {
     const li = document.createElement('li');
 
@@ -57,7 +76,8 @@ function yedekUrunListesiniKur() {
     link.href = u.kanal;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'Kanalda gör';
+    link.dataset.kanaldaGor = '1';
+    link.textContent = baglantiMetni;
 
     li.appendChild(baslik);
     li.appendChild(renkler);
@@ -76,6 +96,8 @@ function sahnesizModaGec() {
     }
     sahne = null;
   }
+  const railYuklemeEl = document.getElementById('rail-yukleme-isaret');
+  if (railYuklemeEl) railYuklemeEl.hidden = true;
   document.body.classList.add('sahnesiz');
   yonlendirme?.sahneEsitle();
 }
@@ -209,25 +231,39 @@ async function baslat() {
   });
 
   let sahneYuklemeSozu = null;
+  let sahneKaliciHata = false;
   let bekleyenDetay = null;
   const tuval = document.getElementById('sahne');
+  const railYuklemeEl = document.getElementById('rail-yukleme-isaret');
 
   const askiKatalog = askiKatalogKur({ sahneAl });
 
   function sahneyiHazirla() {
     if (sahne) return Promise.resolve(sahne);
     if (sahneYuklemeSozu) return sahneYuklemeSozu;
+    if (sahneKaliciHata) return Promise.resolve(null);
     if (!tuval || !webglVar()) {
+      sahneKaliciHata = true;
       sahnesizModaGec();
       return Promise.resolve(null);
     }
 
-    sahneYuklemeSozu = (async () => {
+    if (railYuklemeEl) railYuklemeEl.hidden = false;
+
+    const aktifYukleme = (async () => {
       try {
-        await Promise.race([
-          document.fonts?.load("800 38px 'Sofia Sans Extra Condensed Variable'", 'COLLECTION'),
-          new Promise((coz) => setTimeout(coz, 1500)),
-        ]).catch(() => {});
+        const [askidaModul] = await Promise.all([
+          import('./sahne/askida.js'),
+          Promise.race([
+            document.fonts?.load("800 38px 'Sofia Sans Extra Condensed Variable'", 'COLLECTION'),
+            new Promise((coz) => setTimeout(coz, 1500)),
+          ]).catch(() => {}),
+        ]);
+
+        const { AskidaSahne } = askidaModul || {};
+        if (typeof AskidaSahne !== 'function') {
+          throw new Error('3D sahne modülü yüklenemedi.');
+        }
 
         const yeniSahne = new AskidaSahne(tuval, {
           azHareket,
@@ -238,14 +274,17 @@ async function baslat() {
           acilis.ilerlemeYaz(ilerleme);
         });
         sahne = yeniSahne;
+        document.body.classList.remove('sahnesiz');
         depoSahneBagla(sahne);
         sahne.basla();
-        yonlendirme.sahneEsitle();
+        yonlendirme?.sahneEsitle();
 
         if (bekleyenDetay) {
           const { urunId, renkId } = bekleyenDetay;
           bekleyenDetay = null;
-          askiKatalog.detayaGir(urunId, renkId);
+          if (yonlendirme?.aktifGorunum() === 'aski') {
+            askiKatalog.detayaGir(urunId, renkId);
+          }
         }
 
         if (olcumIstendi) {
@@ -254,12 +293,18 @@ async function baslat() {
         return sahne;
       } catch (err) {
         console.error(err);
+        sahneYuklemeSozu = null;
         sahnesizModaGec();
         return null;
+      } finally {
+        if (railYuklemeEl && !sahne) {
+          railYuklemeEl.hidden = true;
+        }
       }
     })();
 
-    return sahneYuklemeSozu;
+    sahneYuklemeSozu = aktifYukleme;
+    return aktifYukleme;
   }
 
   yonlendirme = yonlendirmeKur({
@@ -267,6 +312,9 @@ async function baslat() {
     azHareket,
     onViewChange: ({ simdiki }) => {
       ustNavDurumEsitle(simdiki);
+      if (simdiki !== 'aski' && bekleyenDetay) {
+        bekleyenDetay = null;
+      }
       if (UCD_GORUNUMLER.has(simdiki)) {
         sahneyiHazirla();
       }
@@ -294,9 +342,13 @@ async function baslat() {
     }
   });
 
-  // Dil değiştiğinde üst çubuktaki aktif görünüm adını güncelle
+  // Dil değiştiğinde üst çubuktaki aktif görünüm adını ve yedek ürün bağlantılarını güncelle
   window.addEventListener('ncd:dil', () => {
     ustNavDurumEsitle(yonlendirme.aktifGorunum());
+    const metin = kanaldaGorMetni();
+    document.querySelectorAll('[data-kanalda-gor]').forEach((el) => {
+      el.textContent = metin;
+    });
   });
 
   gezinmeKur({ kaydirma: yonlendirme, azHareket });

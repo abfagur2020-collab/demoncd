@@ -3,6 +3,7 @@ import { depo } from '../depo.js';
 import { koliSeri, koliSil, excelIndir, whatsappAdresi } from '../siparis.js';
 import { seriParca, koliOzeti } from '../toptan.js';
 import { renkKaresiBoya } from './gezinme.js';
+import { t } from '../i18n.js';
 
 export function koliPaneliKur() {
   const tarihEl = document.getElementById('koli-tarih');
@@ -35,7 +36,7 @@ export function koliPaneliKur() {
     if (whatsappEl) {
       whatsappEl.href = adres;
       const bos = !Array.isArray(koli) || koli.length === 0;
-      whatsappEl.textContent = bos ? "WhatsApp'tan bilgi al" : "WhatsApp'tan gönder";
+      whatsappEl.textContent = bos ? t('koli.waBilgi') : t('koli.waGonder');
     }
     document.querySelectorAll('[data-whatsapp-baglanti]').forEach((a) => {
       a.href = adres;
@@ -81,7 +82,7 @@ export function koliPaneliKur() {
     const gitBtn = document.createElement('button');
     gitBtn.type = 'button';
     gitBtn.className = 'koli-toast-git';
-    gitBtn.textContent = 'Fişe git';
+    gitBtn.textContent = t('koli.fisGit');
     gitBtn.addEventListener('click', () => {
       toast.hidden = true;
       window.dispatchEvent(new CustomEvent('ncd:git', { detail: { gorunum: 'siparis' } }));
@@ -117,16 +118,16 @@ export function koliPaneliKur() {
   async function excelTetikle(dugme) {
     const { koli } = depo.al();
     if (!koli.length) return;
-    const eskiYazi = dugme?.textContent || 'Excel dosyası indir (.xlsx)';
+    const eskiYazi = dugme?.textContent || t('koli.excelIndir');
     if (dugme) dugme.disabled = true;
     try {
       const dosyaAdi = await excelIndir(koli, aliciOku());
       if (dosyaAdi) {
-        bildirimGoster(`Excel indirildi: ${dosyaAdi}`);
+        bildirimGoster(t('koli.excelIndirildi', { ad: dosyaAdi }));
       }
     } catch (err) {
       console.error('Excel oluşturulamadı:', err);
-      bildirimGoster('Excel dosyası şu anda oluşturulamadı.');
+      bildirimGoster(t('koli.excelHata'));
     } finally {
       if (dugme) {
         dugme.disabled = !depo.al().koli.length;
@@ -205,7 +206,7 @@ export function koliPaneliKur() {
     arti.type = 'button';
     arti.textContent = '+';
     arti.disabled = kalem.seri >= 99;
-    arti.setAttribute('aria-label', `${urunAd} ${renkAd} serisini artır`);
+    arti.setAttribute('aria-label', t('koli.arttirAria', { urun: urunAd, renk: renkAd }));
     arti.addEventListener('click', () => {
       const yeniKoli = koliSeri(depo.al().koli, kalem.id, kalem.renk, kalem.seri + 1);
       depo.yaz({ koli: yeniKoli });
@@ -222,7 +223,7 @@ export function koliPaneliKur() {
     const sil = document.createElement('button');
     sil.type = 'button';
     sil.className = 'koli-sil-dugme';
-    sil.textContent = 'Sil';
+    sil.textContent = t('koli.sil');
     sil.setAttribute('aria-label', `${urunAd} ${renkAd} kalemini sil`);
     sil.addEventListener('click', () => {
       const yeniKoli = koliSil(depo.al().koli, kalem.id, kalem.renk);
@@ -267,7 +268,9 @@ export function koliPaneliKur() {
     const parcaEl = document.createElement('span');
     parcaEl.className = 'koli-grup-parca';
     parcaEl.textContent =
-      birimParca > 0 ? `${grupSeri} seri · ${grupParca} parça` : `${grupSeri} seri`;
+      birimParca > 0
+        ? t('genel.seriParca', { seri: grupSeri, parca: grupParca })
+        : t('katalog.seriAdet', { n: grupSeri });
 
     ust.appendChild(kimlik);
     ust.appendChild(parcaEl);
@@ -329,7 +332,7 @@ export function koliPaneliKur() {
 
     if (toplamSatirEl) toplamSatirEl.hidden = bos;
     if (toplamDegerEl) {
-      toplamDegerEl.textContent = `${ozet.seri} seri · ${ozet.parca} parça`;
+      toplamDegerEl.textContent = t('genel.seriParca', { seri: ozet.seri, parca: ozet.parca });
     }
 
     if (bedenOzetEl) {
