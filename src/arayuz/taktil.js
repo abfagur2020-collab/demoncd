@@ -4,7 +4,7 @@ const TAKTIL_SECICI = [
   'button',
   '.dugme',
   '.kapak-eylem-kart',
-  '.duvar-kart-ac',
+  '.duvar-kart-gorsel-sarici',
   '.filtre-sekme',
   '.cekmece-link',
   '.cekmece-baglanti',
@@ -26,7 +26,7 @@ const TAKTIL_SECICI = [
   '.cizgi-dugme',
 ].join(',');
 
-const DALGA_YOK_SECICI = '.renk-nokta, .renk-dugme';
+const DALGA_YOK_SECICI = '.renk-nokta, .renk-dugme, .duvar-kart-gorsel-sarici';
 
 const ACIK_DALGA_SECICI = [
   '.dugme-ana',

@@ -281,7 +281,7 @@ export async function excelDosyasiOlustur(koli, alici = null) {
   });
 
   const a = aliciTemizle(alici);
-  return { blob, dosyaAdi, satirSayisi: satirlar.length - 1 - (a ? 1 : 0) };
+  return { blob, buf, dosyaAdi, satirSayisi: satirlar.length - 1 - (a ? 1 : 0) };
 }
 
 export function saticiyaKopyaGonder(koli, blob, dosyaAdi, alici = null) {
@@ -308,13 +308,10 @@ export function saticiyaKopyaGonder(koli, blob, dosyaAdi, alici = null) {
   }
 }
 
-export async function excelIndir(koli, alici = null) {
-  const sonuc = await excelDosyasiOlustur(koli, alici);
-  if (!sonuc) return false;
-
-  const { blob, dosyaAdi } = sonuc;
-  saticiyaKopyaGonder(koli, blob, dosyaAdi, alici);
-
+function blobIndir(blob, dosyaAdi) {
+  if (typeof document === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -326,8 +323,128 @@ export async function excelIndir(koli, alici = null) {
     a.remove();
     URL.revokeObjectURL(url);
   }, 1500);
+}
+
+export async function excelIndir(koli, alici = null) {
+  const sonuc = await excelDosyasiOlustur(koli, alici);
+  if (!sonuc) return false;
+
+  const { blob, dosyaAdi } = sonuc;
+  saticiyaKopyaGonder(koli, blob, dosyaAdi, alici);
+  blobIndir(blob, dosyaAdi);
 
   return dosyaAdi;
+}
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+let hazirExcelOnbellek = { anahtar: '', dosyaAd: '', blob: null, xlsxFile: null };
+
+function depoKoliAl(depo) {
+  if (Array.isArray(depo)) return depo;
+  if (typeof depo?.al === 'function') return depo.al()?.koli || [];
+  if (Array.isArray(depo?.koli)) return depo.koli;
+  return [];
+}
+
+function excelOnbellekAnahtari(koli, alici) {
+  try {
+    return JSON.stringify({ koli, alici: aliciTemizle(alici) });
+  } catch {
+    return '';
+  }
+}
+
+export async function excelOnIsit(depo, alici = {}) {
+  const koli = depoKoliAl(depo);
+  if (!Array.isArray(koli) || koli.length === 0) {
+    hazirExcelOnbellek = { anahtar: '', dosyaAd: '', blob: null, xlsxFile: null };
+    return null;
+  }
+
+  const anahtar = excelOnbellekAnahtari(koli, alici);
+  if (anahtar && hazirExcelOnbellek.anahtar === anahtar && hazirExcelOnbellek.blob) {
+    return hazirExcelOnbellek;
+  }
+
+  const sonuc = await excelDosyasiOlustur(koli, alici);
+  if (!sonuc) return null;
+
+  const bugun = new Date().toISOString().slice(0, 10);
+  const dosyaAd = `ncd-siparis-${bugun}.xlsx`;
+  const xlsxFile =
+    typeof File === 'function'
+      ? new File([sonuc.buf], dosyaAd, { type: XLSX_MIME })
+      : null;
+
+  hazirExcelOnbellek = { anahtar, dosyaAd, blob: sonuc.blob, xlsxFile };
+  return hazirExcelOnbellek;
+}
+
+export async function whatsappExcelIleGonder(depo, alici = {}) {
+  const koli = depoKoliAl(depo);
+  const adres = whatsappAdresi(koli, alici);
+  if (!Array.isArray(koli) || koli.length === 0) {
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      window.open(adres, '_blank', 'noopener,noreferrer');
+    }
+    return { yontem: 'wa-bos', dosyaAd: null };
+  }
+
+  const anahtar = excelOnbellekAnahtari(koli, alici);
+  const onbellekHazir =
+    Boolean(anahtar) &&
+    hazirExcelOnbellek.anahtar === anahtar &&
+    Boolean(hazirExcelOnbellek.blob);
+
+  // iOS Safari Web Share API Level 2: önceden ısıtılmış File hazırsa tıklama jesti içinde
+  // hiçbir await olmadan senkron olarak navigator.share() çağrılır (NotAllowedError önlenir).
+  const paket = onbellekHazir ? hazirExcelOnbellek : await excelOnIsit(koli, alici);
+  if (!paket || !paket.blob) {
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      window.open(adres, '_blank', 'noopener,noreferrer');
+    }
+    return { yontem: 'wa-bos', dosyaAd: null };
+  }
+
+  const { dosyaAd, blob, xlsxFile } = paket;
+  const mesaj = mesajYap(koli, alici);
+  saticiyaKopyaGonder(koli, blob, dosyaAd, alici);
+
+  if (
+    xlsxFile &&
+    typeof navigator !== 'undefined' &&
+    typeof navigator.canShare === 'function' &&
+    typeof navigator.share === 'function'
+  ) {
+    let paylasilabilir = false;
+    try {
+      paylasilabilir = navigator.canShare({ files: [xlsxFile] });
+    } catch {
+      paylasilabilir = false;
+    }
+
+    if (paylasilabilir) {
+      try {
+        await navigator.share({
+          files: [xlsxFile],
+          title: 'NCD Collection',
+          text: mesaj,
+        });
+        return { yontem: 'paylasim', dosyaAd };
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          return { yontem: 'iptal', dosyaAd };
+        }
+        // Paylaşım hatasında masaüstü indirme + WhatsApp akışına düş.
+      }
+    }
+  }
+
+  blobIndir(blob, dosyaAd);
+  if (typeof window !== 'undefined' && typeof window.open === 'function') {
+    window.open(adres, '_blank', 'noopener,noreferrer');
+  }
+  return { yontem: 'indirme-ve-wa', dosyaAd };
 }
 
 export function whatsappAdresi(koli, alici = null) {

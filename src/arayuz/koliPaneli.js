@@ -1,6 +1,6 @@
 import { urunBul, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
-import { koliSeri, koliSil, excelIndir, whatsappAdresi } from '../siparis.js';
+import { koliSeri, koliSil, excelIndir, excelOnIsit, whatsappAdresi, whatsappExcelIleGonder } from '../siparis.js';
 import { seriParca, koliOzeti } from '../toptan.js';
 import { renkKaresiBoya } from './gezinme.js';
 import { t } from '../i18n.js';
@@ -36,16 +36,33 @@ export function koliPaneliKur() {
     if (whatsappEl) {
       whatsappEl.href = adres;
       const bos = !Array.isArray(koli) || koli.length === 0;
-      whatsappEl.textContent = bos ? t('koli.waBilgi') : t('koli.waGonder');
+      whatsappEl.textContent = bos ? t('koli.waBilgi') : t('siparis.excelWaPaylas');
     }
     document.querySelectorAll('[data-whatsapp-baglanti]').forEach((a) => {
       a.href = adres;
     });
   }
 
+  let onIsitZamanlayici = null;
+  function excelOnIsitPlanla(koli) {
+    clearTimeout(onIsitZamanlayici);
+    if (!Array.isArray(koli) || koli.length === 0) {
+      excelOnIsit([], {}).catch(() => {});
+      return;
+    }
+    onIsitZamanlayici = setTimeout(() => {
+      excelOnIsit(koli, aliciOku()).catch(() => {});
+    }, 250);
+  }
+
   [aliciFirmaEl, aliciSehirEl, aliciTeslimatEl, aliciNotEl].forEach((el) => {
-    el?.addEventListener('input', () => waBaglantilariniGuncelle(depo.al().koli));
-    el?.addEventListener('change', () => waBaglantilariniGuncelle(depo.al().koli));
+    const guncelle = () => {
+      const { koli } = depo.al();
+      waBaglantilariniGuncelle(koli);
+      excelOnIsitPlanla(koli);
+    };
+    el?.addEventListener('input', guncelle);
+    el?.addEventListener('change', guncelle);
   });
 
   if (tarihEl) {
@@ -60,7 +77,7 @@ export function koliPaneliKur() {
 
   let bildirimZamanlayici = null;
 
-  function toastGoster(mesaj) {
+  function toastGoster(mesaj, fisButonu = true) {
     if (!mesaj) return;
     let toast = document.getElementById('koli-bildirim');
     if (!toast) {
@@ -79,22 +96,24 @@ export function koliPaneliKur() {
     metinSpan.textContent = mesaj;
     toast.appendChild(metinSpan);
 
-    const gitBtn = document.createElement('button');
-    gitBtn.type = 'button';
-    gitBtn.className = 'koli-toast-git';
-    gitBtn.textContent = t('koli.fisGit');
-    gitBtn.addEventListener('click', () => {
-      toast.hidden = true;
-      window.dispatchEvent(new CustomEvent('ncd:git', { detail: { gorunum: 'siparis' } }));
-      const siparisTetik = document.querySelector('[data-git="siparis"]');
-      siparisTetik?.click();
-    });
-    toast.appendChild(gitBtn);
+    if (fisButonu) {
+      const gitBtn = document.createElement('button');
+      gitBtn.type = 'button';
+      gitBtn.className = 'koli-toast-git';
+      gitBtn.textContent = t('koli.fisGit');
+      gitBtn.addEventListener('click', () => {
+        toast.hidden = true;
+        window.dispatchEvent(new CustomEvent('ncd:git', { detail: { gorunum: 'siparis' } }));
+        const siparisTetik = document.querySelector('[data-git="siparis"]');
+        siparisTetik?.click();
+      });
+      toast.appendChild(gitBtn);
+    }
 
     clearTimeout(toastZamanlayici);
     toastZamanlayici = setTimeout(() => {
       toast.hidden = true;
-    }, 3200);
+    }, fisButonu ? 3200 : 4500);
   }
 
   let toastZamanlayici = null;
@@ -148,22 +167,45 @@ export function koliPaneliKur() {
     window.print();
   });
 
-  // WhatsApp'tan gönder tıklandığında popup'ı engellemeden eşzamanlı Excel (.xlsx) indir + satıcıya kopya gönder
-  whatsappEl?.addEventListener('click', () => {
+  // WhatsApp'tan gönder tıklandığında sepette ürün varsa Web Share Level 2 / Excel + WhatsApp akışını çalıştır
+  let waGonderiliyor = false;
+
+  async function waExcelTetikle(olay) {
     const { koli } = depo.al();
-    if (!koli.length) return;
+    if (!Array.isArray(koli) || koli.length === 0) {
+      waBaglantilariniGuncelle(koli);
+      return;
+    }
+    olay.preventDefault();
+    if (waGonderiliyor) return;
+    waGonderiliyor = true;
     waBaglantilariniGuncelle(koli);
-    excelIndir(koli, aliciOku())
-      .then((dosyaAdi) => {
-        if (dosyaAdi) {
-          bildirimGoster(
-            `Excel indirildi (${dosyaAdi}) — WhatsApp'ta 📎 simgesinden ekleyebilirsiniz.`
-          );
-        }
-      })
-      .catch((err) => {
-        console.error('WhatsApp için Excel oluşturulamadı:', err);
-      });
+    try {
+      const sonuc = await whatsappExcelIleGonder(depo, aliciOku());
+      if (sonuc?.yontem === 'indirme-ve-wa') {
+        const mesaj = t('siparis.excelWaToast');
+        bildirimGoster(mesaj);
+        toastGoster(mesaj, false);
+      }
+    } catch (err) {
+      console.error('WhatsApp için Excel oluşturulamadı:', err);
+      bildirimGoster(t('koli.excelHata'));
+      toastGoster(t('koli.excelHata'), false);
+    } finally {
+      waGonderiliyor = false;
+    }
+  }
+
+  const waTetikleyiciler = new Set(document.querySelectorAll('[data-whatsapp-baglanti]'));
+  if (whatsappEl) waTetikleyiciler.add(whatsappEl);
+  waTetikleyiciler.forEach((el) => {
+    if (el.dataset.waExcelBagli === '1') return;
+    el.dataset.waExcelBagli = '1';
+    el.addEventListener('click', waExcelTetikle);
+  });
+
+  window.addEventListener('ncd:dil', () => {
+    waBaglantilariniGuncelle(depo.al().koli);
   });
 
   function renkSatiriOlustur(kalem, urun) {
@@ -357,6 +399,7 @@ export function koliPaneliKur() {
     }
 
     waBaglantilariniGuncelle(koli);
+    excelOnIsitPlanla(koli);
 
     const aliciFormEl = document.querySelector('.alici-bilgi-form');
     if (aliciFormEl) aliciFormEl.hidden = bos;

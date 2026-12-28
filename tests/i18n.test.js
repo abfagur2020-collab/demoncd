@@ -34,6 +34,24 @@ test('dilYon: ar rtl, diğerleri ltr', () => {
   assert.equal(dilBaslat(), 'tr');
 });
 
+test('yeni katalog chip ve siparis WhatsApp+Excel anahtarları 4 dilde mevcut', () => {
+  const beklenen = [
+    'katalog.chipYeni',
+    'katalog.chipSardonlu',
+    'katalog.chipBuyukBeden',
+    'katalog.chipYuksekBel',
+    'katalog.oneriBaslik',
+    'katalog.yakinlastir',
+    'siparis.excelWaToast',
+    'siparis.excelWaPaylas',
+  ];
+  for (const dil of DIL_SECENEKLERI) {
+    for (const anahtar of beklenen) {
+      assert.ok(SOZLUKLER[dil][anahtar]?.trim(), `Eksik anahtar: ${dil}:${anahtar}`);
+    }
+  }
+});
+
 
 
 

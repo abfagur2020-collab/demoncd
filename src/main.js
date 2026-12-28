@@ -1,9 +1,12 @@
 import '@fontsource/cormorant-garamond/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-ext-400.css';
+import '@fontsource/cormorant-garamond/cyrillic-400.css';
 import '@fontsource/cormorant-garamond/latin-500.css';
 import '@fontsource/cormorant-garamond/latin-ext-500.css';
+import '@fontsource/cormorant-garamond/cyrillic-500.css';
 import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cormorant-garamond/latin-ext-600.css';
+import '@fontsource/cormorant-garamond/cyrillic-600.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
 import '@fontsource-variable/sofia-sans/wght.css';
 import './stil/temel.css';
@@ -15,6 +18,7 @@ import './stil/toptan.css';
 
 import { KATALOG, renkBul } from './urunler.js';
 import { depo } from './depo.js';
+import { whatsappExcelIleGonder } from './siparis.js';
 import { dilBaslat, dilAyarla, t } from './i18n.js';
 import { acilisKur } from './arayuz/acilis.js';
 import { kurTaktil } from './arayuz/taktil.js';
@@ -371,6 +375,21 @@ async function baslat() {
   toptanKur({ sahneAl, azHareket, askidaGoster });
   kombinKur();
   koliPaneliKur();
+
+  // Mobil alt çubuk WhatsApp düğmesi: koli doluysa WhatsApp + Excel paylaşım akışı, boşsa normal sohbet.
+  // koliPaneliKur() ile aynı data-wa-excel-bagli korumasını paylaşır (çift dinleyici olmaz).
+  const mobilAltWa = document.getElementById('mobil-alt-whatsapp');
+  if (mobilAltWa && mobilAltWa.dataset.waExcelBagli !== '1') {
+    mobilAltWa.dataset.waExcelBagli = '1';
+    mobilAltWa.addEventListener('click', (e) => {
+      const { koli } = depo.al();
+      if (!Array.isArray(koli) || koli.length === 0) return;
+      e.preventDefault();
+      whatsappExcelIleGonder(depo).catch((err) => {
+        console.error('WhatsApp + Excel gönderilemedi:', err);
+      });
+    });
+  }
 
   if (tuval) {
     const kayipYakala = (e) => {

@@ -161,7 +161,7 @@
 
 .kapak-metin {
   margin-block: auto;
-  max-width: min(650px, 55vw);
+  max-width: min(690px, 56vw);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -221,7 +221,7 @@
   gap: 0.55rem;
   min-height: 98px;
   padding: 1.05rem 1.25rem;
-  border-radius: 2px;
+  border-radius: 8px;
   text-align: start;
   touch-action: manipulation;
   transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -269,14 +269,14 @@
 .kapak-eylem-kart.kapak-eylem-ana {
   background-color: var(--murekkep);
   color: var(--zemin);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 14px 32px -16px rgba(20, 19, 18, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 28px -16px rgba(20, 19, 18, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .kapak-eylem-kart.kapak-eylem-ana :is(.kapak-eylem-baslik, strong, [data-i18n='hero.katalogBaslik']) {
   font-size: clamp(1.42rem, 1.95vw, 1.76rem);
   color: var(--zemin);
-  padding-inline-end: 1.25rem;
+  padding-inline-end: 1.6rem;
 }
 
 .kapak-eylem-kart.kapak-eylem-ana :is(.kapak-eylem-alt, small, [data-i18n='hero.katalogAlt']) {
@@ -284,16 +284,18 @@
 }
 
 .kapak-eylem-kart.kapak-eylem-ikincil {
-  background-color: rgba(250, 249, 247, 0.82);
+  background-color: rgba(250, 249, 247, 0.84);
   color: var(--murekkep);
-  border: 1px solid rgba(20, 19, 18, 0.18);
-  box-shadow: 0 8px 22px -16px rgba(20, 19, 18, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 19, 18, 0.10);
+  box-shadow: 0 8px 20px -16px rgba(20, 19, 18, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .kapak-eylem-kart.kapak-eylem-ikincil :is(.kapak-eylem-baslik, strong, [data-i18n='hero.askiBaslik']) {
   font-size: clamp(1.2rem, 1.5vw, 1.42rem);
   color: var(--murekkep);
-  padding-inline-end: 1.15rem;
+  padding-inline-end: 1.6rem;
 }
 
 .kapak-eylem-kart.kapak-eylem-ikincil :is(.kapak-eylem-alt, small, [data-i18n='hero.askiAlt']) {
@@ -320,7 +322,7 @@
 
   .kapak-eylem-kart.kapak-eylem-ikincil:hover {
     background-color: rgba(255, 255, 255, 0.96);
-    border-color: var(--murekkep);
+    border-color: rgba(20, 19, 18, 0.24);
   }
 
   .kapak-eylem-kart:hover .kapak-ok-ikon,
@@ -331,13 +333,14 @@
 
 .kapak-ikincil-dugme {
   background-color: rgba(244, 242, 238, 0.88);
-  border-color: var(--murekkep);
+  border-color: rgba(20, 19, 18, 0.16);
+  border-radius: 6px;
 }
 
 .kapak-guven-serit {
   margin-top: 0.65rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(20, 19, 18, 0.16);
+  border-top: 1px solid rgba(20, 19, 18, 0.10);
   font-size: 0.84rem;
   line-height: 1.45;
   color: var(--ikincil);
@@ -351,7 +354,7 @@
   align-items: center;
   gap: 0.5rem 2rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(20, 19, 18, 0.14);
+  border-top: 1px solid rgba(20, 19, 18, 0.10);
   opacity: 0;
   transform: translate3d(0, 10px, 0);
   transition: opacity 0.6s ease 0.58s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.58s;
@@ -685,7 +688,8 @@ body.cekmece-acik #icerik {
 
 .sayfa-siparis-izgara .iletisim-baglantilar a {
   color: var(--murekkep);
-  border-color: var(--cizgi-guclu);
+  border-color: rgba(20, 19, 18, 0.14);
+  border-radius: 6px;
 }
 
 .sayfa-siparis-izgara .iletisim-baglantilar a:hover {
@@ -828,11 +832,11 @@ body.cekmece-acik #icerik {
 /* 6. Duyarlı Ayarlar */
 @media (max-width: 900px) {
   .kapak-gorsel {
-    object-position: 74% 38%;
+    object-position: 70% 24%;
   }
 
   [dir='rtl'] .kapak-gorsel {
-    object-position: 26% 38%;
+    object-position: 30% 24%;
   }
 
   .kapak-scrim,
@@ -840,10 +844,10 @@ body.cekmece-acik #icerik {
     background: linear-gradient(
       0deg,
       rgba(244, 242, 238, 0.98) 0%,
-      rgba(244, 242, 238, 0.95) 42%,
-      rgba(244, 242, 238, 0.86) 58%,
-      rgba(244, 242, 238, 0.42) 72%,
-      rgba(244, 242, 238, 0.08) 100%
+      rgba(244, 242, 238, 0.94) 36%,
+      rgba(244, 242, 238, 0.72) 50%,
+      rgba(244, 242, 238, 0.20) 64%,
+      rgba(244, 242, 238, 0) 76%
     );
   }
 
@@ -852,24 +856,26 @@ body.cekmece-acik #icerik {
   }
 
   .kapak-icerik {
-    padding: calc(var(--ust-boy) + 1rem) var(--kenar) clamp(1.25rem, 4svh, 2rem);
+    padding: calc(var(--ust-boy) + 0.75rem) var(--kenar) clamp(0.95rem, 2.8svh, 1.5rem);
     justify-content: flex-end;
-    gap: 1rem;
+    gap: 0.7rem;
   }
 
   .kapak-metin {
     margin-block: 0;
     max-width: 100%;
-    gap: 0.75rem;
+    gap: 0.55rem;
   }
 
   .kapak-baslik {
-    font-size: clamp(2.55rem, 10.5vw, 3.6rem);
+    font-size: clamp(2.35rem, 9.8vw, 3.3rem);
+    line-height: 0.98;
   }
 
   .kapak-aciklama {
-    font-size: 0.95rem;
-    max-width: 34ch;
+    font-size: 0.92rem;
+    line-height: 1.44;
+    max-width: 35ch;
   }
 
   .kapak-guven-serit {
@@ -878,12 +884,12 @@ body.cekmece-acik #icerik {
   }
 
   .kapak-bolumler {
-    gap: 0 1.15rem;
-    padding-top: 0.4rem;
+    gap: 0 1rem;
+    padding-top: 0.25rem;
   }
 
   .kapak-bolum-link {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     min-height: 44px;
   }
 
@@ -905,34 +911,40 @@ body.cekmece-acik #icerik {
 
 @media (max-width: 640px) {
   .kapak-eylemler {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 0.625rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.25rem;
   }
 
   .kapak-eylem-kart {
-    min-height: 82px;
-    padding: 0.85rem 0.9rem;
-    gap: 0.35rem;
+    min-height: 74px;
+    padding: 0.76rem 0.82rem;
+    gap: 0.26rem;
+    border-radius: 8px;
   }
 
   .kapak-eylem-kart > .kapak-ok-ikon {
-    inset-block-start: 0.85rem;
-    inset-inline-end: 0.78rem;
-    width: 14px;
-    height: 14px;
+    inset-block-start: 0.82rem;
+    inset-inline-end: 0.68rem;
+    width: 13px;
+    height: 13px;
   }
 
   .kapak-eylem-kart.kapak-eylem-ana :is(.kapak-eylem-baslik, strong, [data-i18n='hero.katalogBaslik']) {
-    font-size: 1.24rem;
+    font-size: clamp(1.06rem, 4.4vw, 1.18rem);
+    padding-inline-end: 1.15rem;
+    line-height: 1.08;
   }
 
   .kapak-eylem-kart.kapak-eylem-ikincil :is(.kapak-eylem-baslik, strong, [data-i18n='hero.askiBaslik']) {
-    font-size: 1.08rem;
+    font-size: clamp(0.98rem, 4.1vw, 1.08rem);
+    padding-inline-end: 1.15rem;
+    line-height: 1.08;
   }
 
   .kapak-eylem-kart :is(.kapak-eylem-alt, small, [data-i18n='hero.katalogAlt'], [data-i18n='hero.askiAlt']) {
-    font-size: 0.72rem;
-    line-height: 1.3;
+    font-size: 0.71rem;
+    line-height: 1.28;
   }
 }
 
