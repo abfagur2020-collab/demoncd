@@ -1,0 +1,39 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DIL_SECENEKLERI, SOZLUKLER, dilAl, dilYon, dilAyarla, dilBaslat, t } from '../src/i18n.js';
+
+test('4 dil vardır ve tr ile anahtar eşitliği %100', () => {
+  assert.deepEqual(DIL_SECENEKLERI, ['tr', 'en', 'ru', 'ar']);
+  const trAnahtar = Object.keys(SOZLUKLER.tr).sort();
+  assert.ok(trAnahtar.length >= 105);
+  for (const dil of DIL_SECENEKLERI) {
+    assert.deepEqual(Object.keys(SOZLUKLER[dil]).sort(), trAnahtar, dil);
+    for (const k of trAnahtar) assert.ok(SOZLUKLER[dil][k].trim(), `${dil}:${k}`);
+  }
+});
+
+test('t() çeviri, {n} enterpolasyonu ve geri dönüş', () => {
+  assert.equal(dilAyarla('en'), 'en');
+  assert.equal(t('nav.katalog'), 'Catalog');
+  assert.equal(t('katalog.seriRozet', { n: 6 }), '6-piece run');
+  assert.equal(t('yok.anahtar'), 'yok.anahtar');
+  dilAyarla('ru');
+  assert.equal(t('nav.toptan'), 'Оптом');
+  dilAyarla('ar');
+  assert.equal(t('katalog.seriAdet', { n: 3 }), '3 سيريا');
+  dilAyarla('xx');
+  assert.equal(dilAl(), 'tr');
+  assert.equal(t('katalog.seriAdet'), '{n} seri');
+});
+
+test('dilYon: ar rtl, diğerleri ltr', () => {
+  assert.equal(dilYon('ar'), 'rtl');
+  for (const k of ['tr', 'en', 'ru']) assert.equal(dilYon(k), 'ltr');
+  dilAyarla('ar');
+  assert.equal(dilYon(), 'rtl');
+  assert.equal(dilBaslat(), 'tr');
+});
+
+
+
+

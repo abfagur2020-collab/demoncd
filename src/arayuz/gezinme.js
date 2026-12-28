@@ -1,6 +1,7 @@
 import { AYAR } from '../ayar.js';
 import { depo } from '../depo.js';
 import { toplamSeri, whatsappAdresi } from '../siparis.js';
+import { kurTaktil } from './taktil.js';
 
 export function renkKaresiBoya(el, renk) {
   if (!el) return;
@@ -69,6 +70,7 @@ export function renkRadyoGrubuKur(kapsayici, renkIdleri, seciliRenk, renkBul, se
 }
 
 export function gezinmeKur({ kaydirma, azHareket }) {
+  kurTaktil();
   const menuDugme = document.getElementById('menu-dugme');
   const anaGezinme = document.getElementById('ana-gezinme');
   const ustKoliDugme = document.getElementById('ust-koli-dugme');

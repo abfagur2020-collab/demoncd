@@ -15,8 +15,10 @@ import './stil/toptan.css';
 
 import { KATALOG, renkBul } from './urunler.js';
 import { depo } from './depo.js';
+import { dilBaslat, dilAyarla, t } from './i18n.js';
 import { AskidaSahne, webglVar } from './sahne/askida.js';
 import { acilisKur } from './arayuz/acilis.js';
+import { kurTaktil } from './arayuz/taktil.js';
 import { yonlendirmeKur, baslangicGorunumu } from './arayuz/yonlendirme.js';
 import { gezinmeKur } from './arayuz/gezinme.js';
 import { askiKatalogKur } from './arayuz/askiKatalog.js';
@@ -137,8 +139,70 @@ function olcumKutusuKur(aktifSahne) {
 
 const UCD_GORUNUMLER = new Set(['aski', 'toptan', 'kombin']);
 
+const GORUNUM_I18N_ANAHTAR = {
+  'ana-sayfa': 'nav.ana',
+  katalog: 'nav.katalog',
+  aski: 'nav.aski',
+  toptan: 'nav.toptan',
+  kombin: 'nav.kombin',
+  siparis: 'nav.siparis',
+};
+
+const HASH_GORUNUM_ESLEME = {
+  'ana-sayfa': 'ana-sayfa',
+  ana: 'ana-sayfa',
+  anasayfa: 'ana-sayfa',
+  katalog: 'katalog',
+  duvar: 'katalog',
+  aski: 'aski',
+  vitrin: 'aski',
+  toptan: 'toptan',
+  kombin: 'kombin',
+  siparis: 'siparis',
+  koli: 'siparis',
+  iletisim: 'siparis',
+};
+
+function sorguluHashGorunumu(hash = window.location.hash) {
+  if (!hash || !hash.includes('?')) return null;
+  const taban = String(hash).replace(/^#/, '').split('?')[0].trim().toLowerCase();
+  return HASH_GORUNUM_ESLEME[taban] || null;
+}
+
+function dilSeciciKur() {
+  const aktifDil = dilBaslat();
+  const dugmeler = document.querySelectorAll('.dil-dugme[data-dil]');
+  dugmeler.forEach((btn) => {
+    const aktif = btn.dataset.dil === aktifDil;
+    btn.classList.toggle('aktif', aktif);
+    btn.setAttribute('aria-pressed', String(aktif));
+    btn.addEventListener('click', () => {
+      if (btn.dataset.dil) dilAyarla(btn.dataset.dil);
+    });
+  });
+}
+
+function ustNavDurumEsitle(viewId) {
+  const ustGorunumAdEl = document.getElementById('ust-gorunum-ad');
+  if (ustGorunumAdEl) {
+    const anahtar = GORUNUM_I18N_ANAHTAR[viewId] || 'nav.ana';
+    ustGorunumAdEl.setAttribute('data-i18n', anahtar);
+    ustGorunumAdEl.textContent = t(anahtar);
+  }
+  document.querySelectorAll('.ust-hizli-link[data-git]').forEach((link) => {
+    const aktif = link.dataset.git === viewId;
+    link.classList.toggle('aktif', aktif);
+    if (aktif) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
 async function baslat() {
-  const ilkSayfa = baslangicGorunumu();
+  dilSeciciKur();
+  kurTaktil();
+
+  const sorguluIlkGorunum = sorguluHashGorunumu();
+  const ilkSayfa = sorguluIlkGorunum || baslangicGorunumu();
   const acilis = acilisKur({
     azHareket,
     anaSayfaMi: ilkSayfa === 'ana-sayfa',
@@ -202,11 +266,39 @@ async function baslat() {
     sahneAl,
     azHareket,
     onViewChange: ({ simdiki }) => {
+      ustNavDurumEsitle(simdiki);
       if (UCD_GORUNUMLER.has(simdiki)) {
         sahneyiHazirla();
       }
     },
   });
+
+  if (sorguluIlkGorunum && yonlendirme.aktifGorunum() !== sorguluIlkGorunum) {
+    yonlendirme.git(sorguluIlkGorunum, { hashYaz: false });
+  }
+  ustNavDurumEsitle(yonlendirme.aktifGorunum());
+
+  // #katalog?urun=KOD gibi sorgulu hash'leri bilinmeyen rota saymadan doğru görünüme yönlendir
+  window.addEventListener('hashchange', () => {
+    const hedef = sorguluHashGorunumu();
+    if (hedef && yonlendirme.aktifGorunum() !== hedef) {
+      yonlendirme.git(hedef, { hashYaz: false });
+    }
+  });
+
+  // Hero hızlı kategori bağlantıları -> Katalog'u ilgili kategoriyle önceden filtrele
+  window.addEventListener('ncd:kategori', (e) => {
+    const { kategoriId, viewId } = e.detail || {};
+    if (viewId === 'katalog' && kategoriId) {
+      window.dispatchEvent(new CustomEvent('ncd:katalog-filtre', { detail: { kategori: kategoriId } }));
+    }
+  });
+
+  // Dil değiştiğinde üst çubuktaki aktif görünüm adını güncelle
+  window.addEventListener('ncd:dil', () => {
+    ustNavDurumEsitle(yonlendirme.aktifGorunum());
+  });
+
   gezinmeKur({ kaydirma: yonlendirme, azHareket });
   yedekUrunListesiniKur();
 
