@@ -198,7 +198,6 @@ export class KumasFizik {
 
   _altAdim(dt, zaman) {
     const { N, konum: x, onceki: o, sabit, dinlenme: r } = this;
-    const dt2 = dt * dt;
     const damp = Math.exp(-this.sonum * dt);
     const guc = this.azHareket ? 0 : this.ruzgarGucu;
     const ix = this.itki[0];

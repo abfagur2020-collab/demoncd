@@ -1,12 +1,3 @@
-import '@fontsource/cormorant-garamond/latin-400.css';
-import '@fontsource/cormorant-garamond/latin-ext-400.css';
-import '@fontsource/cormorant-garamond/cyrillic-400.css';
-import '@fontsource/cormorant-garamond/latin-500.css';
-import '@fontsource/cormorant-garamond/latin-ext-500.css';
-import '@fontsource/cormorant-garamond/cyrillic-500.css';
-import '@fontsource/cormorant-garamond/latin-600.css';
-import '@fontsource/cormorant-garamond/latin-ext-600.css';
-import '@fontsource/cormorant-garamond/cyrillic-600.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
 import '@fontsource-variable/sofia-sans/wght.css';
 import './stil/temel.css';
@@ -19,16 +10,21 @@ import './stil/toptan.css';
 import { KATALOG, renkBul } from './urunler.js';
 import { depo } from './depo.js';
 import { dilBaslat, dilAyarla, t } from './i18n.js';
-import { acilisKur } from './arayuz/acilis.js';
 import { kurTaktil } from './arayuz/taktil.js';
-import { yonlendirmeKur, baslangicGorunumu } from './arayuz/yonlendirme.js';
+import { yonlendirmeKur } from './arayuz/yonlendirme.js';
 import { gezinmeKur } from './arayuz/gezinme.js';
 import { askiKatalogKur } from './arayuz/askiKatalog.js';
-import { duvarKur } from './arayuz/duvar.js';
-import { toptanKur } from './arayuz/toptanMasasi.js';
-import { kombinKur } from './arayuz/kombin.js';
 import { koliPaneliKur } from './arayuz/koliPaneli.js';
-import { fisLinkindenKoliOku, fisLinkindenAliciOku } from './siparis.js';
+import { koliBandiGoster } from './arayuz/koliBandi.js';
+import { kolileriBirlestir, koliAyni } from './kaliciKoli.js';
+import { gecerliKaynak } from './kaynak.js';
+import { birKez } from './tembel.js';
+import {
+  fisLinkiCoz,
+  fisLinkindenAliciOku,
+  fisLinkindenNoOku,
+  toplamSeri,
+} from './siparis.js';
 
 const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const olcumIstendi = new URLSearchParams(window.location.search).has('olcum');
@@ -224,16 +220,11 @@ function ustNavDurumEsitle(viewId) {
 }
 
 async function baslat() {
+  gecerliKaynak();
   dilSeciciKur();
   kurTaktil();
 
   const sorguluIlkGorunum = sorguluHashGorunumu();
-  const ilkSayfa = sorguluIlkGorunum || baslangicGorunumu();
-  const acilis = acilisKur({
-    azHareket,
-    anaSayfaMi: ilkSayfa === 'ana-sayfa',
-  });
-
   let sahneYuklemeSozu = null;
   let sahneKaliciHata = false;
   let bekleyenDetay = null;
@@ -274,9 +265,7 @@ async function baslat() {
           katalog: KATALOG,
           callbacks: askiKatalog.callbacks,
         });
-        await yeniSahne.yukle((ilerleme) => {
-          acilis.ilerlemeYaz(ilerleme);
-        });
+        await yeniSahne.yukle(() => {});
         sahne = yeniSahne;
         document.body.classList.remove('sahnesiz');
         depoSahneBagla(sahne);
@@ -311,6 +300,58 @@ async function baslat() {
     return aktifYukleme;
   }
 
+  // Katalog, toptan masası ve kombin yalnız ilk açıldıklarında yüklenir ve bir kez kurulur.
+  const duvariKur = birKez(async () => {
+    const { duvarKur } = await import('./arayuz/duvar.js');
+    return duvarKur({
+      kaydirma: yonlendirme,
+      askidaGoster,
+      toptanaGit: () => yonlendirme.git('toptan'),
+    });
+  });
+  const BOLUM_KURUCULARI = {
+    katalog: duvariKur,
+    toptan: birKez(async () => {
+      const { toptanKur } = await import('./arayuz/toptanMasasi.js');
+      return toptanKur({ sahneAl, azHareket, askidaGoster });
+    }),
+    kombin: birKez(async () => {
+      const { kombinKur } = await import('./arayuz/kombin.js');
+      return kombinKur();
+    }),
+  };
+
+  async function bolumuKur(ad, sonra = null) {
+    const kur = BOLUM_KURUCULARI[ad];
+    if (!kur) return;
+    const bolumEl = document.querySelector(`[data-sayfa="${ad}"]`);
+    bolumEl?.setAttribute('aria-busy', 'true');
+    try {
+      const arayuz = await kur();
+      sonra?.(arayuz);
+    } catch (err) {
+      console.error(err);
+      koliBandiGoster({
+        metin: t('genel.yuklenemedi'),
+        eylemler: [
+          { ad: t('genel.yenidenDene'), ana: true, calistir: () => bolumuKur(ad, sonra) },
+        ],
+      });
+    } finally {
+      bolumEl?.removeAttribute('aria-busy');
+    }
+  }
+
+  function askidaGoster(urunId, renkId) {
+    yonlendirme.git('aski');
+    if (sahne) {
+      askiKatalog.detayaGir(urunId, renkId);
+    } else {
+      bekleyenDetay = { urunId, renkId };
+      sahneyiHazirla();
+    }
+  }
+
   yonlendirme = yonlendirmeKur({
     sahneAl,
     azHareket,
@@ -322,31 +363,136 @@ async function baslat() {
       if (UCD_GORUNUMLER.has(simdiki)) {
         sahneyiHazirla();
       }
+      bolumuKur(simdiki);
     },
   });
 
-  function fisLinkiniUygula(hash = window.location.hash) {
-    const yuklenenKoli = fisLinkindenKoliOku(hash);
-    if (yuklenenKoli.length > 0) {
-      const yuklenenAlici = fisLinkindenAliciOku(hash);
-      const alanlar = [
-        ['alici-firma', yuklenenAlici?.firma || ''],
-        ['alici-sehir', yuklenenAlici?.sehir || ''],
-        ['alici-teslimat', yuklenenAlici?.teslimat || ''],
-        ['alici-not', yuklenenAlici?.not || ''],
-      ];
-      for (const [id, deger] of alanlar) {
-        const el = document.getElementById(id);
-        if (el) {
-          el.value = deger;
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
-      depo.yaz({ koli: yuklenenKoli });
+  function koliModelSayisi(koli) {
+    if (!Array.isArray(koli) || koli.length === 0) return 0;
+    return new Set(koli.map((k) => k.id)).size;
+  }
+
+  function siparisAdresiniTemizle() {
+    try {
+      const yeniUrl = `${window.location.pathname}${window.location.search}#siparis`;
+      window.history.replaceState(null, '', yeniUrl);
+    } catch {
+      // yoksay
     }
   }
 
+  function aliciAlanlariniDoldur(alici) {
+    if (!alici) return;
+    const alanlar = [
+      ['alici-firma', alici.firma || ''],
+      ['alici-sehir', alici.sehir || ''],
+      ['alici-teslimat', alici.teslimat || ''],
+      ['alici-not', alici.not || ''],
+    ];
+    for (const [id, deger] of alanlar) {
+      if (!deger) continue;
+      const el = document.getElementById(id);
+      if (el && !String(el.value || '').trim()) {
+        el.value = deger;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+
+  function fisLinkiniUygula(hash = window.location.hash) {
+    const { koli: yuklenenKoli, dusen } = fisLinkiCoz(hash);
+    if (dusen.length > 0) {
+      const gorunen = dusen.slice(0, 5).join(', ') + (dusen.length > 5 ? '…' : '');
+      koliBandiGoster({
+        metin: t('koli.bant.linkEksik', { n: dusen.length, liste: gorunen }),
+        eylemler: [{ ad: t('koli.bant.tamam'), ana: true, calistir: () => {} }],
+      });
+    }
+    if (yuklenenKoli.length === 0) return false;
+
+    const linkNo = fisLinkindenNoOku(hash);
+    const yuklenenAlici = fisLinkindenAliciOku(hash);
+    const mevcutKoli = depo.al().koli || [];
+
+    if (mevcutKoli.length === 0) {
+      aliciAlanlariniDoldur(yuklenenAlici);
+      depo.yaz(linkNo ? { koli: yuklenenKoli, fisNo: linkNo } : { koli: yuklenenKoli });
+      siparisAdresiniTemizle();
+      return true;
+    }
+
+    if (koliAyni(mevcutKoli, yuklenenKoli)) {
+      siparisAdresiniTemizle();
+      return true;
+    }
+
+    const model = koliModelSayisi(yuklenenKoli);
+    const seri = toplamSeri(yuklenenKoli);
+    koliBandiGoster({
+      metin: t('koli.bant.linkCakisma', { model, seri }),
+      eylemler: [
+        {
+          ad: t('koli.bant.linkAc'),
+          ana: true,
+          calistir: () => {
+            aliciAlanlariniDoldur(yuklenenAlici);
+            depo.yaz(linkNo ? { koli: yuklenenKoli, fisNo: linkNo } : { koli: yuklenenKoli });
+            siparisAdresiniTemizle();
+          },
+        },
+        {
+          ad: t('koli.bant.birlestir'),
+          calistir: () => {
+            aliciAlanlariniDoldur(yuklenenAlici);
+            depo.yaz({ koli: kolileriBirlestir(depo.al().koli, yuklenenKoli) });
+            siparisAdresiniTemizle();
+          },
+        },
+        {
+          ad: t('koli.bant.kolimiKoru'),
+          calistir: () => {
+            siparisAdresiniTemizle();
+          },
+        },
+      ],
+    });
+    return true;
+  }
+
+  function yarimKoliBandiniKontrolEt() {
+    const yarim = depo.yarim.oku();
+    if (!yarim || !Array.isArray(yarim.koli) || yarim.koli.length === 0) return;
+
+    const model = koliModelSayisi(yarim.koli);
+    const seri = toplamSeri(yarim.koli);
+    koliBandiGoster({
+      metin: t('koli.bant.yarimMetin', { model, seri }),
+      eylemler: [
+        {
+          ad: t('koli.bant.devamEt'),
+          ana: true,
+          calistir: () => {
+            const mevcut = depo.al().koli || [];
+            if (mevcut.length === 0) {
+              depo.yaz(yarim.fisNo ? { koli: yarim.koli, fisNo: yarim.fisNo } : { koli: yarim.koli });
+            } else {
+              depo.yaz({ koli: kolileriBirlestir(mevcut, yarim.koli) });
+            }
+            depo.yarim.sil();
+          },
+        },
+        {
+          ad: t('koli.bant.temizle'),
+          calistir: () => {
+            depo.yarim.sil();
+          },
+        },
+      ],
+    });
+  }
+
   fisLinkiniUygula(window.location.hash);
+  yarimKoliBandiniKontrolEt();
 
   if (sorguluIlkGorunum && yonlendirme.aktifGorunum() !== sorguluIlkGorunum) {
     yonlendirme.git(sorguluIlkGorunum, { hashYaz: false });
@@ -355,6 +501,7 @@ async function baslat() {
 
   // #katalog?urun=KOD ve #siparis?fis=... gibi sorgulu hash'leri doğru görünüme yönlendir
   window.addEventListener('hashchange', () => {
+    gecerliKaynak();
     fisLinkiniUygula(window.location.hash);
     const hedef = sorguluHashGorunumu();
     if (hedef && yonlendirme.aktifGorunum() !== hedef) {
@@ -366,7 +513,7 @@ async function baslat() {
   window.addEventListener('ncd:kategori', (e) => {
     const { kategoriId, viewId } = e.detail || {};
     if (viewId === 'katalog' && kategoriId) {
-      window.dispatchEvent(new CustomEvent('ncd:katalog-filtre', { detail: { kategori: kategoriId } }));
+      bolumuKur('katalog', (katalog) => katalog.kategoriSec(kategoriId));
     }
   });
 
@@ -382,22 +529,20 @@ async function baslat() {
   gezinmeKur({ kaydirma: yonlendirme, azHareket });
   yedekUrunListesiniKur();
 
-  const askidaGoster = (urunId, renkId) => {
-    yonlendirme.git('aski');
-    if (sahne) {
-      askiKatalog.detayaGir(urunId, renkId);
-    } else {
-      bekleyenDetay = { urunId, renkId };
-      sahneyiHazirla();
-    }
-  };
-  duvarKur({
-    kaydirma: yonlendirme,
-    askidaGoster,
-    toptanaGit: () => yonlendirme.git('toptan'),
+  bolumuKur(yonlendirme.aktifGorunum());
+
+  // Kapaktaki kod araması katalog henüz kurulmadan gelirse önce kurar, sonra aynı formu işletir
+  const kapakKodForm = document.getElementById('kapak-kod-form');
+  let katalogHazir = false;
+  kapakKodForm?.addEventListener('submit', (e) => {
+    if (katalogHazir) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    bolumuKur('katalog', () => {
+      katalogHazir = true;
+      kapakKodForm.requestSubmit();
+    });
   });
-  toptanKur({ sahneAl, azHareket, askidaGoster });
-  kombinKur();
   koliPaneliKur();
 
   if (tuval) {
@@ -419,14 +564,6 @@ async function baslat() {
     tuval.addEventListener('sahne:kayip', kayipYakala);
     window.addEventListener('sahne:kayip', kayipYakala);
     document.addEventListener('sahne:kayip', kayipYakala);
-  }
-
-  // Açılış dizisini hemen başlat — Ana Sayfa'da 3D WebGL ana iş parçacığını bloke etmez (iOS akıcı açılır)
-  await acilis.oynat();
-
-  if (!tuval || !webglVar()) {
-    sahnesizModaGec();
-    return;
   }
 
   // Doğrudan 3D görünümle (#aski / #toptan / #kombin) açıldıysa hemen 3D'yi yükle

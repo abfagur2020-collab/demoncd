@@ -4,3 +4,4 @@ dist
 dev.log
 **/__pycache__/
 *.pyc
+docs/test/hata/

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    >
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="icon" type="image/svg+xml" href="./logo.svg">
+    <title>%MARKA.ad% · Satıcı Aracı</title>
+  </head>
+  <body class="satici-govde">
+    <a class="atla-baglanti" href="#satici-icerik">İçeriğe geç</a>
+
+    <header class="satici-ust">
+      <div class="satici-kap">
+        <div class="satici-baslik-satir">
+          <span class="satici-marka">%MARKA.ad%</span>
+          <h1 class="satici-baslik">Satıcı Aracı</h1>
+        </div>
+        <p class="satici-gizlilik-notu">
+          Bu sayfa hiçbir şeyi kendiliğinden göndermez ve yayınlamaz. Yazdıklarınız cihazınızda kalır.
+        </p>
+
+        <div class="satici-sekmeler" role="tablist" aria-label="Satıcı aracı bölümleri">
+          <button
+            type="button"
+            id="sekme-fis"
+            class="satici-sekme"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-fis"
+            tabindex="0"
+            data-sekme="fis"
+          >Mesajı fişe çevir</button>
+          <button
+            type="button"
+            id="sekme-gonderi"
+            class="satici-sekme"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-gonderi"
+            tabindex="-1"
+            data-sekme="gonderi"
+          >Gönderi metni</button>
+          <button
+            type="button"
+            id="sekme-urun"
+            class="satici-sekme"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-urun"
+            tabindex="-1"
+            data-sekme="urun"
+          >Yeni ürün / tükendi</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="satici-icerik" class="satici-kap satici-ana">
+      <!-- SEKME 1: MESAJI FİŞE ÇEVİR -->
+      <section
+        id="panel-fis"
+        class="satici-panel"
+        role="tabpanel"
+        aria-labelledby="sekme-fis"
+      >
+        <div class="satici-kart">
+          <h2 class="satici-bolum-baslik">Müşteri mesajını fişe çevir</h2>
+          <p class="satici-yardim">
+            Müşterinin WhatsApp veya Telegram'dan yazdığı mesajı yapıştırın, satırları kontrol edip fiş oluşturun.
+          </p>
+          <div id="satici-yapistir-kap" class="satici-yapistir-kap"></div>
+        </div>
+
+        <div id="fis-sonuc-bolum" class="satici-kart" hidden>
+          <div class="satici-fis-ust">
+            <h2 class="satici-bolum-baslik">Hazırlanan fiş özeti</h2>
+            <span id="fis-ozet-no" class="satici-fis-no"></span>
+          </div>
+
+          <ul id="fis-ozet-liste" class="satici-fis-liste" aria-label="Fiş kalemleri"></ul>
+
+          <div id="fis-ozet-toplam" class="satici-fis-toplam"></div>
+
+          <div class="satici-alan">
+            <label for="fis-cevap-metin" class="satici-etiket">
+              Müşteriye gönderilecek cevap metni
+            </label>
+            <textarea
+              id="fis-cevap-metin"
+              class="satici-girdi satici-metin-kutu"
+              rows="10"
+            ></textarea>
+          </div>
+
+          <div class="satici-eylem-grup">
+            <button
+              type="button"
+              id="fis-kopyala-dugme"
+              class="satici-dugme satici-dugme--ana"
+            >Metni kopyala</button>
+            <a
+              id="fis-whatsapp-baglanti"
+              class="satici-dugme satici-dugme--cizgi"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >WhatsApp'ta aç</a>
+            <button
+              type="button"
+              id="fis-yeni-dugme"
+              class="satici-dugme satici-dugme--cizgi"
+            >Yeni mesaj</button>
+          </div>
+
+          <p id="fis-durum-mesaj" class="satici-durum" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- SEKME 2: GÖNDERİ METNİ -->
+      <section
+        id="panel-gonderi"
+        class="satici-panel"
+        role="tabpanel"
+        aria-labelledby="sekme-gonderi"
+        hidden
+      >
+        <div class="satici-kart">
+          <h2 class="satici-bolum-baslik">Kanal gönderi metni hazırla</h2>
+
+          <div class="satici-alan">
+            <label for="gonderi-arama" class="satici-etiket">Model kodu veya adı ara</label>
+            <input
+              type="search"
+              id="gonderi-arama"
+              class="satici-girdi"
+              placeholder="Örn: 330, 1001-1 veya palazzo"
+              autocomplete="off"
+            >
+          </div>
+
+          <div
+            id="gonderi-urun-listesi"
+            class="satici-urun-secici"
+            role="group"
+            aria-label="Katalogdan ürün seçin"
+          ></div>
+          <p id="gonderi-bos-uyari" class="satici-yardim" hidden>
+            Aramaya uygun model bulunamadı.
+          </p>
+        </div>
+
+        <div id="gonderi-detay-kutu" class="satici-kart" hidden>
+          <div id="gonderi-urun-onizleme" class="satici-secili-urun"></div>
+
+          <div class="satici-alan">
+            <label for="gonderi-tg-metin" class="satici-etiket">Telegram gönderi metni</label>
+            <textarea
+              id="gonderi-tg-metin"
+              class="satici-girdi satici-metin-kutu"
+              rows="5"
+              readonly
+            ></textarea>
+            <button
+              type="button"
+              id="gonderi-tg-kopyala"
+              class="satici-dugme satici-dugme--ana"
+            >Telegram metnini kopyala</button>
+          </div>
+
+          <div class="satici-alan">
+            <label for="gonderi-ig-metin" class="satici-etiket">Instagram Reels metni</label>
+            <textarea
+              id="gonderi-ig-metin"
+              class="satici-girdi satici-metin-kutu"
+              rows="6"
+              readonly
+            ></textarea>
+            <button
+              type="button"
+              id="gonderi-ig-kopyala"
+              class="satici-dugme satici-dugme--ana"
+            >Reels metnini kopyala</button>
+          </div>
+
+          <p id="gonderi-durum-mesaj" class="satici-durum" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- SEKME 3: YENİ ÜRÜN / TÜKENDİ -->
+      <section
+        id="panel-urun"
+        class="satici-panel"
+        role="tabpanel"
+        aria-labelledby="sekme-urun"
+        hidden
+      >
+        <form id="yeni-urun-form" class="satici-kart" novalidate>
+          <h2 class="satici-bolum-baslik">Yeni ürün ekle</h2>
+          <p class="satici-yardim">
+            Fotoğraflar cihazınızda küçültülür; sunucuya gönderilmez. Hazırladığınız ürünleri paket dosyası olarak indirebilirsiniz.
+          </p>
+
+          <div class="satici-alan">
+            <label for="urun-kod" class="satici-etiket">Model kodu (zorunlu)</label>
+            <input
+              type="text"
+              id="urun-kod"
+              class="satici-girdi"
+              maxlength="13"
+              placeholder="Örn: 1045 veya 305-2"
+              autocomplete="off"
+              aria-describedby="hata-kod"
+              required
+            >
+            <p id="hata-kod" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div class="satici-alan">
+            <label for="urun-ad" class="satici-etiket">Ürün adı (zorunlu)</label>
+            <input
+              type="text"
+              id="urun-ad"
+              class="satici-girdi"
+              minlength="3"
+              maxlength="80"
+              placeholder="Örn: Fitilli dik yaka uzun kol body"
+              autocomplete="off"
+              aria-describedby="hata-ad"
+              required
+            >
+            <p id="hata-ad" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div class="satici-alan">
+            <label for="urun-kategori" class="satici-etiket">Kategori (zorunlu)</label>
+            <select
+              id="urun-kategori"
+              class="satici-girdi"
+              aria-describedby="hata-kategori"
+              required
+            ></select>
+            <p id="hata-kategori" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <fieldset class="satici-grup" aria-describedby="hata-renkler">
+            <legend class="satici-etiket">Renkler (en az 1 renk seçin)</legend>
+            <div id="urun-renkler-kap" class="satici-renk-secim"></div>
+            <p id="hata-renkler" class="satici-alan-hata" hidden></p>
+          </fieldset>
+
+          <fieldset class="satici-grup" aria-describedby="hata-seri">
+            <legend class="satici-etiket">Seri beden dağılımı (beden → adet)</legend>
+            <div id="urun-seri-hazir" class="satici-hazir-grup" aria-label="Hazır seri kalıpları"></div>
+            <div id="urun-seri-kap" class="satici-seri-izgara"></div>
+            <p id="urun-seri-ozet" class="satici-yardim"></p>
+            <p id="hata-seri" class="satici-alan-hata" hidden></p>
+          </fieldset>
+
+          <div class="satici-alan">
+            <label for="urun-aciklama" class="satici-etiket">Kısa açıklama (isteğe bağlı)</label>
+            <textarea
+              id="urun-aciklama"
+              class="satici-girdi"
+              rows="2"
+              maxlength="240"
+              placeholder="Kumaş, yaka veya paça bilgisi"
+            ></textarea>
+          </div>
+
+          <div class="satici-alan">
+            <label for="urun-kanal" class="satici-etiket">Telegram gönderi linki (isteğe bağlı)</label>
+            <input
+              type="url"
+              id="urun-kanal"
+              class="satici-girdi"
+              placeholder="https://t.me/ncdtoptan/..."
+              autocomplete="off"
+              aria-describedby="hata-kanal"
+            >
+            <p id="hata-kanal" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div class="satici-alan">
+            <label for="urun-eklenme" class="satici-etiket">Eklenme tarihi</label>
+            <input
+              type="date"
+              id="urun-eklenme"
+              class="satici-girdi"
+              aria-describedby="hata-eklenme"
+            >
+            <p id="hata-eklenme" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div class="satici-alan">
+            <label for="urun-ana-foto" class="satici-etiket">Ana fotoğraf (zorunlu, en çok 25 MB)</label>
+            <input
+              type="file"
+              id="urun-ana-foto"
+              class="satici-dosya"
+              accept="image/*"
+              aria-describedby="hata-ana-foto"
+            >
+            <p id="urun-ana-foto-bilgi" class="satici-yardim"></p>
+            <p id="hata-ana-foto" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div id="urun-renk-fotolari-bolum" class="satici-alan" hidden>
+            <span class="satici-etiket">Seçili renk fotoğrafları (isteğe bağlı, 300×400 orta kırpma)</span>
+            <div id="urun-renk-fotolari-kap" class="satici-renk-dosya-liste"></div>
+            <p id="hata-renk-foto" class="satici-alan-hata" hidden></p>
+          </div>
+
+          <div class="satici-onizleme-sarici">
+            <span class="satici-etiket">Önizleme kartı</span>
+            <div id="urun-onizleme-kart" class="satici-onizleme-kart"></div>
+          </div>
+
+          <div id="urun-hata-ozeti" class="satici-hata-ozeti" role="alert" hidden>
+            <strong class="satici-hata-baslik">Pakete eklenemedi, şu alanları düzeltin:</strong>
+            <ul id="urun-hata-listesi" class="satici-hata-listesi"></ul>
+          </div>
+
+          <button
+            type="submit"
+            id="urun-pakete-ekle"
+            class="satici-dugme satici-dugme--ana satici-dugme--tam"
+          >Pakete ekle</button>
+
+          <p id="urun-form-durum" class="satici-durum" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="satici-kart">
+          <h2 class="satici-bolum-baslik">Paketteki yeni ürünler</h2>
+          <p id="paket-bos-yazi" class="satici-yardim">Henüz pakete yeni ürün eklenmedi.</p>
+          <ul id="paket-urunler-liste" class="satici-paket-liste" hidden></ul>
+        </div>
+
+        <div class="satici-kart">
+          <h2 class="satici-bolum-baslik">Tükendi işaretle</h2>
+          <p class="satici-yardim">
+            Mevcut katalog modellerinden tükenenleri işaretleyin veya yeniden açılanların işaretini kaldırın.
+          </p>
+          <div class="satici-alan">
+            <label for="tukendi-arama" class="satici-etiket">Mevcut ürünlerde ara</label>
+            <input
+              type="search"
+              id="tukendi-arama"
+              class="satici-girdi"
+              placeholder="Kod veya model adı ara..."
+              autocomplete="off"
+            >
+          </div>
+          <div id="tukendi-liste" class="satici-tukendi-liste" role="group" aria-label="Ürün tükendi durumu"></div>
+        </div>
+
+        <div class="satici-kart">
+          <h2 class="satici-bolum-baslik">Paketi indir ve yayınla</h2>
+          <p id="paket-ozet-metin" class="satici-paket-ozet">Paket henüz boş.</p>
+          <p id="paket-indir-hata" class="satici-alan-hata" role="alert" hidden></p>
+
+          <button
+            type="button"
+            id="paket-indir-dugme"
+            class="satici-dugme satici-dugme--ana satici-dugme--tam"
+            disabled
+          >Paketi indir</button>
+
+          <p id="paket-indir-durum" class="satici-durum" role="status" aria-live="polite"></p>
+
+          <div class="satici-yayin-rehberi">
+            <h3 class="satici-alt-baslik">Yayın adımları</h3>
+            <ol class="satici-adimlar">
+              <li>İndirilen dosyayı siteyi yöneten kişiye verin.</li>
+              <li>Deneme çalıştırması: <code>npm run urun -- dosya.json --dene</code></li>
+              <li>Paketi uygulama: <code>npm run urun -- dosya.json</code></li>
+              <li>Derleme ve yayın: <code>npm run build</code> ve yayın.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/satici.js"></script>
+  </body>
+</html>

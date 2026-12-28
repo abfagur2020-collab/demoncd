@@ -751,7 +751,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     }
 
     const istekNo = ++kaynakIstekNo;
-    let yeniAkis = null;
+    let yeniAkis;
 
     try {
       try {
@@ -861,7 +861,7 @@ export async function denemeAc({ urunId, renk } = {}) {
     }
 
     const istekNo = ++kaynakIstekNo;
-    let bitmap = null;
+    let bitmap;
 
     try {
       bitmap = await resimBitmapCoz(dosya);
@@ -984,7 +984,7 @@ export async function denemeAc({ urunId, renk } = {}) {
       otomatik = yerlestir(hamNoktalar, yerlestirSecenek, otomatikTampon[tur]);
     }
 
-    let etkin = null;
+    let etkin;
     if (otomatik) {
       const tampon = gosterilenTampon[tur];
       if (kaynakTuru === 'kamera' && !azHareket) {

@@ -37,7 +37,7 @@ const GORUNUM_ESLEME = {
 
 function gorunumCoz(ham) {
   if (!ham) return null;
-  const temiz = String(ham).replace(/^#/, '').trim().toLowerCase();
+  const temiz = String(ham).replace(/^#/, '').split('?')[0].trim().toLowerCase();
   return GORUNUM_ESLEME[temiz] || null;
 }
 
@@ -312,12 +312,15 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     }
   });
 
-  window.addEventListener('hashchange', () => {
+  function adresGorunumuEsitle() {
     const cozulmus = gorunumCoz(window.location.hash) || 'ana-sayfa';
     if (cozulmus !== simdiki) {
       gorunumUygula(cozulmus, { hashYaz: false, ilkKurulum: false });
     }
-  });
+  }
+
+  window.addEventListener('hashchange', adresGorunumuEsitle);
+  window.addEventListener('popstate', adresGorunumuEsitle);
 
   // Kapalı başlat
   if (cekmeceEl) {

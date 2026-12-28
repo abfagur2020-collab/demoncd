@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KATALOG, KATEGORILER, RENKLER, urunBul, renkBul } from '../src/urunler.js';
+import { KATALOG, TEMEL_KATALOG, KATEGORILER, RENKLER, urunBul, renkBul } from '../src/urunler.js';
 import {
   DUKKAN_TIPLERI,
   seriParca,
@@ -9,8 +9,9 @@ import {
   dukkanDoldur,
 } from '../src/toptan.js';
 
-test('KATALOG tutarlıdır: 54 benzersiz kod, geçerli renkler ve pozitif seriler', () => {
-  assert.equal(KATALOG.length, 54);
+test('KATALOG tutarlıdır: çekirdek 54 ve ek ürünlerle benzersiz kodlar, geçerli renkler ve pozitif seriler', () => {
+  assert.equal(TEMEL_KATALOG.length, 54);
+  assert.ok(KATALOG.length >= TEMEL_KATALOG.length);
 
   const kodlar = new Set();
   const kimlikler = new Set();
@@ -36,8 +37,8 @@ test('KATALOG tutarlıdır: 54 benzersiz kod, geçerli renkler ve pozitif serile
     assert.ok(seriYazi(urun).length > 0, `Seri yazısı boş olamaz: ${urun.kod}`);
   }
 
-  assert.equal(kodlar.size, 54);
-  assert.equal(kimlikler.size, 54);
+  assert.equal(kodlar.size, KATALOG.length);
+  assert.equal(kimlikler.size, KATALOG.length);
 });
 
 test('seriParca ve seriYazi dağılımı doğru hesaplar, bozuk girdide güvenlidir', () => {
@@ -48,10 +49,11 @@ test('seriParca ve seriYazi dağılımı doğru hesaplar, bozuk girdide güvenli
   assert.equal(seriParca(urunBul('k1030')), 3);
   assert.equal(seriParca(urunBul('k320')), 8);
 
-  assert.equal(seriYazi(urunBul('bluz')), '2S · 2M · 2L');
-  assert.equal(seriYazi(urunBul('body')), '2S · 2M · 2L · 2XL');
-  assert.equal(seriYazi(urunBul('k203')), '1XS · 2S · 2M · 1L');
-  assert.equal(seriYazi(urunBul('k075-11')), '2×2XL · 2×3XL · 2×4XL');
+  assert.equal(seriYazi(urunBul('bluz')), 'S×2 · M×2 · L×2');
+  assert.equal(seriYazi(urunBul('body')), 'S×2 · M×2 · L×2 · XL×2');
+  assert.equal(seriYazi(urunBul('k203')), 'XS×1 · S×2 · M×2 · L×1');
+  assert.equal(seriYazi(urunBul('k075-11')), '2XL×2 · 3XL×2 · 4XL×2');
+  assert.equal(seriYazi(urunBul('k312')).includes('2XL×'), true);
 
   assert.equal(seriParca(null), 0);
   assert.equal(seriParca(undefined), 0);

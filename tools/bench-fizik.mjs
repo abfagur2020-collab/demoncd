@@ -39,7 +39,7 @@ function kos(adim, dt) {
 // ısınma
 kos(30, 1 / 60);
 
-for (const [ad, adim, dt] of [
+for (const [ad, , dt] of [
   ['1 alt adım/60fps', 1, 1 / 60],
   ['2 alt adım/60fps', 2, 1 / 60],
   ['3 alt adım/60fps (1/120)', 3, 1 / 120],

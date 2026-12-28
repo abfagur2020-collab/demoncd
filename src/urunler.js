@@ -1,6 +1,9 @@
 // Kod, renk ve seri bilgileri t.me/ncdtoptan kanalındaki ürün görsellerinden okundu (Aralık 2026).
 // `seri` bir serideki beden dağılımıdır: görseldeki "SS MM LL" = 2 S, 2 M, 2 L = 6 parça.
 
+import ekUrunlerVeri from './veri/ek-urunler.json' with { type: 'json' };
+import durumVeri from './veri/durum.json' with { type: 'json' };
+
 export const RENKLER = {
   siyah: { ad: 'Siyah', hex: '#101114' },
   beyaz: { ad: 'Beyaz', hex: '#F3F1ED' },
@@ -87,6 +90,11 @@ export const KATEGORILER = [
   { id: 'battal', ad: 'Büyük beden' },
 ];
 
+function urunDurum(kod) {
+  if (!durumVeri || typeof durumVeri !== 'object') return '';
+  return Object.hasOwn(durumVeri, kod) && durumVeri[kod] === 'tukendi' ? 'tukendi' : '';
+}
+
 const u = (kod, post, kategori, ad, renkler, seri, ek = {}) => ({
   id: `k${kod}`,
   kod,
@@ -97,11 +105,11 @@ const u = (kod, post, kategori, ad, renkler, seri, ek = {}) => ({
   seri,
   foto: `${post}`,
   kanal: `https://t.me/ncdtoptan/${post}`,
+  durum: urunDurum(kod),
   ...ek,
 });
 
-/** Kanaldaki 54 ürün. `model` alanı olanlar 3D sahnede giydirilebilir. */
-export const KATALOG = [
+export const TEMEL_KATALOG = [
   u('1001-1', 4199, 'ust', 'Yanı büzgülü uzun kol bluz', ['bordo', 'siyah', 'beyaz', 'kirmizi', 'kahve', 'lacivert'], SML2, {
     id: 'bluz',
     kisa: 'Büzgülü bluz',
@@ -366,12 +374,68 @@ export const KATALOG = [
   }),
 ];
 
+const temelKodlar = new Set(TEMEL_KATALOG.map((x) => x.kod.toLowerCase()));
+const ekGorulenKodlar = new Set();
+
+const EK = Array.isArray(ekUrunlerVeri)
+  ? ekUrunlerVeri.reduce((liste, kayit) => {
+      if (!kayit || typeof kayit !== 'object') return liste;
+      const kod = typeof kayit.kod === 'string' ? kayit.kod.trim() : '';
+      if (!kod) return liste;
+      const kucukKod = kod.toLowerCase();
+      if (temelKodlar.has(kucukKod) || ekGorulenKodlar.has(kucukKod)) return liste;
+      ekGorulenKodlar.add(kucukKod);
+
+      const ekAlan = {
+        foto: typeof kayit.foto === 'string' && kayit.foto.trim() ? kayit.foto.trim() : kod,
+        kanal: typeof kayit.kanal === 'string' ? kayit.kanal : '',
+        aciklama: typeof kayit.aciklama === 'string' ? kayit.aciklama : '',
+      };
+      if (Array.isArray(kayit.kombin)) {
+        ekAlan.kombin = kayit.kombin.filter((k) => typeof k === 'string');
+      }
+      if (kayit.detay && typeof kayit.detay === 'object') {
+        ekAlan.detay = kayit.detay;
+      }
+      if (typeof kayit.eklenme === 'string' && kayit.eklenme.trim()) {
+        ekAlan.eklenme = kayit.eklenme.trim();
+      }
+      liste.push(
+        u(
+          kod,
+          ekAlan.foto,
+          kayit.kategori,
+          kayit.ad,
+          Array.isArray(kayit.renkler) ? kayit.renkler : [],
+          kayit.seri && typeof kayit.seri === 'object' ? kayit.seri : {},
+          ekAlan
+        )
+      );
+      return liste;
+    }, [])
+  : [];
+
+/** Kanaldaki 54 ürün ve ek ürünler. `model` alanı olanlar 3D sahnede giydirilebilir. */
+export const KATALOG = [...EK, ...TEMEL_KATALOG];
+
 /** 3D sahnede ve denemede giydirilebilen ürünler. */
 export const URUNLER = KATALOG.filter((x) => x.model);
 
 export function urunBul(id) {
   if (typeof id !== 'string') return null;
   return KATALOG.find((x) => x.id === id) ?? null;
+}
+
+/** Ürünün `kombin` alanındaki kodlardan katalogda bulunanlar (kendisi ve tekrarlar hariç, en çok 4). */
+export function kombinUrunleri(urun, katalog = KATALOG) {
+  if (!Array.isArray(urun?.kombin)) return [];
+  const kodlar = new Set(
+    urun.kombin.filter((k) => typeof k === 'string').map((k) => k.trim().toLowerCase())
+  );
+  return [...kodlar]
+    .map((kod) => katalog.find((x) => x.kod.toLowerCase() === kod))
+    .filter((x) => x && x.kod !== urun.kod)
+    .slice(0, 4);
 }
 
 export function renkBul(id) {

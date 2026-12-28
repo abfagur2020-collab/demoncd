@@ -134,8 +134,7 @@ export function seriYazi(urun) {
     const sayi = Number(cozulmus.seri[beden]);
     if (!Number.isFinite(sayi) || sayi <= 0) continue;
     const adet = Math.trunc(sayi);
-    const ayirici = /^\d/.test(beden) ? '×' : '';
-    parcalar.push(`${adet}${ayirici}${beden}`);
+    parcalar.push(`${beden}×${adet}`);
   }
   return parcalar.join(' · ');
 }

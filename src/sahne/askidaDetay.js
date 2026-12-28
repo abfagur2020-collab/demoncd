@@ -179,7 +179,6 @@ export function kalibiSekillendir(geometry, urun, parcaTip = null) {
 
   const en = Math.max(0.05, maxX - minX);
   const boy = Math.max(0.05, maxY - minY);
-  const zDerinlik = Math.max(0.02, maxZ - minZ);
   const centerX = (minX + maxX) * 0.5;
   const centerZ = (minZ + maxZ) * 0.5;
   const yariEn = en * 0.5;
@@ -561,13 +560,8 @@ export function detayParcalariOlustur(urun, renk, olcu = {}, paylasim = {}) {
   const zDer = olcu.zDerinlik || 0.07;
   const topY = olcu.maxY ?? 0;
   const ustZOn = olcu.ustZOn ?? zDer * 0.44;
-  const ortaZOn = olcu.ortaZOn ?? zDer * 0.48;
   const altZOn = olcu.altZOn ?? zDer * 0.44;
   const ustZArka = olcu.ustZArka ?? -zDer * 0.44;
-  const ortaZArka = olcu.ortaZArka ?? -zDer * 0.48;
-  const altZArka = olcu.altZArka ?? -zDer * 0.44;
-  const belYariEn = olcu.belYariEn ?? ustYariEn * 0.92;
-  const belZDer = olcu.belZDer ?? Math.max(0.018, ustZOn - ustZArka);
 
   const posAttrRef = olcu.geometry?.attributes?.position || null;
   let geoMinY = olcu.minY ?? -boy;

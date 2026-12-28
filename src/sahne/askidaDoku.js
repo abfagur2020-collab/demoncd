@@ -93,10 +93,10 @@ function ozellikSeti(urun, ad) {
 function malzemeAyarlari(kumas, taban, ozellikler) {
   const koyu = bagilParlaklik(taban) < 0.14;
   // Yumuşak, doğal mat dokuma/örme tekstil ayarları (parlak deri/lateks yansıması yok!)
-  let roughness = 0.91;
-  let bumpScale = 0.005;
-  let sheen = koyu ? 0.1 : 0.16;
-  let sheenRoughness = koyu ? 0.92 : 0.88;
+  let roughness;
+  let bumpScale;
+  let sheen;
+  let sheenRoughness;
 
   switch (kumas) {
     case 'inci-celik':

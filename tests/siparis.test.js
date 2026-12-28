@@ -1,17 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AYAR } from '../src/ayar.js';
-import { KATALOG, RENKLER, URUNLER, urunBul, renkBul } from '../src/urunler.js';
+import { KATALOG, TEMEL_KATALOG, RENKLER, URUNLER, urunBul, renkBul } from '../src/urunler.js';
 import {
   koliEkle,
   koliSeri,
   koliSil,
   toplamSeri,
   koliOku,
+  mesajPaketi,
   mesajYap,
   excelSatirlariYap,
   whatsappAdresi,
   fisLinkiYap,
+  fisLinkindenNoOku,
   fisLinkindenKoliOku,
   fisLinkindenAliciOku,
 } from '../src/siparis.js';
@@ -22,7 +24,8 @@ test('ayar ve ürün katalog sözleşmesi eksiksizdir', () => {
   assert.equal(AYAR.telegram, 'https://t.me/ncdtoptan');
   assert.equal(AYAR.instagram, 'https://www.instagram.com/ncdtekstil/');
 
-  assert.equal(KATALOG.length, 54);
+  assert.equal(TEMEL_KATALOG.length, 54);
+  assert.ok(KATALOG.length >= TEMEL_KATALOG.length);
   assert.equal(URUNLER.length, 9);
   for (const urun of URUNLER) {
     assert.ok(urun.id);
@@ -163,6 +166,10 @@ test('koliOku bozuk JSON ve bilinmeyen ürün/renkleri eler, en çok 400 kayıt 
 test('boş ve dolu kolide mesaj biçimi ürün bazında gruplanır', () => {
   const bosMesaj =
     'Merhaba NCD Collection, toptan ürünleriniz ve seri fiyatlarınız hakkında bilgi alabilir miyim?';
+  const bosPaket = mesajPaketi([]);
+  assert.equal(bosPaket.bicim, 'bos');
+  assert.equal(bosPaket.metin, bosMesaj);
+  assert.equal(bosPaket.uzun, false);
   assert.equal(mesajYap([]), bosMesaj);
   assert.equal(
     whatsappAdresi([]),
@@ -173,46 +180,70 @@ test('boş ve dolu kolide mesaj biçimi ürün bazında gruplanır', () => {
     { id: 'body', renk: 'siyah', seri: 2 },
     { id: 'body', renk: 'bordo', seri: 1 },
   ];
-  const mesaj = mesajYap(koli);
-  assert.ok(mesaj.includes('*NCD COLLECTION — TOPTAN SİPARİŞ*'));
+  const paket = mesajPaketi(koli, null, { no: 'NCD-261228-K7QF', kaynak: 'Instagram' });
+  const mesaj = paket.metin;
+  assert.equal(paket.bicim, 'tam');
+  assert.equal(paket.uzun, false);
+  assert.equal(new URL(paket.adres).searchParams.get('text'), mesaj);
+
+  const satirlar = mesaj.split('\n');
+  assert.equal(satirlar[0], '*NCD COLLECTION — TOPTAN SİPARİŞ*');
+  assert.equal(satirlar[1], 'Sipariş no: NCD-261228-K7QF');
+  assert.ok(satirlar[2].startsWith('Tarih: '));
+  assert.equal(satirlar[3], 'Kaynak: Instagram');
+
   assert.ok(mesaj.includes('*1) 330 — Sıfır kol balıkçı yaka body*'));
-  assert.ok(mesaj.includes('Seri: 2S / 2M / 2L / 2XL (8 parça)'));
+  assert.ok(mesaj.includes('Seri: S×2 / M×2 / L×2 / XL×2 (8 parça)'));
   assert.ok(mesaj.includes('• Siyah: *2 seri*'));
   assert.ok(mesaj.includes('• Bordo: *1 seri*'));
   assert.ok(mesaj.includes('_Ara toplam: 3 seri (24 parça)_'));
   assert.ok(mesaj.includes('*TOPLAM: 3 seri · 24 parça* (1 model)'));
-  assert.ok(mesaj.includes('Canlı sipariş fişi:'));
-  assert.ok(mesaj.includes('#siparis?fis=330:siyah:2,330:bordo:1'));
+  assert.ok(mesaj.includes('Sipariş fişi (açıp kontrol edin):'));
+  assert.ok(mesaj.includes('#siparis?fis=330:siyah:2,330:bordo:1&no=NCD-261228-K7QF'));
   assert.ok(mesaj.includes('Fiyat, stok ve kargo bilgisi alabilir miyim?'));
+
+  const gecersizNoMesaj = mesajYap(koli, null, { no: 'gecersiz' });
+  assert.equal(gecersizNoMesaj.includes('Sipariş no:'), false);
 });
 
-test('fisLinkiYap ve fisLinkindenKoliOku siparişi kayıpsız kodlar ve çözer', () => {
+test('fisLinkiYap alıcı taşımaz, geçerli no taşır; eski linkler yine okunur', () => {
   const koli = [
     { id: 'yuruyus', renk: 'siyah', seri: 1 },
     { id: 'yuruyus', renk: 'lacivert', seri: 2 },
     { id: 'palazzo', renk: 'siyah', seri: 3 },
   ];
-  const link = fisLinkiYap(koli, 'https://ncd-collection.vercel.app/');
+  const link = fisLinkiYap(koli, { taban: 'https://ncd-collection.vercel.app/' });
   assert.equal(
     link,
     'https://ncd-collection.vercel.app/#siparis?fis=323:siyah:1,323:lacivert:2,075:siyah:3'
   );
   assert.deepEqual(fisLinkindenKoliOku(link), koli);
+  assert.equal(fisLinkindenNoOku(link), '');
   assert.deepEqual(
     fisLinkindenKoliOku('#siparis?fis=323:siyah:2,YOK:siyah:1,323:uydurma:1,bozuk'),
     [{ id: 'yuruyus', renk: 'siyah', seri: 2 }]
   );
   assert.deepEqual(fisLinkindenKoliOku('#siparis'), []);
 
-  const aliciliLink = fisLinkiYap(
-    koli,
-    { firma: 'A Butik', sehir: 'Ankara', teslimat: 'Kargo', not: 'Acil' },
-    'https://ncd-collection.vercel.app/'
+  const noluLink = fisLinkiYap(koli, {
+    no: 'NCD-261228-K7QF',
+    taban: 'https://ncd-collection.vercel.app/',
+    firma: 'A Butik',
+    sehir: 'Ankara',
+  });
+  assert.equal(
+    noluLink,
+    'https://ncd-collection.vercel.app/#siparis?fis=323:siyah:1,323:lacivert:2,075:siyah:3&no=NCD-261228-K7QF'
   );
-  assert.ok(aliciliLink.includes('firma=A%20Butik'));
-  assert.ok(aliciliLink.includes('sehir=Ankara'));
-  assert.deepEqual(fisLinkindenKoliOku(aliciliLink), koli);
-  assert.deepEqual(fisLinkindenAliciOku(aliciliLink), {
+  assert.equal(noluLink.includes('firma'), false);
+  assert.equal(noluLink.includes('sehir'), false);
+  assert.equal(fisLinkindenNoOku(noluLink), 'NCD-261228-K7QF');
+  assert.equal(fisLinkindenNoOku('#siparis?fis=323:siyah:1&no=BOZUK'), '');
+
+  const eskiAliciliLink =
+    'https://ncd-collection.vercel.app/#siparis?fis=323:siyah:1,323:lacivert:2,075:siyah:3&firma=A%20Butik&sehir=Ankara&teslimat=Kargo&not=Acil';
+  assert.deepEqual(fisLinkindenKoliOku(eskiAliciliLink), koli);
+  assert.deepEqual(fisLinkindenAliciOku(eskiAliciliLink), {
     firma: 'A Butik',
     sehir: 'Ankara',
     teslimat: 'Kargo',
@@ -221,35 +252,26 @@ test('fisLinkiYap ve fisLinkindenKoliOku siparişi kayıpsız kodlar ve çözer'
   assert.equal(fisLinkindenAliciOku('#siparis?fis=323:siyah:1'), null);
 });
 
-test('çok üründe WhatsApp adresi 1800 karakteri aşmaz ve sondaki ürünleri bütün olarak düşürür', () => {
-  let koli = [];
-  const seciliUrunler = KATALOG.slice(0, 25);
-  for (const urun of seciliUrunler) {
-    koli = koliEkle(koli, { id: urun.id, renk: urun.renkler[0], seri: 2 });
+test('katalogdaki tüm modellerin tüm renklerinde hiçbir kalem düşmez ve kısa biçime geçer', () => {
+  const koli = KATALOG.flatMap((u) => u.renkler.map((renk) => ({ id: u.id, renk, seri: 2 })));
+  const p = mesajPaketi(koli, null, { no: 'NCD-261228-K7QF' });
+
+  const satirlar = p.metin.split('\n');
+  for (const u of KATALOG) {
+    for (const r of u.renkler) {
+      assert.ok(
+        satirlar.some((s) => s.includes(u.kod) && s.includes(renkBul(r).ad)),
+        `Eksik kalem: ${u.kod} ${r}`
+      );
+    }
   }
-
-  const adres = whatsappAdresi(koli);
-  assert.ok(
-    adres.length <= 1800,
-    `Adres uzunluğu 1800 sınırını aştı: ${adres.length}`
-  );
-  assert.ok(adres.startsWith('https://wa.me/905444877334?text='));
-
-  const metin = decodeURIComponent(
-    adres.slice('https://wa.me/905444877334?text='.length)
-  );
-  const eslesme = metin.match(
-    /… ve (\d+) model daha \(tam liste Excel dosyasında\)/
-  );
-  assert.ok(eslesme, 'Kısaltma satırı bulunamadı');
-
-  const cikarilan = Number(eslesme[1]);
-  const gosterilenUrun = metin
-    .split('\n')
-    .filter((satir) => /^\*\d+\) .+ — .+\*$/.test(satir)).length;
-  assert.ok(cikarilan > 0);
-  assert.equal(gosterilenUrun + cikarilan, seciliUrunler.length);
-  assert.ok(metin.includes(`*TOPLAM: ${toplamSeri(koli)} seri · `));
+  assert.equal(p.bicim, 'kisa');
+  assert.equal(new URL(p.adres).searchParams.get('text'), p.metin);
+  assert.ok(!/Excel|model daha/.test(p.metin));
+  assert.ok(satirlar.some((s) => /^\d+\) 330 \| .+ 2 seri/.test(s)));
+  assert.ok(p.metin.includes(`*TOPLAM: ${toplamSeri(koli)} seri · `));
+  assert.ok(p.metin.includes('Sipariş fişi (açıp kontrol edin):'));
+  assert.equal(p.uzun, p.adres.length > 6000);
 });
 
 test('&, # ve Türkçe harfler WhatsApp adresinde doğru kodlanır', () => {
@@ -338,4 +360,23 @@ test('alici bilgisi WhatsApp mesajına ve Excel satırlarına eklenir', () => {
   assert.equal(satirlar[0]['Beden Dağılımı'], 'Ege Ambarı');
   assert.equal(satirlar[2]['Model Kodu'], 'TOPLAM');
   assert.equal(satirlar[2]['Ürün Adı'], '1 kalem');
+});
+
+test('kaynak seçeneği yalnız doluysa fiş linkinden önce yazılır ve boş kolide çıkmaz', () => {
+  const koli = [{ id: 'body', renk: 'siyah', seri: 2 }];
+
+  const igPaket = mesajPaketi(koli, null, { no: 'NCD-261228-K7QF', kaynak: 'Instagram' });
+  const linkIndeks = igPaket.metin.indexOf('Sipariş fişi (açıp kontrol edin):');
+  const kaynakIndeks = igPaket.metin.indexOf('Kaynak: Instagram');
+  assert.ok(kaynakIndeks > 0);
+  assert.ok(linkIndeks > kaynakIndeks);
+  assert.ok(new URL(whatsappAdresi(koli, null, { kaynak: 'Telegram' })).searchParams.get('text').includes('Kaynak: Telegram'));
+
+  const bosKaynak = mesajPaketi(koli, null, { no: 'NCD-261228-K7QF', kaynak: '   ' });
+  assert.equal(bosKaynak.metin.includes('Kaynak:'), false);
+
+  const bosKoli = mesajPaketi([], null, { no: 'NCD-261228-K7QF', kaynak: 'Instagram' });
+  assert.equal(bosKoli.bicim, 'bos');
+  assert.equal(bosKoli.metin.includes('Kaynak:'), false);
+  assert.equal(bosKoli.metin.includes('TOPTAN SİPARİŞ'), false);
 });

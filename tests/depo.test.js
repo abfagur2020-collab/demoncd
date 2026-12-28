@@ -1,16 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { depo, depoYap } from '../src/depo.js';
+import { fisNoGecerli } from '../src/fisNo.js';
+import { MARKA } from '../marka.config.js';
+import { kaliciKoliYap, SON_ANAHTAR, YARIM_ANAHTAR } from '../src/kaliciKoli.js';
 
-function localStorageIle(sahteSaklama, fn) {
-  const eskiTanim = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+function saklamaIle(ad, sahteSaklama, fn) {
+  const eskiTanim = Object.getOwnPropertyDescriptor(globalThis, ad);
   if (typeof sahteSaklama === 'function') {
-    Object.defineProperty(globalThis, 'localStorage', {
+    Object.defineProperty(globalThis, ad, {
       get: sahteSaklama,
       configurable: true,
     });
   } else {
-    Object.defineProperty(globalThis, 'localStorage', {
+    Object.defineProperty(globalThis, ad, {
       value: sahteSaklama,
       configurable: true,
       writable: true,
@@ -20,9 +23,9 @@ function localStorageIle(sahteSaklama, fn) {
     fn();
   } finally {
     if (eskiTanim) {
-      Object.defineProperty(globalThis, 'localStorage', eskiTanim);
+      Object.defineProperty(globalThis, ad, eskiTanim);
     } else {
-      delete globalThis.localStorage;
+      delete globalThis[ad];
     }
   }
 }
@@ -51,6 +54,7 @@ test('varsayılan depo örneği beklenen başlangıç durumunu taşır', () => {
   assert.equal(durum.gorunum, 'manken');
   assert.equal(durum.seri, 3);
   assert.deepEqual(durum.koli, []);
+  assert.equal(durum.fisNo, '');
 });
 
 test('yaz sığ birleştirir, dinle(fn) (yeni, eski) alır ve abonelikten çıkılabilir', () => {
@@ -99,36 +103,109 @@ test('dinleyicilerden biri hata fırlatırsa diğerleri yine çalışır ve cons
   assert.equal(hatalar[0][0].message, 'beklenen dinleyici hatası');
 });
 
-test('koli yalnızca aktif oturum belleğinde tutulur ve eski localStorage kaydını temizler', () => {
-  const saklama = bellekSaklamaYap({
-    'ncd-koli': JSON.stringify([{ id: 'bluz', renk: 'bordo', seri: 2 }]),
-  });
+test('aynı sekmede yenileme benzetimi koliyi ve fiş numarasını korur', () => {
+  const oturum = bellekSaklamaYap();
+  const yerel = bellekSaklamaYap();
 
-  localStorageIle(saklama, () => {
-    const d1 = depoYap({ seri: 3, koli: [] });
-    assert.deepEqual(d1.al().koli, []);
-    assert.equal(saklama.getItem('ncd-koli'), null);
+  const d1 = depoYap(undefined, { kalici: kaliciKoliYap({ oturum, yerel }) });
+  const yeniKoli = [{ id: 'bluz', renk: 'bordo', seri: 2 }];
+  d1.yaz({ koli: yeniKoli });
 
-    const yeniKoli = [{ id: 'bluz', renk: 'bordo', seri: 2 }];
-    d1.yaz({ koli: yeniKoli });
-    assert.deepEqual(d1.al().koli, yeniKoli);
-    assert.equal(saklama.getItem('ncd-koli'), null);
+  const uretilenNo = d1.al().fisNo;
+  assert.ok(fisNoGecerli(uretilenNo));
+  assert.ok(uretilenNo.startsWith(`${MARKA.fisOnEk}-`));
 
-    // Yeni ziyaret (yeni depo) temiz boş koli ile başlar
-    const d2 = depoYap({ seri: 3, koli: [] });
-    assert.deepEqual(d2.al().koli, []);
-  });
+  // Yenileme: aynı oturum, yeni depoYap
+  const d2 = depoYap(undefined, { kalici: kaliciKoliYap({ oturum, yerel }) });
+  assert.deepEqual(d2.al().koli, yeniKoli);
+  assert.equal(d2.al().fisNo, uretilenNo);
+  assert.equal(d2.yarim.oku(), null);
 });
 
-test('localStorage hata verdiğinde (gizli mod / kota aşımı) sessizce bellekte sürer', () => {
-  localStorageIle(
+test('yeni ziyarette ncd-koli-son kaydı ncd-koli-yarim anahtarına taşınır ve koli boş başlar', () => {
+  const yerel = bellekSaklamaYap({
+    'ncd-koli': JSON.stringify([{ id: 'bluz', renk: 'siyah', seri: 9 }]),
+  });
+
+  const d1 = depoYap(undefined, { kalici: { oturum: bellekSaklamaYap(), yerel } });
+  const ilkKoli = [{ id: 'body', renk: 'siyah', seri: 3 }];
+  d1.yaz({ koli: ilkKoli });
+  const ilkNo = d1.al().fisNo;
+
+  // Yeni ziyaret: boş oturum, aynı yerel
+  const d2 = depoYap(undefined, { kalici: { oturum: bellekSaklamaYap(), yerel } });
+  assert.deepEqual(d2.al().koli, []);
+  assert.equal(d2.al().fisNo, '');
+  assert.equal(yerel.getItem(SON_ANAHTAR), null);
+  assert.ok(yerel.getItem(YARIM_ANAHTAR));
+
+  // Eski 'ncd-koli' anahtarı silinmez ve okunmaz
+  assert.ok(yerel.getItem('ncd-koli'));
+
+  const yarim = d2.yarim.oku();
+  assert.deepEqual(yarim.koli, ilkKoli);
+  assert.equal(yarim.fisNo, ilkNo);
+
+  d2.yarim.sil();
+  assert.equal(d2.yarim.oku(), null);
+});
+
+test('fisNo kuralları: boş->dolu üretir, dolu->dolu korur, açık fisNo kullanır, dolu->boş sıfırlar', () => {
+  const oturum = bellekSaklamaYap();
+  const yerel = bellekSaklamaYap();
+  const d = depoYap(undefined, { kalici: { oturum, yerel } });
+
+  const gorulen = [];
+  d.dinle((yeni) => {
+    gorulen.push({ koliUzunluk: yeni.koli.length, fisNo: yeni.fisNo, ayniMi: d.al() === yeni });
+  });
+
+  // boş -> dolu: yeni fisNo
+  d.yaz({ koli: [{ id: 'bluz', renk: 'bordo', seri: 1 }] });
+  const ilkNo = d.al().fisNo;
+  assert.ok(fisNoGecerli(ilkNo));
+
+  // dolu -> dolu: mevcut fisNo korunur
+  d.yaz({ koli: [{ id: 'bluz', renk: 'bordo', seri: 2 }] });
+  assert.equal(d.al().fisNo, ilkNo);
+
+  // link yükleme: açık fisNo kullanılır
+  const linkNo = 'NCD-261228-K7QF';
+  d.yaz({ koli: [{ id: 'body', renk: 'siyah', seri: 4 }], fisNo: linkNo });
+  assert.equal(d.al().fisNo, linkNo);
+
+  // dolu -> boş: fisNo boşalır ve kayıtlar silinir
+  d.yaz({ koli: [] });
+  assert.equal(d.al().fisNo, '');
+  assert.equal(oturum.getItem('ncd-koli-oturum'), null);
+  assert.equal(yerel.getItem('ncd-koli-son'), null);
+
+  assert.equal(gorulen.length, 4);
+  assert.ok(gorulen.every((g) => g.ayniMi));
+  assert.equal(gorulen[0].fisNo, ilkNo);
+  assert.equal(gorulen[2].fisNo, linkNo);
+  assert.equal(gorulen[3].fisNo, '');
+});
+
+test('localStorage ve sessionStorage hata verdiğinde sessizce bellekte sürer', () => {
+  saklamaIle(
+    'localStorage',
     () => {
       throw new Error('SecurityError');
     },
     () => {
-      const d = depoYap({ koli: [] });
-      d.yaz({ koli: [{ id: 'body', renk: 'siyah', seri: 3 }] });
-      assert.deepEqual(d.al().koli, [{ id: 'body', renk: 'siyah', seri: 3 }]);
+      saklamaIle(
+        'sessionStorage',
+        () => {
+          throw new Error('SecurityError');
+        },
+        () => {
+          const d = depoYap({ koli: [] });
+          d.yaz({ koli: [{ id: 'body', renk: 'siyah', seri: 3 }] });
+          assert.deepEqual(d.al().koli, [{ id: 'body', renk: 'siyah', seri: 3 }]);
+          assert.ok(fisNoGecerli(d.al().fisNo));
+        }
+      );
     }
   );
 
@@ -139,11 +216,13 @@ test('localStorage hata verdiğinde (gizli mod / kota aşımı) sessizce bellekt
     setItem() {
       throw new Error('QuotaExceededError');
     },
+    removeItem() {
+      throw new Error('Silme hatası');
+    },
   };
 
-  localStorageIle(bozukSaklama, () => {
-    const d = depoYap({ koli: [] });
-    d.yaz({ koli: [{ id: 'palazzo', renk: 'kahve', seri: 2 }] });
-    assert.deepEqual(d.al().koli, [{ id: 'palazzo', renk: 'kahve', seri: 2 }]);
-  });
+  const d = depoYap(undefined, { kalici: { oturum: bozukSaklama, yerel: bozukSaklama } });
+  d.yaz({ koli: [{ id: 'bluz', renk: 'bordo', seri: 2 }] });
+  assert.deepEqual(d.al().koli, [{ id: 'bluz', renk: 'bordo', seri: 2 }]);
+  assert.equal(d.yarim.oku(), null);
 });

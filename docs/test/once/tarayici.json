@@ -1,0 +1,309 @@
+{
+ "akis": {
+  "linktenKoli": "5",
+  "wa": "*NCD COLLECTION — TOPTAN SİPARİŞ*\nTarih: 28.12.2026\nFirma: Işıl Çağ Butik\nŞehir: Şanlıurfa\n\n*1) 1001-1 — Yanı büzgülü uzun kol bluz*\nSeri: 2S / 2M / 2L (6 parça)\n• Bordo: *2 seri* (12 parça)\n\n*2) 330 — Sıfır kol balıkçı yaka body*\nSeri: 2S / 2M / 2L / 2XL (8 parça)\n• Siyah: *3 seri* (24 parça)\n\n──────────────\n*TOPLAM: 5 seri · 36 parça* (2 model)\n\nCanlı sipariş fişi:\nhttp://127.0.0.1:5190/#siparis?fis=1001-1:bordo:2,330:siyah:3&firma=I%C5%9F%C4%B1l%20%C3%87a%C4%9F%20Butik&sehir=%C5%9Eanl%C4%B1urfa\n\nFiyat, stok ve kargo bilgisi alabilir miyim?",
+  "geziSonrasi": "5",
+  "yenilemeSonrasi": "0",
+  "kartHata": "locator.click: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#duvar-izgara button').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" title=\"Linki kopyala\" aria-label=",
+  "urunHash": "#katalog",
+  "dialog": false,
+  "geriSonrasi": [
+   "http://127.0.0.1:5190/#siparis?fis=1001-1:bordo:2,330:siyah:3&firma=I%C5%9F%C4%B1l%20%C3%87a%C4%9F%20Butik&sehir=%C5%9Eanl%C4%B1urfa",
+   false
+  ]
+ },
+ "m360": {
+  "konsol": [
+   "FAIL http://127.0.0.1:5190/urun/4204-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4211-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4194-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4219-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4220-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4181-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4186-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4184-k.webp",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "[.WebGL-0x22402f4e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "tasma": {
+   "ana-sayfa": 0,
+   "katalog": 0,
+   "toptan": 0,
+   "siparis": 0
+  },
+  "kucuk": {
+   "ana-sayfa": [],
+   "katalog": [
+    "duvar-kart-ac 157x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-kart-ac 157x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16"
+   ],
+   "toptan": [],
+   "siparis": [
+    "iletisim-telefon 249x39"
+   ]
+  }
+ },
+ "m390": {
+  "konsol": [
+   "FAIL http://127.0.0.1:5190/assets/askida-Cxmf-bXG.js",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "[.WebGL-0x271c024b3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+   "FAIL http://127.0.0.1:5190/assets/cormorant-garamond-latin-ext-600-normal-Dbp57tU8.woff2",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg"
+  ],
+  "tasma": {
+   "ana-sayfa": 0,
+   "katalog": 0,
+   "toptan": 0,
+   "siparis": 0,
+   "aski": 0,
+   "kombin": 0
+  },
+  "kucuk": {
+   "ana-sayfa": [],
+   "katalog": [
+    "duvar-kart-ac 172x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-kart-ac 172x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16"
+   ],
+   "toptan": [],
+   "siparis": [
+    "iletisim-telefon 249x39"
+   ],
+   "aski": [],
+   "kombin": [
+    "kombin-seri-kaydirici 309x32"
+   ]
+  }
+ },
+ "m430": {
+  "konsol": [
+   "FAIL http://127.0.0.1:5190/urun/4231-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4185-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4179-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4204-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4211-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4194-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4219-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4220-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4181-k.webp",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "[.WebGL-0x738402396a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "FAIL http://127.0.0.1:5190/assets/cormorant-garamond-cyrillic-600-normal-CTDAqwrI.woff2",
+   "FAIL http://127.0.0.1:5190/assets/cormorant-garamond-latin-ext-600-normal-Dbp57tU8.woff2",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/models/aski-ispanyol.glb"
+  ],
+  "tasma": {
+   "ana-sayfa": 0,
+   "katalog": 0,
+   "toptan": 0,
+   "siparis": 0
+  },
+  "kucuk": {
+   "ana-sayfa": [],
+   "katalog": [
+    "duvar-kart-ac 192x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16",
+    "duvar-kart-ac 192x18",
+    "duvar-renk-kare duvar-renk-kare-btn 16x16"
+   ],
+   "toptan": [],
+   "siparis": [
+    "iletisim-telefon 249x39"
+   ]
+  }
+ },
+ "tablet": {
+  "konsol": [
+   "FAIL http://127.0.0.1:5190/urun/4199-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4231-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4185-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4179-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4204-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4211-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4194-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4219-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4220-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4181-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4186-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4184-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4182-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4183-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4200-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4178-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4180-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4201-k.webp",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "[.WebGL-0x291402e8be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+   "FAIL http://127.0.0.1:5190/assets/cormorant-garamond-latin-ext-600-normal-Dbp57tU8.woff2",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/askida-Cxmf-bXG.js",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+  ],
+  "tasma": {
+   "ana-sayfa": 0,
+   "katalog": 0,
+   "toptan": 0,
+   "siparis": 0,
+   "aski": 0,
+   "kombin": 0
+  },
+  "kucuk": {
+   "ana-sayfa": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "katalog": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "katalog-gorunum-dugme 135x38",
+    "katalog-gorunum-dugme 132x38",
+    "duvar-kat-dugme 76x36",
+    "duvar-kat-dugme 73x36",
+    "duvar-kat-dugme 100x36",
+    "duvar-kat-dugme 97x36"
+   ],
+   "toptan": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "siparis": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "iletisim-telefon 249x39"
+   ],
+   "aski": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "kombin": [
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "kombin-seri-kaydirici 266x32"
+   ]
+  }
+ },
+ "desk": {
+  "konsol": [
+   "FAIL http://127.0.0.1:5190/urun/4231-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4185-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4179-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4204-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4211-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4194-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4219-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4220-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4181-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4186-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4184-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4182-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4183-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4200-k.webp",
+   "FAIL http://127.0.0.1:5190/urun/4178-k.webp",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/assets/cormorant-garamond-latin-ext-600-normal-Dbp57tU8.woff2",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "FAIL http://127.0.0.1:5190/models/aski-palazzo.glb",
+   "FAIL http://127.0.0.1:5190/models/aski-yuruyus.glb",
+   "FAIL http://127.0.0.1:5190/models/aski-balon.glb",
+   "FAIL http://127.0.0.1:5190/assets/askida-Cxmf-bXG.js",
+   "FAIL http://127.0.0.1:5190/assets/three-D34SiwZN.js",
+   "FAIL http://127.0.0.1:5190/logo.svg",
+   "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+   "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+  ],
+  "tasma": {
+   "ana-sayfa": 0,
+   "katalog": 0,
+   "toptan": 0,
+   "siparis": 0,
+   "aski": 0,
+   "kombin": 0
+  },
+  "kucuk": {
+   "ana-sayfa": [
+    "ust-hizli-link 57x38",
+    "ust-hizli-link 76x38",
+    "ust-hizli-link 53x38",
+    "ust-hizli-link 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "katalog": [
+    "ust-hizli-link aktif 57x38",
+    "ust-hizli-link 76x38",
+    "ust-hizli-link 53x38",
+    "ust-hizli-link 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "katalog-gorunum-dugme 135x38",
+    "katalog-gorunum-dugme 132x38"
+   ],
+   "toptan": [
+    "ust-hizli-link 57x38",
+    "ust-hizli-link 76x38",
+    "ust-hizli-link aktif 53x38",
+    "ust-hizli-link 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "siparis": [
+    "ust-hizli-link 57x38",
+    "ust-hizli-link 76x38",
+    "ust-hizli-link 53x38",
+    "ust-hizli-link aktif 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38"
+   ],
+   "aski": [
+    "ust-hizli-link 57x38",
+    "ust-hizli-link aktif 76x38",
+    "ust-hizli-link 53x38",
+    "ust-hizli-link 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "renk-dugme 38x38",
+    "renk-dugme 38x38"
+   ],
+   "kombin": [
+    "ust-hizli-link 57x38",
+    "ust-hizli-link 76x38",
+    "ust-hizli-link 53x38",
+    "ust-hizli-link 52x38",
+    "ust-koli-dugme 84x38",
+    "ust-whatsapp 96x38",
+    "kombin-seri-kaydirici 375x32"
+   ]
+  }
+ }
+}

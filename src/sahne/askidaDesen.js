@@ -384,7 +384,7 @@ function izgaraKur({ sutun: S, satir: R, en, boy, ofsetX = 0, ofsetY = 0, tip, m
   };
 }
 
-function ustParcasi(urun, { tamlik = 'normal', en, boy, ofsetY = 0, takim = false } = {}) {
+function ustParcasi(urun, { en, boy, ofsetY = 0, takim = false } = {}) {
   const ad = `${urun?.ad || ''} ${urun?.kisa || ''}`.toLocaleLowerCase('tr-TR');
   const tip = desenTipi(urun);
   const ince = tip === 'body' || ad.includes('body');

@@ -96,11 +96,11 @@ export function yerlestir(noktalar, secenek, hedef) {
   const omuzMerkez = omuzVar ? ortaNoktaYaz(solOmuz, sagOmuz, _pOmuzMerkez) : null;
   const bilekMerkez = solBilek && sagBilek ? ortaNoktaYaz(solBilek, sagBilek, _pBilekMerkez) : null;
 
-  let x = 0;
-  let y = 0;
-  let olcek = 0;
-  let guvenToplam = 0;
-  let guvenSayi = 0;
+  let x;
+  let y;
+  let olcek;
+  let guvenToplam;
+  let guvenSayi;
 
   if (tur === 'ust') {
     if (!omuzVar) return null;
@@ -113,7 +113,7 @@ export function yerlestir(noktalar, secenek, hedef) {
     guvenSayi = 4;
   } else {
     const kalcaArasiPx = mesafe(solKalca, sagKalca);
-    let boyOlcek = 0;
+    let boyOlcek;
 
     if (bilekMerkez) {
       boyOlcek = mesafe(kalcaMerkez, bilekMerkez) / BACAK_BOYU;
@@ -162,7 +162,7 @@ export function yerlestir(noktalar, secenek, hedef) {
   const aci = omurgaAcisi + aciFarki(cizgiAcisi, omurgaAcisi) * agirlik;
 
   // Y ekseni dönüşü (donus): omuz (yoksa kalça) z farkından, ±60° kırpılı.
-  let donus = 0;
+  let donus;
   if (omuzVar) {
     const dz = solOmuz.z - sagOmuz.z;
     const yatay = Math.max(mesafe(solOmuz, sagOmuz), olcek * OMUZ_ARASI * 0.05);

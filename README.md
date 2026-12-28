@@ -1,54 +1,82 @@
 # NCD Collection · Kadın Giyim Toptan Web Sitesi
 
-NCD Collection (Zeytinburnu / İstanbul) için hazırlanmış statik kadın giyim toptan vitrini, 3D ürün stüdyosu, toptan seri masası ve tarayıcı içi sanal deneme uygulaması.
+Toptan kadın giyim kataloğu ve WhatsApp sipariş fişi. Alıcı ürünü kodla ya da linkle bulur, renk ve seri seçer, numaralı fişini WhatsApp'tan gönderir. Statik site: sunucu, veritabanı, üyelik ve ödeme yok.
 
 ## Çalıştırma
 
-Node.js (ES modülleri ve `node --test` destekli güncel LTS) gerekir.
+Node.js güncel LTS gerekir. Uçtan uca testler kurulu Google Chrome'u kullanır.
 
 ```bash
 npm install
-npm run dev       # Geliştirme sunucusu: http://127.0.0.1:5178
-npm test          # Birim testleri: node --test tests/*.test.js
-npm run build     # Üretim derlemesi (dist/)
-npm run preview   # Derleme önizlemesi: http://127.0.0.1:5179
+npm run dev       # http://127.0.0.1:5178
+npm run build     # dist/
+npm run preview   # http://127.0.0.1:5179
 ```
 
-`?olcum` sorgu parametresi ile 3D sahnenin FPS / DPR / çizim istatistikleri görüntülenebilir.
+## Test
 
-## Klasör Yapısı
+```bash
+npm run lint      # ESLint
+npm test          # birim testleri
+npm run test:e2e  # tarayıcıda akışlar; önce npm run build gerekir
+npm run kontrol   # dördü sırayla: lint, birim, derleme, uçtan uca
+```
 
-- `index.html` — Tek sayfa HTML iskeleti ve CSP tanımları
-- `vite.config.js` — Vite yapılandırması (`base: './'`, geliştirme CSP eklentisi, `three` parça ayrımı)
+Testler WhatsApp'a mesaj göndermez, yalnız hazırlanan adresi okur. Son sonuçlar: [docs/test-raporu.md](docs/test-raporu.md).
+
+## Sayfalar
+
+| Adres | İçerik |
+|---|---|
+| `/` | Ana sayfa, katalog, sipariş, 3D askı, iletişim (`#katalog`, `#siparis`, …) |
+| `/u/330/` | Ürünün paylaşım sayfası; WhatsApp ve Telegram önizlemesi buradan gelir |
+| `/satici.html` | Satıcı aracı. Menüde yok, arama motoruna kapalı; ama şifreli de değil |
+| `/gizlilik.html` | Sitenin cihazda ne sakladığı |
+
+Link ekleri: `?k=ig`, `?k=tg`, `?k=wa` geldiği kanalı fişe yazar.
+
+## Ortam değişkenleri
+
+Yok. Bütün ayarlar [marka.config.js](marka.config.js) içinde ve hepsi herkese açık bilgi. Bu dosyaya şifre veya anahtar yazmayın; tarayıcıya gider.
+
+## Klasör yapısı
+
+- `marka.config.js`: firma, iletişim, adres, yasal bilgiler
+- `index.html`, `satici.html`, `gizlilik.html`: sayfalar
+- `vercel.json`: güvenlik ve önbellek başlıkları
 - `src/`
-  - `main.js` — Uygulama başlangıcı, bölüm kurulumu ve WebGL yedek akışı
-  - `ayar.js` — İletişim bilgileri (telefon, adres, harita, Telegram, Instagram)
-  - `urunler.js` — Renk paleti (`RENKLER`), kategoriler (`KATEGORILER`) ve 54 ürünlük katalog (`KATALOG`)
-  - `depo.js`, `siparis.js`, `toptan.js` — Durum yönetimi (`localStorage`), WhatsApp sipariş fişi ve dükkân doldurma hesapları
-  - `arayuz/` — Kaydırma, gezinme, stüdyo, ürün duvarı, toptan masası, kombin ve koli paneli
-  - `sahne/` — Three.js sahnesi, insan modeli, giysi (`.kiy`), kumaş gölgelendiricisi, palet, raf ve koli
-  - `deneme/` — Kamera/fotoğraf tabanlı sanal deneme ve MediaPipe Pose entegrasyonu
-  - `stil/` — CSS dosyaları
-- `public/`
-  - `urun/` — Ürün görselleri (`<kod>.webp`, `<kod>-k.webp`, `olcu.json`)
-  - `models/` ve `models/insan/` — 3D `.glb` ve `.kiy` varlıkları
-  - `poz/` — Yerel MediaPipe Pose betik/WASM dosyaları
-  - `logo.svg`, `lisanslar.txt` — Logo ve üçüncü taraf lisans metni
-- `tools/` — Görsel (`urun-gorsel.py`), insan/giysi (`tools/insan/`) ve kumaş döküm (`tools/kumas/`) üretim betikleri
-- `tests/` — `node --test` ile çalışan testler
+  - `urunler.js`, `veri/`: temel katalog, ek ürünler, tükendi işaretleri, renk fotoğrafı listesi
+  - `siparis.js`, `fisNo.js`: mesaj metni, fiş linki, Excel, fiş numarası
+  - `depo.js`, `kaliciKoli.js`, `gecmis.js`: koli durumu, yenilemede koruma, son fişler
+  - `yapistir.js`: günlük dille yazılmış mesajı fişe çevirme
+  - `kaynak.js`: Instagram, Telegram, WhatsApp kaynağı
+  - `tembel.js`: katalog, toptan ve kombin bölümlerini ilk açılışta bir kez yükleme
+  - `urunPaketi.js`: yeni ürün paketi denetimi, gönderi metni
+  - `arayuz/`, `stil/`: ekranlar ve CSS
+  - `sahne/`, `deneme/`: 3D askı ve sanal deneme
+- `public/urun/`: ürün fotoğrafları (`r/` renk, `og/` paylaşım)
+- `tools/`: marka ve ürün sayfası üretimi, `urun-ekle.mjs`, görsel ve 3D araçları
+- `tests/`, `e2e/`: birim ve tarayıcı testleri
+- `docs/`: kurulum belgesi, test raporu
 
-## Ürün, Renk ve Seri Ekleme
+## Ürün ekleme ve tükendi işareti
 
-1. **Veri tanımı (`src/urunler.js`):**
-   - Yeni renk gerekiyorsa `RENKLER` nesnesine `{ ad, hex }` (çift renkli desenlerde ek olarak `hex2`) ekleyin.
-   - `KATALOG` dizisine `u(kod, post, kategori, ad, renkler, seri, ek)` yardımcısıyla yeni ürün ekleyin.
-   - `seri` alanı bir serideki beden dağılımını belirtir (ör. `{ S: 2, M: 2, L: 2 }`).
-   - 3D stüdyo, kombin ve sanal denemede giydirilecek ürünlerde `ek` nesnesinde `id`, `kisa`, `tur` (`'ust'` veya `'alt'`) ve `model` alanları tanımlanır.
-2. **Ürün görselleri (`tools/urun-gorsel.py`, Python + Pillow):**
-   ```bash
-   python -I tools/urun-gorsel.py <foto_klasoru> <liste.json> public/urun
-   ```
-   `liste.json` dosyası `[["kaynak_dosya_adi", "foto_kodu"], ...]` biçiminde olmalıdır. Betik `<foto_kodu>.webp`, 420×480 küçük boy `<foto_kodu>-k.webp` ve `olcu.json` üretir.
+`satici.html` ürün paketini hazırlar, komut projeye ekler:
+
+```bash
+npm run urun -- ncd-urun-paketi.json --dene   # yalnız denetler
+npm run urun -- ncd-urun-paketi.json          # görselleri ve kayıtları yazar
+```
+
+Ardından derleme ve yayın gerekir. Ürün şeması, görsel ölçüleri ve başka firmaya kurulum: [docs/yeniden-kullanım.md](docs/yeniden-kullanım.md).
+
+Temel kataloğu elle düzenlemek için `src/urunler.js` içindeki `u(kod, post, kategori, ad, renkler, seri, ek)` satırlarını kullanın. Toplu görsel küçültme: `python tools/urun-gorsel.py <foto_klasoru> <liste.json> public/urun`.
+
+## Bilinen sınırlar
+
+- Fiyat ve stok sitede yok; satıcı WhatsApp'tan teyit eder.
+- Fiş linkindeki bir ürün sonradan katalogdan kalkarsa o satır eklenmez, sayfa hangi satırların eksik olduğunu yazar.
+- `xlsx` paketinde dosya okumayla ilgili iki bilinen açık var ve npm'de düzeltmesi yok. Site bu paketle dosya okumaz, yalnız Excel yazar. Dosya okuma eklenecekse önce paket değiştirilmeli.
 
 ## İnsan ve Kıyafet Üretim Zinciri
 

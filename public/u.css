@@ -1,0 +1,463 @@
+/* Ürün başı sayfa stilleri — Askı Etiketi tasarım sistemi */
+:root {
+  --zemin: #FFFFFF;
+  --yuzey-2: #EFF0EE;
+  --murekkep: #16181A;
+  --metin-2: #54585C;
+  --cizgi: #D5D7D4;
+  --marka: #6A1530;
+  --etiket: #C9A87C;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--zemin);
+  color: var(--murekkep);
+  font-family: 'Sofia Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--zemin);
+  color: var(--murekkep);
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.u-kap {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.u-ust {
+  border-bottom: 1px solid var(--cizgi);
+  background-color: var(--zemin);
+}
+
+.u-marka {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 8px 0;
+  color: var(--murekkep);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+:focus-visible,
+.u-marka:focus-visible,
+.u-dugme:focus-visible,
+.u-benzer-kart:focus-visible {
+  outline: 2px solid var(--murekkep);
+  outline-offset: 2px;
+}
+
+.u-ana {
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+
+.u-urun {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.u-gorsel-kutu {
+  margin: 0;
+  background-color: var(--yuzey-2);
+  border: 1px solid var(--cizgi);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.u-gorsel {
+  width: 100%;
+  height: auto;
+  background-color: var(--yuzey-2);
+}
+
+.u-bilgi {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.u-baslik {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.u-kod {
+  display: block;
+  font-family: 'Sofia Sans Extra Condensed', 'Sofia Sans', system-ui, sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--murekkep);
+  overflow-wrap: anywhere;
+}
+
+.u-ad {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--murekkep);
+}
+
+.u-aciklama {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--metin-2);
+}
+
+.u-aciklama a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--murekkep);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.u-seri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--etiket);
+  border: 1px solid var(--murekkep);
+  border-radius: 3px;
+}
+
+.u-seri-kutular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.u-seri-kutu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  background-color: var(--zemin);
+  border: 1px solid var(--murekkep);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--murekkep);
+}
+
+.u-seri-ozet {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--murekkep);
+}
+
+.u-bolum-baslik {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--metin-2);
+}
+
+.u-renk-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.u-renk-oge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  background-color: var(--yuzey-2);
+  border: 1px solid var(--cizgi);
+  border-radius: 3px;
+}
+
+.u-renk-foto {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 2px;
+  background-color: var(--yuzey-2);
+}
+
+.u-renk-eksik {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background-color: var(--zemin);
+  border: 1px solid var(--cizgi);
+  border-radius: 2px;
+  text-align: center;
+}
+
+.u-renk-kare {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cizgi);
+  border-radius: 2px;
+  background-color: var(--yuzey-2);
+  overflow: hidden;
+}
+
+.u-renk-kare--cift {
+  display: inline-flex;
+}
+
+.u-renk-yari {
+  width: 50%;
+  height: 100%;
+}
+
+.u-renk-yok {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--metin-2);
+}
+
+.u-renk-ad {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--murekkep);
+  overflow-wrap: break-word;
+}
+
+.u-eylemler {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.u-dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 12px 16px;
+  border-radius: 3px;
+  border: 1px solid var(--cizgi);
+  background-color: var(--zemin);
+  color: var(--murekkep);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.u-dugme--ana {
+  background-color: var(--marka);
+  border-color: var(--marka);
+  color: var(--zemin);
+}
+
+.u-dugme--ikincil {
+  background-color: var(--yuzey-2);
+  border-color: var(--cizgi);
+  color: var(--murekkep);
+}
+
+.u-benzer {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cizgi);
+}
+
+.u-benzer-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.u-benzer-oge {
+  min-width: 0;
+}
+
+.u-benzer-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+  background-color: var(--yuzey-2);
+  border: 1px solid var(--cizgi);
+  border-radius: 3px;
+  color: var(--murekkep);
+  text-decoration: none;
+}
+
+.u-benzer-foto {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background-color: var(--yuzey-2);
+  border-radius: 2px;
+}
+
+.u-benzer-kod {
+  font-family: 'Sofia Sans Extra Condensed', 'Sofia Sans', system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--murekkep);
+}
+
+.u-alt {
+  border-top: 1px solid var(--cizgi);
+  background-color: var(--yuzey-2);
+  padding: 24px 0;
+}
+
+.u-adres {
+  font-style: normal;
+  font-size: 0.875rem;
+  color: var(--murekkep);
+  margin: 0 0 4px;
+}
+
+.u-not {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--metin-2);
+}
+
+/* Katalog renk kareleri (CSP uyumlu, satır içi stilsiz) */
+.u-renk--siyah { background-color: #101114; }
+.u-renk--beyaz { background-color: #F3F1ED; }
+.u-renk--ekru { background-color: #EFECE3; }
+.u-renk--kemik { background-color: #E2D6BF; }
+.u-renk--tas { background-color: #C4B6A4; }
+.u-renk--bej { background-color: #D2BE9F; }
+.u-renk--camel { background-color: #AC9363; }
+.u-renk--kahve { background-color: #3A221A; }
+.u-renk--bordo { background-color: #591024; }
+.u-renk--kirmizi { background-color: #A6111B; }
+.u-renk--lacivert { background-color: #141D3B; }
+.u-renk--mavi { background-color: #7398C9; }
+.u-renk--indigo { background-color: #3C4B72; }
+.u-renk--yesil { background-color: #194D33; }
+.u-renk--grimelanj { background-color: #BEC0C6; }
+.u-renk--gri { background-color: #8B8D93; }
+.u-renk--antrasit { background-color: #3A3C42; }
+
+.u-renk--haki-kahve-1 { background-color: #7D8659; }
+.u-renk--haki-kahve-2 { background-color: #3A221A; }
+.u-renk--krem-kahve-1 { background-color: #EFE2B4; }
+.u-renk--krem-kahve-2 { background-color: #3A221A; }
+.u-renk--pembe-bordo-1 { background-color: #E08FB2; }
+.u-renk--pembe-bordo-2 { background-color: #4A1624; }
+.u-renk--kirmizi-pembe-1 { background-color: #C21F35; }
+.u-renk--kirmizi-pembe-2 { background-color: #F0A9BF; }
+.u-renk--lacivert-kirmizi-1 { background-color: #141D3B; }
+.u-renk--lacivert-kirmizi-2 { background-color: #A31C2E; }
+.u-renk--mavi-kahve-1 { background-color: #9DB9D9; }
+.u-renk--mavi-kahve-2 { background-color: #3A221A; }
+.u-renk--lacivert-beyaz-1 { background-color: #141D3B; }
+.u-renk--lacivert-beyaz-2 { background-color: #F1EFEB; }
+.u-renk--haki-siyah-1 { background-color: #5F6B34; }
+.u-renk--haki-siyah-2 { background-color: #101114; }
+.u-renk--kirmizi-lacivert-1 { background-color: #A81A3A; }
+.u-renk--kirmizi-lacivert-2 { background-color: #141D3B; }
+.u-renk--fusya-siyah-1 { background-color: #96184A; }
+.u-renk--fusya-siyah-2 { background-color: #1B161B; }
+.u-renk--krem-siyah-1 { background-color: #EDE5D3; }
+.u-renk--krem-siyah-2 { background-color: #221815; }
+.u-renk--kirmizi-beyaz-1 { background-color: #C0202B; }
+.u-renk--kirmizi-beyaz-2 { background-color: #F1EFEB; }
+.u-renk--bordo-lacivert-1 { background-color: #8E1744; }
+.u-renk--bordo-lacivert-2 { background-color: #141D3B; }
+.u-renk--pembe-siyah-1 { background-color: #CF6F93; }
+.u-renk--pembe-siyah-2 { background-color: #2A1B22; }
+.u-renk--mavi-lacivert-1 { background-color: #6C8FC7; }
+.u-renk--mavi-lacivert-2 { background-color: #141D3B; }
+.u-renk--sari-siyah-1 { background-color: #E9DA8C; }
+.u-renk--sari-siyah-2 { background-color: #2A2620; }
+.u-renk--haki-koyu-1 { background-color: #75714A; }
+.u-renk--haki-koyu-2 { background-color: #35351F; }
+.u-renk--fusya-pembe-1 { background-color: #C21F54; }
+.u-renk--fusya-pembe-2 { background-color: #F0A3BD; }
+
+@media (min-width: 640px) {
+  .u-benzer-liste {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .u-ana {
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .u-urun {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .u-kod {
+    font-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u-dugme {
+    transition: none;
+  }
+}

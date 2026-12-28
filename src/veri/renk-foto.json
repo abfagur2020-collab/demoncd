@@ -1,0 +1,352 @@
+{
+  "0214": [
+    "antrasit",
+    "beyaz",
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "kirmizi",
+    "siyah"
+  ],
+  "026": [
+    "bej",
+    "bordo",
+    "kahve",
+    "siyah"
+  ],
+  "03007": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "03036": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "051-1": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "073": [
+    "antrasit",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "075": [
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "075-1": [
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "075-11": [
+    "antrasit",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "077": [
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "086": [
+    "bej",
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "09305": [
+    "grimelanj"
+  ],
+  "1001-1": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "kirmizi",
+    "lacivert",
+    "siyah"
+  ],
+  "1002-1": [
+    "beyaz",
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "1002-2": [
+    "kahve",
+    "kirmizi",
+    "lacivert",
+    "siyah",
+    "yesil"
+  ],
+  "1002-3": [
+    "haki-kahve",
+    "kirmizi-pembe",
+    "krem-kahve",
+    "lacivert-kirmizi",
+    "mavi-kahve",
+    "pembe-bordo"
+  ],
+  "1002-4": [
+    "fusya-siyah",
+    "haki-siyah",
+    "kirmizi-beyaz",
+    "kirmizi-lacivert",
+    "krem-siyah",
+    "lacivert-beyaz"
+  ],
+  "1008-1": [
+    "bordo-lacivert",
+    "fusya-pembe",
+    "haki-koyu",
+    "kirmizi-beyaz",
+    "lacivert-beyaz",
+    "mavi-lacivert",
+    "pembe-siyah",
+    "sari-siyah"
+  ],
+  "1010-2": [
+    "gri",
+    "kahve",
+    "kirmizi",
+    "lacivert",
+    "mavi",
+    "siyah"
+  ],
+  "1015": [
+    "beyaz",
+    "kahve",
+    "kirmizi",
+    "lacivert",
+    "siyah"
+  ],
+  "1017-2": [
+    "bordo",
+    "gri",
+    "indigo",
+    "kahve",
+    "kirmizi",
+    "lacivert",
+    "siyah"
+  ],
+  "1030": [
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "1032": [
+    "bordo",
+    "grimelanj",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "1039": [
+    "bej",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "201": [
+    "grimelanj",
+    "kahve",
+    "siyah"
+  ],
+  "202": [
+    "antrasit",
+    "grimelanj",
+    "kahve",
+    "siyah"
+  ],
+  "203": [
+    "antrasit",
+    "grimelanj",
+    "kahve",
+    "siyah"
+  ],
+  "300": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "300-1": [
+    "bordo",
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "3001": [
+    "antrasit",
+    "bordo",
+    "camel",
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "301": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "301-1": [
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "302": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "302-1": [
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "303": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "303-1": [
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "304": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "304-1": [
+    "bordo",
+    "gri",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "305": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ],
+  "3077": [
+    "kahve",
+    "kemik",
+    "lacivert",
+    "siyah"
+  ],
+  "312": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "313": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "314": [
+    "bej",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "315": [
+    "grimelanj",
+    "siyah"
+  ],
+  "316": [
+    "grimelanj",
+    "siyah"
+  ],
+  "317": [
+    "siyah"
+  ],
+  "319": [
+    "siyah"
+  ],
+  "320": [
+    "siyah"
+  ],
+  "321": [
+    "siyah"
+  ],
+  "323": [
+    "antrasit",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "324": [
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "326": [
+    "bej",
+    "gri",
+    "kahve",
+    "siyah"
+  ],
+  "329": [
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah"
+  ],
+  "330": [
+    "beyaz",
+    "bordo",
+    "kahve",
+    "lacivert",
+    "siyah",
+    "tas"
+  ]
+}

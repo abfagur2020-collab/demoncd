@@ -5,6 +5,7 @@ import {
   OZELLIK_ETIKETLERI,
   KATEGORILER,
   KATALOG,
+  TEMEL_KATALOG,
   URUNLER,
   urunBul,
   renkBul,
@@ -62,27 +63,37 @@ test('kalibre edilmiş RENKLER derin ve ayrışan hex değerlerine sahiptir', ()
   }
 });
 
-test('54 ürünün tamamında geçerli detay şeması ve dolu aciklama bulunur', () => {
-  assert.equal(KATALOG.length, 54);
+test('çekirdek 54 üründe detay şeması ve aciklama zorunlu, ek ürünlerde isteğe bağlı alanlar geçerlidir', () => {
+  assert.equal(TEMEL_KATALOG.length, 54);
+  assert.ok(KATALOG.length >= TEMEL_KATALOG.length);
   assert.equal(URUNLER.length, 9);
   assert.equal(KATEGORILER.length, 7);
 
-  for (const u of KATALOG) {
-    assert.equal(typeof u.aciklama, 'string', `${u.kod}: aciklama string olmalı`);
-    assert.ok(u.aciklama.trim().length >= 20, `${u.kod}: aciklama çok kısa`);
-    assert.ok(u.detay && typeof u.detay === 'object', `${u.kod}: detay eksik`);
-    assert.ok(YAKA_ENUM.has(u.detay.yaka), `${u.kod}: geçersiz yaka ${u.detay.yaka}`);
-    assert.ok(KOL_ENUM.has(u.detay.kol), `${u.kod}: geçersiz kol ${u.detay.kol}`);
-    assert.ok(BEL_ENUM.has(u.detay.bel), `${u.kod}: geçersiz bel ${u.detay.bel}`);
-    assert.ok(PACA_ENUM.has(u.detay.paca), `${u.kod}: geçersiz paca ${u.detay.paca}`);
-    assert.ok(KUMAS_ENUM.has(u.detay.kumas), `${u.kod}: geçersiz kumas ${u.detay.kumas}`);
-    assert.ok(CIZGI_ENUM.has(u.detay.cizgi), `${u.kod}: geçersiz cizgi ${u.detay.cizgi}`);
-    assert.ok(Array.isArray(u.detay.ozellik), `${u.kod}: ozellik dizi olmalı`);
+  const cekirdekKodlar = new Set(TEMEL_KATALOG.map((u) => u.kod));
 
-    const tekil = new Set(u.detay.ozellik);
-    assert.equal(tekil.size, u.detay.ozellik.length, `${u.kod}: tekrarlayan ozellik`);
-    for (const o of u.detay.ozellik) {
-      assert.ok(OZELLIK_ENUM.has(o), `${u.kod}: bilinmeyen ozellik ${o}`);
+  for (const u of KATALOG) {
+    const cekirdekMi = cekirdekKodlar.has(u.kod);
+    assert.equal(typeof u.aciklama, 'string', `${u.kod}: aciklama string olmalı`);
+    if (cekirdekMi) {
+      assert.ok(u.aciklama.trim().length >= 20, `${u.kod}: aciklama çok kısa`);
+      assert.ok(u.detay && typeof u.detay === 'object', `${u.kod}: detay eksik`);
+    }
+
+    if (u.detay) {
+      assert.ok(typeof u.detay === 'object', `${u.kod}: detay nesne olmalı`);
+      assert.ok(YAKA_ENUM.has(u.detay.yaka), `${u.kod}: geçersiz yaka ${u.detay.yaka}`);
+      assert.ok(KOL_ENUM.has(u.detay.kol), `${u.kod}: geçersiz kol ${u.detay.kol}`);
+      assert.ok(BEL_ENUM.has(u.detay.bel), `${u.kod}: geçersiz bel ${u.detay.bel}`);
+      assert.ok(PACA_ENUM.has(u.detay.paca), `${u.kod}: geçersiz paca ${u.detay.paca}`);
+      assert.ok(KUMAS_ENUM.has(u.detay.kumas), `${u.kod}: geçersiz kumas ${u.detay.kumas}`);
+      assert.ok(CIZGI_ENUM.has(u.detay.cizgi), `${u.kod}: geçersiz cizgi ${u.detay.cizgi}`);
+      assert.ok(Array.isArray(u.detay.ozellik), `${u.kod}: ozellik dizi olmalı`);
+
+      const tekil = new Set(u.detay.ozellik);
+      assert.equal(tekil.size, u.detay.ozellik.length, `${u.kod}: tekrarlayan ozellik`);
+      for (const o of u.detay.ozellik) {
+        assert.ok(OZELLIK_ENUM.has(o), `${u.kod}: bilinmeyen ozellik ${o}`);
+      }
     }
   }
 });
