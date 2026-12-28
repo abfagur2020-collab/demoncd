@@ -13,6 +13,7 @@ import {
   whatsappAdresi,
   fisLinkiYap,
   fisLinkindenKoliOku,
+  fisLinkindenAliciOku,
 } from '../src/siparis.js';
 
 test('ayar ve ürün katalog sözleşmesi eksiksizdir', () => {
@@ -202,6 +203,22 @@ test('fisLinkiYap ve fisLinkindenKoliOku siparişi kayıpsız kodlar ve çözer'
     [{ id: 'yuruyus', renk: 'siyah', seri: 2 }]
   );
   assert.deepEqual(fisLinkindenKoliOku('#siparis'), []);
+
+  const aliciliLink = fisLinkiYap(
+    koli,
+    { firma: 'A Butik', sehir: 'Ankara', teslimat: 'Kargo', not: 'Acil' },
+    'https://ncd-collection.vercel.app/'
+  );
+  assert.ok(aliciliLink.includes('firma=A%20Butik'));
+  assert.ok(aliciliLink.includes('sehir=Ankara'));
+  assert.deepEqual(fisLinkindenKoliOku(aliciliLink), koli);
+  assert.deepEqual(fisLinkindenAliciOku(aliciliLink), {
+    firma: 'A Butik',
+    sehir: 'Ankara',
+    teslimat: 'Kargo',
+    not: 'Acil',
+  });
+  assert.equal(fisLinkindenAliciOku('#siparis?fis=323:siyah:1'), null);
 });
 
 test('çok üründe WhatsApp adresi 1800 karakteri aşmaz ve sondaki ürünleri bütün olarak düşürür', () => {

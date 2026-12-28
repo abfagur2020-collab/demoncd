@@ -129,8 +129,15 @@ function siteTabanAdresiAl(tabanAdres = null) {
   return VARSAYILAN_SITE_ADRESI;
 }
 
-export function fisLinkiYap(koli, tabanAdres = null) {
+export function fisLinkiYap(koli, alici = null, tabanAdres = null) {
   if (!Array.isArray(koli) || koli.length === 0) return '';
+  let gercekAlici = alici;
+  let gercekTaban = tabanAdres;
+  if (typeof alici === 'string') {
+    gercekTaban = alici;
+    gercekAlici = null;
+  }
+
   const parcalar = [];
   for (const kalem of koli) {
     if (!kalem || typeof kalem !== 'object') continue;
@@ -142,7 +149,31 @@ export function fisLinkiYap(koli, tabanAdres = null) {
     parcalar.push(`${encodeURIComponent(kod)}:${encodeURIComponent(renk)}:${seri}`);
   }
   if (parcalar.length === 0) return '';
-  return `${siteTabanAdresiAl(tabanAdres)}#siparis?fis=${parcalar.join(',')}`;
+
+  const sorguParcalari = [`fis=${parcalar.join(',')}`];
+  const temizAlici = aliciTemizle(gercekAlici);
+  if (temizAlici) {
+    if (temizAlici.firma) sorguParcalari.push(`firma=${encodeURIComponent(temizAlici.firma)}`);
+    if (temizAlici.sehir) sorguParcalari.push(`sehir=${encodeURIComponent(temizAlici.sehir)}`);
+    if (temizAlici.teslimat) {
+      sorguParcalari.push(`teslimat=${encodeURIComponent(temizAlici.teslimat)}`);
+    }
+    if (temizAlici.not) sorguParcalari.push(`not=${encodeURIComponent(temizAlici.not)}`);
+  }
+
+  return `${siteTabanAdresiAl(gercekTaban)}#siparis?${sorguParcalari.join('&')}`;
+}
+
+export function fisLinkindenAliciOku(hashVeyaUrl) {
+  if (typeof hashVeyaUrl !== 'string' || !hashVeyaUrl.includes('?')) return null;
+  const soruIndeks = hashVeyaUrl.indexOf('?');
+  const parametreler = new URLSearchParams(hashVeyaUrl.slice(soruIndeks + 1));
+  return aliciTemizle({
+    firma: parametreler.get('firma') || '',
+    sehir: parametreler.get('sehir') || '',
+    teslimat: parametreler.get('teslimat') || '',
+    not: parametreler.get('not') || '',
+  });
 }
 
 export function fisLinkindenKoliOku(hashVeyaUrl) {
@@ -264,7 +295,7 @@ export function mesajYap(koli, alici = null) {
   }
   const { bloklar, toplamS, toplamP, modelSayisi } = urunBloklariYap(koli);
   if (bloklar.length === 0) return BOS_MESAJ;
-  const fisLinki = fisLinkiYap(koli);
+  const fisLinki = fisLinkiYap(koli, alici);
   return mesajBirlestir(bloklar, toplamS, toplamP, alici, modelSayisi, fisLinki);
 }
 
@@ -547,7 +578,7 @@ export function whatsappAdresi(koli, alici = null) {
     return taban + encodeURIComponent(BOS_MESAJ);
   }
 
-  const fisLinki = fisLinkiYap(koli);
+  const fisLinki = fisLinkiYap(koli, alici);
   const tamAdres =
     taban +
     encodeURIComponent(

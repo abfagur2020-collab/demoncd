@@ -28,7 +28,7 @@ import { duvarKur } from './arayuz/duvar.js';
 import { toptanKur } from './arayuz/toptanMasasi.js';
 import { kombinKur } from './arayuz/kombin.js';
 import { koliPaneliKur } from './arayuz/koliPaneli.js';
-import { fisLinkindenKoliOku } from './siparis.js';
+import { fisLinkindenKoliOku, fisLinkindenAliciOku } from './siparis.js';
 
 const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const olcumIstendi = new URLSearchParams(window.location.search).has('olcum');
@@ -328,6 +328,20 @@ async function baslat() {
   function fisLinkiniUygula(hash = window.location.hash) {
     const yuklenenKoli = fisLinkindenKoliOku(hash);
     if (yuklenenKoli.length > 0) {
+      const yuklenenAlici = fisLinkindenAliciOku(hash);
+      const alanlar = [
+        ['alici-firma', yuklenenAlici?.firma || ''],
+        ['alici-sehir', yuklenenAlici?.sehir || ''],
+        ['alici-teslimat', yuklenenAlici?.teslimat || ''],
+        ['alici-not', yuklenenAlici?.not || ''],
+      ];
+      for (const [id, deger] of alanlar) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = deger;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
       depo.yaz({ koli: yuklenenKoli });
     }
   }
