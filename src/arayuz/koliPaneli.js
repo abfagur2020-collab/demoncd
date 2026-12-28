@@ -36,7 +36,7 @@ export function koliPaneliKur() {
     if (whatsappEl) {
       whatsappEl.href = adres;
       const bos = !Array.isArray(koli) || koli.length === 0;
-      whatsappEl.textContent = bos ? t('koli.waBilgi') : t('siparis.excelWaPaylas');
+      whatsappEl.textContent = bos ? t('koli.waBilgi') : t('siparis.whatsappGonder');
     }
     document.querySelectorAll('[data-whatsapp-baglanti]').forEach((a) => {
       a.href = adres;
@@ -167,40 +167,7 @@ export function koliPaneliKur() {
     window.print();
   });
 
-  // WhatsApp'tan gönder tıklandığında sepette ürün varsa Excel indir + doğrudan WhatsApp sohbetini aç
-  let waGonderiliyor = false;
-
-  async function waExcelTetikle(olay) {
-    const { koli } = depo.al();
-    if (!Array.isArray(koli) || koli.length === 0) {
-      waBaglantilariniGuncelle(koli);
-      return;
-    }
-    olay.preventDefault();
-    if (waGonderiliyor) return;
-    waGonderiliyor = true;
-    waBaglantilariniGuncelle(koli);
-    try {
-      const sonuc = await whatsappExcelIleGonder(depo, aliciOku());
-      if (sonuc?.yontem === 'indirme-ve-wa') {
-        const mesaj = t('siparis.excelWaToast');
-        bildirimGoster(mesaj);
-        toastGoster(mesaj, false);
-      }
-    } catch (err) {
-      console.error('WhatsApp için Excel oluşturulamadı:', err);
-      bildirimGoster(t('koli.excelHata'));
-      toastGoster(t('koli.excelHata'), false);
-    } finally {
-      waGonderiliyor = false;
-    }
-  }
-
-  document.querySelectorAll('[data-whatsapp-baglanti]').forEach((el) => {
-    el.dataset.waExcelBagli = '1';
-  });
-  if (whatsappEl) whatsappEl.dataset.waExcelBagli = '1';
-
+  // WhatsApp'tan gönder tıklandığında en güncel adresle doğrudan NCD Collection sohbetini aç
   if (document.documentElement.dataset.waExcelDelegasyon !== '1') {
     document.documentElement.dataset.waExcelDelegasyon = '1';
     document.addEventListener('click', (olay) => {
@@ -208,7 +175,7 @@ export function koliPaneliKur() {
         'a[data-whatsapp-baglanti], #koli-whatsapp, #koli-wa, #siparis-wa'
       );
       if (!hedef) return;
-      waExcelTetikle(olay);
+      waBaglantilariniGuncelle(depo.al().koli);
     });
   }
 
