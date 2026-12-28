@@ -1985,6 +1985,22 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit } = {}) {
     const urun = suzulenListe[acikUrunIndex];
     if (!urun) return;
 
+    // Hiç renk artırılmadıysa ve ürün kolide yoksa ilk renkten 1 seri otomatik seç
+    let toplamSecili = 0;
+    for (const rId of urun.renkler) {
+      toplamSecili += aktifRenkSayaclari.get(rId) || 0;
+    }
+    const kolideVarMi = depo.al().koli.some((k) => k.id === urun.id);
+    if (toplamSecili === 0 && !kolideVarMi && urun.renkler.length > 0) {
+      const ilkRenk = urun.renkler[0];
+      const ilkKontrol = satirKontrolleri.get(ilkRenk);
+      if (ilkKontrol) {
+        ilkKontrol(1);
+      } else {
+        aktifRenkSayaclari.set(ilkRenk, 1);
+      }
+    }
+
     let yeniKoli = depo.al().koli;
     for (const rId of urun.renkler) {
       const hedefSeri = aktifRenkSayaclari.get(rId) || 0;

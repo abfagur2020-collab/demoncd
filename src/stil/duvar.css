@@ -725,14 +725,14 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 0.28rem;
+  gap: 0.45rem;
   flex-shrink: 0;
 }
 
 .duvar-renk-kare {
   position: relative;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: inline-block;
   border: 1px solid rgba(20, 17, 18, 0.26);
@@ -742,7 +742,7 @@
 .duvar-renk-kare::after {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -10px -2px;
 }
 
 .duvar-renk-kare-btn {

@@ -309,13 +309,13 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 0.45rem;
 }
 
 .rail-hud-swatches .renk-dugme {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   padding: 5px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -324,7 +324,7 @@
 .rail-hud-swatches .renk-dugme::after {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -4px -2px;
 }
 
 .rail-hud-eylemler {

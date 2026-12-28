@@ -110,17 +110,23 @@ function dalgaAcikTonMu(el) {
 
 function dalgaOlustur(el, e) {
   if (azHareketAktifMi()) return;
-  if (el.matches(DALGA_YOK_SECICI) || el.classList.contains('duvar-kart-ac')) return;
+  if (
+    el.matches(DALGA_YOK_SECICI) ||
+    el.classList.contains('duvar-kart-ac') ||
+    el.classList.contains('duvar-hizli-ekle') ||
+    el.id === 'duvar-dialog-ekle' ||
+    el.id === 'detail-add'
+  ) {
+    return;
+  }
 
   const rect = el.getBoundingClientRect();
   if (rect.width < 12 || rect.height < 12) return;
 
-  // Statik konumlandırmalı öğelerde dalganın taşmasını engelle
-  const pos = getComputedStyle(el).position;
-  if (pos === 'static') {
-    el.classList.add('taktil-kap');
-  } else if (getComputedStyle(el).overflow === 'visible') {
-    el.classList.add('taktil-kirp');
+  // Statik/overflow:visible öğelerde pointerdown anında layout mutasyonu yapma (iOS click düşmesini önler)
+  const stil = getComputedStyle(el);
+  if (stil.position === 'static' || stil.overflow === 'visible') {
+    return;
   }
 
   // Aynı öğede en fazla 3 eşzamanlı dalga tut
