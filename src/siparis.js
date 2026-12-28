@@ -379,13 +379,43 @@ export async function excelOnIsit(depo, alici = {}) {
   return hazirExcelOnbellek;
 }
 
+function mobilCihazMi() {
+  if (typeof navigator !== 'undefined' && /(iPad|iPhone|iPod)/i.test(navigator.userAgent || '')) {
+    return true;
+  }
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function whatsappAc(adres, gecikmeMs = 0) {
+  if (typeof window === 'undefined') return;
+  if (mobilCihazMi()) {
+    const git = () => {
+      window.location.href = adres;
+    };
+    if (gecikmeMs > 0) {
+      setTimeout(git, gecikmeMs);
+    } else {
+      git();
+    }
+    return;
+  }
+  if (typeof window.open === 'function') {
+    window.open(adres, '_blank', 'noopener,noreferrer');
+  }
+}
+
 export async function whatsappExcelIleGonder(depo, alici = {}) {
   const koli = depoKoliAl(depo);
   const adres = whatsappAdresi(koli, alici);
   if (!Array.isArray(koli) || koli.length === 0) {
-    if (typeof window !== 'undefined' && typeof window.open === 'function') {
-      window.open(adres, '_blank', 'noopener,noreferrer');
-    }
+    whatsappAc(adres, 0);
     return { yontem: 'wa-bos', dosyaAd: null };
   }
 
@@ -395,54 +425,19 @@ export async function whatsappExcelIleGonder(depo, alici = {}) {
     hazirExcelOnbellek.anahtar === anahtar &&
     Boolean(hazirExcelOnbellek.blob);
 
-  // iOS Safari Web Share API Level 2: önceden ısıtılmış File hazırsa tıklama jesti içinde
-  // hiçbir await olmadan senkron olarak navigator.share() çağrılır (NotAllowedError önlenir).
   const paket = onbellekHazir ? hazirExcelOnbellek : await excelOnIsit(koli, alici);
   if (!paket || !paket.blob) {
-    if (typeof window !== 'undefined' && typeof window.open === 'function') {
-      window.open(adres, '_blank', 'noopener,noreferrer');
-    }
+    whatsappAc(adres, 0);
     return { yontem: 'wa-bos', dosyaAd: null };
   }
 
-  const { dosyaAd, blob, xlsxFile } = paket;
-  const mesaj = mesajYap(koli, alici);
+  const { dosyaAd, blob } = paket;
   saticiyaKopyaGonder(koli, blob, dosyaAd, alici);
 
-  if (
-    xlsxFile &&
-    typeof navigator !== 'undefined' &&
-    typeof navigator.canShare === 'function' &&
-    typeof navigator.share === 'function'
-  ) {
-    let paylasilabilir = false;
-    try {
-      paylasilabilir = navigator.canShare({ files: [xlsxFile] });
-    } catch {
-      paylasilabilir = false;
-    }
-
-    if (paylasilabilir) {
-      try {
-        await navigator.share({
-          files: [xlsxFile],
-          title: 'NCD Collection',
-          text: mesaj,
-        });
-        return { yontem: 'paylasim', dosyaAd };
-      } catch (err) {
-        if (err?.name === 'AbortError') {
-          return { yontem: 'iptal', dosyaAd };
-        }
-        // Paylaşım hatasında masaüstü indirme + WhatsApp akışına düş.
-      }
-    }
-  }
-
+  // Doğrudan .xlsx indir ve NCD Collection (+90 544 487 73 34) WhatsApp sohbetini aç.
+  // navigator.share() kullanılmaz: iOS/Android'de kişi seçtirmeden direkt sohbete gidilir.
   blobIndir(blob, dosyaAd);
-  if (typeof window !== 'undefined' && typeof window.open === 'function') {
-    window.open(adres, '_blank', 'noopener,noreferrer');
-  }
+  whatsappAc(adres, 120);
   return { yontem: 'indirme-ve-wa', dosyaAd };
 }
 
