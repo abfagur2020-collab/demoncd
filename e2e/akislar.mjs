@@ -1407,4 +1407,83 @@ export const AKISLAR = [
       }
     },
   },
+
+  // (ag) Toptan sayaç birimleri sayıya ve dile göre tekil/çoğul doğru yazılır
+  {
+    ad: 'ag-toptan-birim-dil',
+    async calistir({ adres, sayfa }) {
+      const sayiBekle = (secici, deger) =>
+        sayfa.waitForFunction(
+          ({ s, d }) => document.querySelector(s)?.textContent?.trim() === d,
+          { s: secici, d: String(deger) }
+        );
+      const birimleriDenetle = async (dil, beklenen) => {
+        await sayfa.waitForFunction((d) => document.documentElement.lang === d, dil);
+        const metinler = await sayfa
+          .locator('#sayfa-toptan [data-toptan-birim]')
+          .evaluateAll((els) => els.map((el) => `${el.dataset.toptanBirim}:${el.textContent.trim()}`));
+        assert.equal(metinler.length, 5, `${dil}: toptan birim etiketi sayısı`);
+        for (const [tur, beklenenMetin] of Object.entries(beklenen)) {
+          const bulunan = metinler
+            .filter((m) => m.startsWith(`${tur}:`))
+            .map((m) => m.slice(tur.length + 1));
+          assert.ok(bulunan.length >= 1, `${dil}: ${tur} etiketi yok`);
+          for (const metin of bulunan) {
+            assert.equal(metin, beklenenMetin, `${dil} ${tur}: ${metin}`);
+          }
+        }
+      };
+      const dilSec = async (dil) => {
+        await sayfa.locator(`#ust-cubuk .dil-dugme[data-dil="${dil}"]`).click();
+        await sayfa.waitForFunction((d) => document.documentElement.lang === d, dil);
+      };
+
+      await sayfa.setViewportSize({ width: 1440, height: 900 });
+      await sayfa.goto(`${adres}/#toptan`, { waitUntil: 'domcontentloaded' });
+      await sayfa.locator('.toptan-satir').first().waitFor({ state: 'visible' });
+
+      // Boş koli: sıfır biçimi
+      await sayfa.waitForFunction(() => document.querySelectorAll('#sayfa-toptan [data-toptan-birim]').length === 5);
+      await dilSec('en');
+      await birimleriDenetle('en', { seri: 'runs', parca: 'pieces', model: 'styles' });
+      await dilSec('ru');
+      await birimleriDenetle('ru', { seri: 'серий', parca: 'шт.', model: 'моделей' });
+
+      // 1 seri, 1 model: tekil
+      await sayfa.locator('.toptan-satir').first().locator('.toptan-hucre').first().click();
+      await sayiBekle('#toptan-sahne-seri', 1);
+      await sayiBekle('#toptan-model-sayi', 1);
+      const parca1 = Number((await sayfa.locator('#toptan-sahne-parca').textContent())?.trim());
+      assert.ok(parca1 > 1, `Tek seri parça sayısı beklenmedik: ${parca1}`);
+      await birimleriDenetle('ru', { seri: 'серия', parca: 'шт.', model: 'модель' });
+      await dilSec('en');
+      await birimleriDenetle('en', { seri: 'run', parca: 'pieces', model: 'style' });
+
+      // 2 seri, 1 model
+      await sayfa.locator('.toptan-satir').first().locator('.toptan-hucre').first().click();
+      await sayiBekle('#toptan-sahne-seri', 2);
+      await birimleriDenetle('en', { seri: 'runs', parca: 'pieces', model: 'style' });
+
+      // İkinci modelden bir seri: 3 seri, 2 model
+      await sayfa.locator('.toptan-satir').nth(1).locator('.toptan-hucre').first().click();
+      await sayiBekle('#toptan-sahne-seri', 3);
+      await sayiBekle('#toptan-model-sayi', 2);
+      await birimleriDenetle('en', { seri: 'runs', parca: 'pieces', model: 'styles' });
+      await dilSec('ru');
+      await birimleriDenetle('ru', { seri: 'серии', parca: 'шт.', model: 'модели' });
+
+      // Temizle: 0'a döner, sıfır biçimi
+      await sayfa.locator('#toptan-temizle').click();
+      await sayfa.locator('#toptan-temizle').click();
+      await sayiBekle('#toptan-sahne-seri', 0);
+      await birimleriDenetle('ru', { seri: 'серий', parca: 'шт.', model: 'моделей' });
+
+      // Arapça ve Türkçe etiketler sayıdan bağımsız kalır
+      await dilSec('ar');
+      await birimleriDenetle('ar', { seri: 'سيري', parca: 'قطعة', model: 'موديل' });
+      await dilSec('tr');
+      await birimleriDenetle('tr', { seri: 'seri', parca: 'parça', model: 'model' });
+      await tasmaYok(sayfa, 'toptan 1440');
+    },
+  },
 ];

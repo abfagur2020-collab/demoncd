@@ -77,6 +77,59 @@ test('İngilizcede tekil ve çoğul genel ve toptan özetlerinde de doğru seçi
   dilAyarla('tr');
 });
 
+test('toptan sayaç birimleri sayıya göre tekil/çoğul yazılır (dört dil)', () => {
+  // Türkçe ve Arapça etiket sayıdan bağımsız kalır
+  dilAyarla('tr');
+  for (const n of [0, 1, 2, 5]) {
+    assert.equal(t('toptan.seriBirim', { n }), 'seri');
+    assert.equal(t('toptan.parcaBirim', { n }), 'parça');
+    assert.equal(t('toptan.modelBirim', { n }), 'model');
+  }
+  dilAyarla('ar');
+  for (const n of [0, 1, 2, 5]) {
+    assert.equal(t('toptan.seriBirim', { n }), 'سيري');
+    assert.equal(t('toptan.parcaBirim', { n }), 'قطعة');
+    assert.equal(t('toptan.modelBirim', { n }), 'موديل');
+  }
+
+  // İngilizce: 1 tekil, 0 ve 1'den büyükler çoğul
+  dilAyarla('en');
+  for (const [n, seri, parca, model] of [
+    [0, 'runs', 'pieces', 'styles'],
+    [1, 'run', 'piece', 'style'],
+    [2, 'runs', 'pieces', 'styles'],
+    [8, 'runs', 'pieces', 'styles'],
+  ]) {
+    assert.equal(t('toptan.seriBirim', { n }), seri, `en seri ${n}`);
+    assert.equal(t('toptan.parcaBirim', { n }), parca, `en parça ${n}`);
+    assert.equal(t('toptan.modelBirim', { n }), model, `en model ${n}`);
+  }
+
+  // Rusça: 1, 21 → серия/модель; 2-4, 22-24 → серии/модели; 0, 5-20, 11-14 → серий/моделей
+  dilAyarla('ru');
+  for (const [n, seri, model] of [
+    [0, 'серий', 'моделей'],
+    [1, 'серия', 'модель'],
+    [2, 'серии', 'модели'],
+    [3, 'серии', 'модели'],
+    [4, 'серии', 'модели'],
+    [5, 'серий', 'моделей'],
+    [11, 'серий', 'моделей'],
+    [12, 'серий', 'моделей'],
+    [14, 'серий', 'моделей'],
+    [21, 'серия', 'модель'],
+    [22, 'серии', 'модели'],
+    [25, 'серий', 'моделей'],
+  ]) {
+    assert.equal(t('toptan.seriBirim', { n }), seri, `ru seri ${n}`);
+    assert.equal(t('toptan.modelBirim', { n }), model, `ru model ${n}`);
+  }
+  for (const n of [0, 1, 2, 5, 21]) {
+    assert.equal(t('toptan.parcaBirim', { n }), 'шт.', `ru parça ${n}`);
+  }
+  dilAyarla('tr');
+});
+
 test('dilYon: ar rtl, diğerleri ltr', () => {
   assert.equal(dilYon('ar'), 'rtl');
   for (const k of ['tr', 'en', 'ru']) assert.equal(dilYon(k), 'ltr');

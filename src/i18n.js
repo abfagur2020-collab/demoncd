@@ -591,9 +591,9 @@ const SOZLUK = {
     'toptan.kategoriAria': 'Category filter',
     'toptan.renkVeSeri': 'Color and size runs',
     'toptan.parca': 'Pieces',
-    'toptan.seriBirim': 'runs',
-    'toptan.parcaBirim': 'pieces',
-    'toptan.modelBirim': 'styles',
+    'toptan.seriBirim': '{n|run|runs}',
+    'toptan.parcaBirim': '{n|piece|pieces}',
+    'toptan.modelBirim': '{n|style|styles}',
     'toptan.bedenAria': 'Size breakdown',
     'toptan.askiBirim': 'hangers',
     'toptan.askiSayisi': 'Number of hangers',
@@ -954,9 +954,9 @@ const SOZLUK = {
     'toptan.kategoriAria': 'Фильтр по категориям',
     'toptan.renkVeSeri': 'Цвет и серии',
     'toptan.parca': 'Штук',
-    'toptan.seriBirim': 'серий',
+    'toptan.seriBirim': '{n|серия|серии|серий}',
     'toptan.parcaBirim': 'шт.',
-    'toptan.modelBirim': 'моделей',
+    'toptan.modelBirim': '{n|модель|модели|моделей}',
     'toptan.bedenAria': 'Распределение по размерам',
     'toptan.askiBirim': 'вешалок',
     'toptan.askiSayisi': 'Количество вешалок',
@@ -1484,9 +1484,21 @@ export function t(anahtar, degiskenler = {}) {
   if (KATALOG_SAYI_ANAHTARLARI.has(anahtar)) {
     varsayilan.n = KATALOG.length;
   }
-  // {n|run|runs}: sayı 1 ise ilk, değilse ikinci sözcük
-  const sayili = String(metin).replace(/\{(\w+)\|([^|}]*)\|([^|}]*)\}/g, (_, ad, tekil, cogul) =>
-    Number(degiskenler?.[ad]) === 1 ? tekil : cogul
+  // {n|run|runs}: sayı 1 ise ilk, değilse ikinci sözcük.
+  // Üç biçimli {n|серия|серии|серий}: Rusça kuralı (1, 21 → ilk; 2-4, 22-24 → ikinci; 0, 5-20, 11-14 → üçüncü)
+  const sayili = String(metin).replace(
+    /\{(\w+)\|([^|}]*)\|([^|}]*)(?:\|([^|}]*))?\}/g,
+    (_, ad, bir, iki, uc) => {
+      const n = Number(degiskenler?.[ad]);
+      if (uc !== undefined) {
+        const sonIki = n % 100;
+        const son = n % 10;
+        if (son === 1 && sonIki !== 11) return bir;
+        if (son >= 2 && son <= 4 && (sonIki < 12 || sonIki > 14)) return iki;
+        return uc;
+      }
+      return n === 1 ? bir : iki;
+    }
   );
   return sayili.replace(/\{(\w+)\}/g, (m, ad) => {
     if (degiskenler != null && degiskenler[ad] !== undefined) {

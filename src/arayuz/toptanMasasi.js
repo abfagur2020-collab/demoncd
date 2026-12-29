@@ -14,6 +14,11 @@ const ASKI_ADIM = 6;
 const ASKI_CIZGI_SAYISI = 120;
 // Dik ekranda sahne paleti ortalar ve tablonun altında kalır; sütun yalnız yatay geniş ekranda açılır.
 const PALET_EKRANI = '(min-width: 1024px) and (min-aspect-ratio: 17/20)';
+const BIRIM_ANAHTARLARI = {
+  seri: 'toptan.seriBirim',
+  parca: 'toptan.parcaBirim',
+  model: 'toptan.modelBirim',
+};
 
 function hexParcala(hex) {
   const temiz = String(hex || '#141112').replace('#', '');
@@ -768,6 +773,12 @@ export function toptanKur({
 
   function altCubuguGuncelle(koli, aninda = false) {
     const ozet = koliOzeti(koli || []);
+    const birimSayilari = { seri: ozet.seri, parca: ozet.parca, model: ozet.urun };
+    document.querySelectorAll('#sayfa-toptan [data-toptan-birim]').forEach((el) => {
+      const tur = el.getAttribute('data-toptan-birim');
+      const anahtar = BIRIM_ANAHTARLARI[tur];
+      if (anahtar) el.textContent = t(anahtar, { n: birimSayilari[tur] });
+    });
     if (aninda || azHareket) {
       for (const [anahtar, el, val] of [
         ['seri', seriSayiEl, ozet.seri],
