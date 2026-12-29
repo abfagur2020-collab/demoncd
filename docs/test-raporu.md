@@ -1,75 +1,83 @@
 # Test raporu
 
-Tarih: 29.12.2026. Sürüm 29.12.2026'da https://ncd-collection.vercel.app adresinde yayına alındı. Aşağıdaki tablo yerel derlemenin, "Canlı kontrol" bölümü yayındaki sitenin sonucudur.
+Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için yerel derleme ve önizleme (http://127.0.0.1:5179) kontrollerini anlatır. Kontroller Windows'ta Node ve gerçek Chrome ile yapıldı. WhatsApp ve Telegram bağlantılarına tıklanmadı; yalnız `href` değerleri okundu.
 
 ## Sonuç
 
-Otomatik kontrollerin tamamı geçti. Canlı site de kontrol edildi. Gerçek telefonda WhatsApp denemesi **yapılmadı**; cihaz gerekiyor.
-
 | Kontrol | Sonuç |
 |---|---|
-| Birim testleri (`npm test`) | 174 / 174 (başlangıç: 51 / 51) |
-| Uçtan uca akışlar (`npm run test:e2e`) | 20 / 20, dış istek 0 |
-| Lint | Hata yok |
-| axe, 9 adres | İhlal yok |
-| 50 ekran görüntüsü: 5 genişlik × 10 sayfa | Yatay taşma, konsol hatası, dış istek yok |
-| Lighthouse mobil | Performans 99, erişilebilirlik 100, en iyi uygulamalar 100, SEO 100 |
+| Lint (`npm run lint`) | Hata yok |
+| Birim testleri (`npm test`) | 209 / 209 |
+| Derleme (`npm run build`) | Başarılı |
+| Uçtan uca akışlar (`npm run test:e2e`) | 32 / 32, 79,9 sn, dış istek 0 |
+| Dokuz maddenin kabul ölçütleri (önizleme) | 10 / 10 kontrol geçti (dokuz madde + ek adresler) |
+| axe-core (`serious` / `critical`) | 19 çağrı, ihlal 0 |
+| Ekran görüntüsü (320, 390, 768, 1440 px) | 102 PNG; yatay taşma 0, konsol hatası 0, dış istek 0 |
+| Bozuk adres (gerçek 404) | `/kotu/adres/x` ve `/olmayan`: 404 kodu, stilli, `noindex`, betik 0, dış istek 0 |
 
-## Canlı kontrol (29.12.2026)
+Önceki sürümle karşılaştırma: birim testleri 174'ten 209'a, uçtan uca akışlar 20'den 32'ye çıktı.
 
-- Instagram linkinden giriş → `330` araması → 2 seri siyah → yenileme → WhatsApp metni: doğru ürün, 16 parça, sipariş numarası ve "Kaynak: Instagram". Mesaj gönderilmedi.
-- Fiş linki temiz bir tarayıcıda aynı toplamı ve numarayı açtı.
-- Katalog, toptan, askı, kombin, satıcı aracı, gizlilik ve ürün sayfası: konsol hatası, dış istek, yatay taşma yok.
-- Güvenlik başlıkları geliyor; `satici.html` `noindex`; belgeler ve ayar dosyası sitede açılmıyor (404).
-- Lighthouse mobil, tek ölçüm: performans, erişilebilirlik, en iyi uygulamalar ve SEO 100; LCP 0,9 sn, TBT 10 ms, 248 KB.
+## Dokuz madde
 
-## Sipariş doğruluğu: önce ve sonra
-
-| Durum | Önce | Sonra |
-|---|---|---|
-| Çok modelli fişte mesajdan düşen model | 6 modelde 1, 10'da 4, 20'de 14 | 54 modelin 54'ü mesajda (3.819 karakter) |
-| Sayfa yenilenince | Koli siliniyordu | Koli ve fiş numarası duruyor |
-| Fiş linkinde katalogdan kalkmış ürün | Sessizce düşüyordu | Eklenmeyen satır ekrana yazılıyor |
-| Günlük dille yazılmış mesaj | Elle okunuyordu | 33 zor örnek ve 300 gidiş-dönüş denemesinde hata yok; belirsiz satır sorulur |
-
-## Hız
-
-İlk taban ölçümü (28.12.2026) 72 puan ve 1.600 ms engelleme süresi (TBT) göstermişti. **Bu değer tekrarlanamadı:** aynı eski sürüm 29.12.2026'da boş makinede 100 puan ve 50 ms aldı. İlk ölçümde makine büyük olasılıkla başka işlerle yüklüydü. Bu yüzden "72'den 99'a çıktı" denmemeli.
-
-Geçerli karşılaştırma, iki sürümün art arda ve dönüşümlü ölçümüdür:
-
-| Koşul | Ölçü | Önce | Sonra |
+| # | Madde | Ne yapıldı | Nasıl denendi |
 |---|---|---|---|
-| Her koşulda | İlk yüklenen veri | 828 KB | 240 KB |
-| İşlemci 12 kat yavaş (ikişer ölçüm) | Performans | 82, 83 | 90, 90 |
-| | TBT | 670, 650 ms | 410, 410 ms |
-| | CLS | 0,014 | 0,023 |
-| Lighthouse varsayılanı (4 kat, birer ölçüm) | Performans | 100 | 99 |
-| | TBT | 50 ms | 110 ms |
-| | LCP | 0,9 sn | 0,9 sn |
+| 4.1 | Seçilmeyen renk koliye girmesin | `src/arayuz/duvar.js`: renk seçilmeden "Koliye ekle" koliye dokunmuyor; "Önce renk ve seri seçin" uyarısı `role="status"` ile çıkıyor, odak ilk + düğmesine gidiyor; seçim yapılınca uyarı kalkıyor. Ürün kolideyken bütün renkler 0 yapılıp basılınca ürün koliden çıkıyor ve düğme dört dilde "Koliden çıkarıldı" yazıyor. | `v-bos-ekleme-uyarisi`: 330, 1001-1, 075 × 390 ve 1440 px; boş eklemede koli 0, uyarı çıkıyor, odak ilk +, Enter ile seçim, ekle ile doğru renk ve adet, 0 yapıp ekleyince koliden çıkarma. `af-koliden-cikarma-dort-dil`: dört dilde ekle → 0 → çıkar mesajı. Önizleme kabul 4.1 aynı akışı üç üründe doğruladı. |
+| 4.2 | Sil geri alınabilsin | `src/siparis.js` `koliGeriKoy(koli, kalem, dizin)` + `#koli-geri-al` bildirimi; 8 saniye görünür; satır eski sırasına ve adedine döner; arka arkaya silmede son silinen geri gelir; son satır silinip geri alınınca fiş numarası ve alıcı bilgisi korunur. | `w-sil-geri-al`: alıcı bilgisi (firma, şehir, teslimat, not) doldurulup son satırlar silinip geri alındı; form ve WhatsApp mesajı korunuyor. Önizleme kabul 4.2: tek satırlı ve üç satırlı fişte orta satırın eski yerine dönmesi, arka arkaya silme, tamamen boşalıp geri alma, fiş no ve alıcı bilgisi; düğme yüksekliği ≥ 44 px; bildirim yaklaşık 8 sn sonra kapanıyor. |
+| 4.3 | Kod bulunamayınca çıkış yolu | `src/kodArama.js` `koduSorMesaji` / `koduSorAdresi`: ana sayfa kod kutusu ve katalog öneri kutusunda "Bu kodu WhatsApp'tan sor" bağlantısı (`#duvar-bos-sor`, `.duvar-oneri-sor`). Aranan metin satır sonlarından arındırılıyor, 60 karakterde kesiliyor; `&`, `#`, `%` ve emoji bağlantıyı bozmuyor. Model var ama süzgeç gizliyorsa bağlantı çıkmıyor. | `x-bulunamayan-kod-whatsapp`: 9999, `zq&x=1#%`, 300+ karakterlik metin; href doğru numara ve doğru mesajla okundu; süzgeç gizlerken bağlantı yok. Önizleme kabul 4.3: ana sayfadan 9999, katalogdan `zq&x=1#%`, 330 + Tayt süzgecinde bağlantı yok. |
+| 4.4 | Çok kelimeli arama | `src/arama.js` `urunSkoru`: önce tam metin aranıyor; sonuç yoksa metin kelimelere bölünüp her kelime kod, ad, kumaş, renk, kategori ya da özellikte aranıyor. Türkçe adlar ve etkin dildeki adlar birlikte bakılıyor. Katalog ve toptan masası aynı işlevi kullanıyor. | `y-kelimeli-arama`: `330 siyah`, `siyah 330`, `bordo body`, İngilizcede `black body`, `330 zzz`, `9999`, `1001 - 1`. Önizleme kabul 4.4: `330 siyah` ve `siyah 330` 330'u buldu; `bordo body` sonuçlarının her kartında kategori Body, renk matrisinde Bordo var; `?lang=en` ile `black body` sonuçlarında kategori Bodysuits, renk Black; `9999` ve `330 zzz` boş; `1001 - 1` 1001-1'i buldu. |
+| 4.5 | Yabancı dil tamamlansın | `src/urunDil.js` ile 54 ürünün adı, açıklaması, renk, kategori, kumaş ve özellik adı EN/RU/AR'ye çevrildi; `src/i18n.js` sabit yazılar. Buzzy, Yumoş gibi ticari kumaş adları çevrilmiyor, yanında türü yazıyor. Çevirisi olmayan ürün Türkçe adıyla görünüyor. Dil değişince açık pencere de çevriliyor. WhatsApp mesajı, Excel ve `satici.html` Türkçe kalıyor. | `h-dort-dil`, `z-uc-dil-urun-adlari`, `af-koliden-cikarma-dort-dil`: dört dilde `html lang/dir`, ekranda Türkçe kalmaması, ürün/renk adları, satıcıya giden mesajın Türkçe kalması. Önizleme kabul 4.5: açık 330 penceresinde TR → EN → RU → AR geçişinde başlık ve düğme metinleri değişiyor, `dir="rtl"` doğru. Dil taraması: 39 tarama, yalnız bilinçli Türkçe (aşağıda). |
+| 4.6 | Askıda önce gerçek fotoğraf | `src/arayuz/askiKatalog.js`: "Parçayı incele" gerçek fotoğrafla açılıyor (`#detail-mod-foto`); 3D düğmeyle seçiliyor (`#detail-mod-3d`); 3D açıkken "3D görünüm temsilidir" notu (`#detail-3d-not`) görünüyor. Katalogdan "Askıda gör" doğrudan 3D açıyor. Askı listesinde seçili ürünün gerçek fotoğrafı var (`#rail-hud-foto`). Esc ve "Askıya dön" listeye döndürüyor. WebGL kapalıyken yedek liste çalışıyor. | `aa-aski-gercek-foto`: liste fotoğrafı yüklendi, "Parçayı incele" fotoğrafı açtı, 3D düğmesi notu gösterdi, Esc ve "Askıya dön" listeye döndü. `q-webgl-kapali`: WebGL kapatılıp yedek listeden kataloğa ve ürün penceresine geçildi. Önizleme kabul 4.6: aynı iki açılış yolu (katalogdan doğrudan 3D ve not, askı listesinden önce fotoğraf) ve WebGL kapalı kip. |
+| 4.7 | Gezinme sadeleşsin | Üst çubukta yalnız Katalog ve Sipariş (dil, Koli ve WhatsApp düğmeleri kalıyor). Yan menüde Askı, Toptan, Kombin "Diğer görünümler" başlığı altında. Ana sayfada Katalog ana kart, askı küçük ikincil bağlantı. | `ab-sade-gezinme`: üst çubuk hedefleri, ana sayfa kartları, açık çekmecede "Diğer görünümler" ve üç bağlantı, axe. Önizleme kabul 4.7: 1440'ta üst çubukta yalnız Katalog ve Sipariş, 4 dil düğmesi, koli ve WhatsApp; ana sayfa Katalog kartı askı bağlantısının 2 katından büyük; 390'da çekmece başlığı ve bağlantıları; kapatınca çekmece ekran dışına çıkıyor; `#aski`, `#toptan`, `#kombin`, `#katalog?urun=330`, `#siparis?fis=330:siyah:2` açılıyor. |
+| 4.8 | Toptan masasında boş palet yer kaplamasın | `src/arayuz/toptanMasasi.js`: palet varsayılan kapalı, tablo tam genişlikte. Koli doluyken "Paleti 3D gör" düğmesi açıp kapatıyor; palet kapalıyken 3D dosyaları yüklenmiyor. Sayfadan çıkınca, koli boşalınca ve ekran daralınca kapanıyor; ekran yeniden genişleyince kendiliğinden açılmıyor. 1024 px ve üstü dik ekranda düğme bilerek çıkmıyor. Mobilde palet yok, seri ve parça sayısı şeridi kalıyor. | `ac-toptan-palet`: 1440'ta boş kolide düğme yok ve tablo tam genişlikte; hücre seçilince düğme beliriyor ve tablo kaymıyor (< 1 px); palet açılınca 3D yükleniyor; kapanınca boş sütun kalmıyor; 900 px'e daralınca kapanıyor, 1440'a dönünce kapalı kalıyor; koli boşalınca kapanıyor ve düğme kayboluyor; 390 px'te düğme ve 3D isteği yok, sayı şeridi var. Önizleme kabul 4.8: aynılar + 1024×1400 dikte düğme yok ve tablo tam genişlikte. |
+| 4.9 | Bozuk linkte markalı sayfa | `404.html`: Türkçe "Sayfa bulunamadı" başlığı, altında kısa EN, RU, AR satırları, Kataloğa git / Ana sayfa / WhatsApp bağlantıları; `noindex`, betik yok, yollar kökten başlıyor; `vite.config.js` girişinde kayıtlı. | `ad-bulunamadi-sayfasi` (`/olmayan` ve `/kotu/adres/x`): 404 kodu, stil, `noindex`, axe, 6 genişlikte taşma yok, bağlantılar. `tests/dortYuzDort.test.js` statik denetimler. Önizleme kabul 4.9: gerçek 404 yanıtı iki yolda, başlık, stil yüklü, `noindex`, betik 0, `en`/`ru`/`ar`+`rtl` satırları, bağlantılar, 320/390/768/1440 taşma yok, düğmeler ≥ 44 px, "Kataloğa git" çalışıyor. |
 
-Okuma: hızlı cihazda fark yok, ölçüm oynaklığı içinde. Yavaş cihazda engelleme yaklaşık %38 kısaldı. En net kazanç mobil veri. CLS biraz arttı ama iyi sınırı olan 0,1'in çok altında. Bunlar laboratuvar değerleri, gerçek kullanıcı verisi değil.
+Not: Vite önizleme sunucusu bilinmeyen yolu 200 ile `index.html`'e düşürüyor (SPA yedeği). Bu yüzden gerçek 404 yanıtı önizlemede `vercel.json` ve `dist/404.html` kurallarını uygulayan `e2e/sunucu.mjs` ile doğrulandı; canlı Vercel'de ayrıca denenecek.
 
-## Güvenlik
+## Adım 2'de kapatılan kusurlar
 
-- İçerik güvenliği politikası dışarıya istek ve gömülü betik izni vermez. `vercel.json` başlıkları canlıda doğrulandı.
-- Link, yapıştırılan metin ve ürün paketi doğrulanır; ekrana metin olarak basılır, `innerHTML` yok.
-- Ürün ekleme komutu görselin imzasını denetler ve klasör dışına yazmaz.
-- Açık kalan: `xlsx` paketinde 1 yüksek önemli kayıt (GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9), npm'de düzeltmesi yok. İkisi de dosya okumayla ilgili; site yalnız Excel yazıyor.
-- `satici.html` şifresiz. Adresi bilen açabilir, ama müşteri verisi veya yayın yetkisi içermez.
+- Kolideki ürünün bütün renkleri 0 yapılıp düğmeye basılınca düğme "Koliye eklendi" diyordu; artık dört dilde "Koliden çıkarıldı" yazıyor. Önce hatayı gösteren `af-koliden-cikarma-dort-dil` akışı yazıldı.
+- İngilizce "1 runs, 8 pieces" → "1 run, 8 pieces"; Rusça çoğul biçimleri düzeltildi (`genel.seriParca`: "Серий: {seri}, шт.: {parca}"; `toptan.ozet`: "Моделей: {urun}, серий: {seri}, шт.: {parca}"). `tests/i18n.test.js` dört dil, EN tekil/çoğul, RU çoğul ve orta nokta yasağını denetliyor (10 test).
+- Askı ayrıntısındaki renk kareleri masaüstünde 38 px idi; 44 px yapıldı (`src/stil/aski.css`, yalnız `.detail-panel .renk-dugme`). Önce kırmızıyı gösteren `tests/askiDokunma.test.js` yazıldı; `ae-aski-renk-kareleri` 1440 px'te 44×44 ve taşma yok diye denetliyor.
+- Bilerek dokunulmayan iki eski davranış (kapsam dışı): `src/toptan.js` `seriYazi` ekranda "S×2 · M×2" yazıyor; askı ayrıntısı tarayıcı geçmişine kayıt eklemiyor.
 
-## SEO
+## Testlerin ayrıntısı
 
-54 ürün sayfası, 55 adresli `sitemap.xml`, `robots.txt`, ürün başına paylaşım görseli. Satıcı aracı arama motoruna kapalı. Fiyat olmadığı için yapılandırılmış veride teklif (`offers`) yok.
+- **Lint:** `npm run lint` — hata yok.
+- **Birim testleri:** `npm test` — 209 / 209 (9 paket), yaklaşık 6,4 sn. Yeni dosyalar: `tests/arama.test.js`, `tests/urunDil.test.js`, `tests/dortYuzDort.test.js`, `tests/gezinme.test.js`, `tests/askiDokunma.test.js`; güncellenenler: `tests/i18n.test.js`, `tests/kodArama.test.js`, `tests/siparis.test.js`, `tests/toptan.test.js`. Güvenlik tarafında `tests/guvenlik.test.js` CSP'yi ve güvenlik başlıklarını, `tests/dortYuzDort.test.js` 404 sayfasının betiksiz ve kökten yollu olduğunu denetliyor; `src`, `index.html`, `404.html`, `satici.html` ve `gizlilik.html` içinde `innerHTML`, `insertAdjacentHTML`, `document.write` ya da `eval` yok; uçtan uca testler dış istek 0 gösterdi.
+- **Derleme:** `npm run build` başarılı.
+- **Uçtan uca akışlar:** `npm run test:e2e` — 32 / 32, 79,9 sn, dış istek 0. `dist` üzerinde kendi geçici sunucusuyla çalışır. İlgili akışlar: `v-bos-ekleme-uyarisi`, `w-sil-geri-al`, `x-bulunamayan-kod-whatsapp`, `y-kelimeli-arama`, `z-uc-dil-urun-adlari`, `aa-aski-gercek-foto`, `ab-sade-gezinme`, `ac-toptan-palet`, `ad-bulunamadi-sayfasi`, `ae-aski-renk-kareleri`, `af-koliden-cikarma-dort-dil`, `ag-toptan-birim-dil`, `q-webgl-kapali`.
+- **axe-core (serious/critical):** 19 çağrı, ihlal 0. 7 sayfa (`ana-sayfa`, `katalog`, `siparis`, `iletisim`, `urun-330`, `satici`, `gizlilik`), 3 ürün × 2 genişlik boş ekleme uyarısı (6), geri al bildirimi (1), askı ayrıntısı (1), açık çekmece (1), toptan masası (1), iki bozuk adres (2).
+- **Önizleme kabul ölçütleri:** http://127.0.0.1:5179 üzerinde gerçek Chrome ile 10 / 10 kontrol geçti: dokuz maddenin tamamı yukarıdaki tabloda anlatıldı; ek olarak `/u/330/`, `/satici.html`, `/gizlilik.html` 200 döndü, 320/390/768/1440 px'te taşma, konsol hatası ve dış istek yok.
 
-## Yapılmayanlar
+## Ekran görüntüleri
 
-- Gerçek iPhone ve Android'de WhatsApp gönderimi. Hazırlanan adres okundu, mesaj gönderilmedi.
-- WhatsApp ve Telegram uygulamasında link önizlemesinin görünüşü. Etiketler ve 1200×630 görsel canlıda doğrulandı, uygulamada bakılmadı.
-- Ekran okuyucu ile elle deneme. axe otomatik kusurları bulur, kullanılabilirliği kanıtlamaz.
-- İngilizce, Rusça ve Arapça metinleri ana dili konuşan biri okumadı.
-- Antigravity'nin son denetimi (kota doluydu). Yerine Claude denetledi.
+- 102 PNG, dört genişlikte (320, 390, 768, 1440 px).
+  - TR ve AR: ana sayfa, katalog, ürün penceresi, boş arama, fiş, askı listesi, askı ayrıntısı, toptan kapalı, toptan açık, kombin (10 ekran × 4 genişlik × 2 dil = 80).
+  - EN ve RU: katalog, ürün penceresi, fiş (3 ekran × 4 genişlik × 2 dil = 24).
+  - Bozuk adres: gerçek 404 yanıtından `404-320/390/768/1440.png` (4).
+- Otomatik ölçüm: 102 görüntünün tamamında yatay taşma 0, konsol hatası 0, dış istek 0; `lang` ve `dir` değerleri doğru. 404 görüntülerinde durum 404, stil yüklü, `noindex`, betik 0; konsolda yalnız belgenin kendi 404 kaynak mesajı var.
+- İlk üretilen 8 adet 404 görüntüsü SPA yedeği (200 ile ana sayfa) olduğu için silindi; yerine gerçek 404 yanıtından dört görüntü üretildi.
+- Gözle bakılanlar: TR, AR, EN ve RU'den temsili bütün türler (ana sayfa, katalog, pencere, boş arama, fiş, askı listesi ve ayrıntısı, toptan kapalı/açık, kombin, 404, farklı genişlikler); kalanların ölçümleri otomatik olarak temiz.
 
-## Kanıtlar
+## Çeviri taraması
 
-Önce: [test/once](test/once). Sonra: [test/sonra](test/sonra), ham ölçümler `lighthouse-mobil.json` içinde.
+- 39 tarama: 3 dil (EN, RU, AR) × 13 ekran (ana, üst çubuk, çekmece, katalog, filtre sekmeleri, pencere, askı liste, askı ayrıntısı, toptan, kombin, fiş, mobil alt çubuk, sayfa başlığı). Türkçe sayfada tarama yapılmadı.
+- 6 ekranda Türkçe kaldı; hepsi bilinçli:
+  - Çekmecedeki adres: "Beştelsiz Mah. 110. Sk. No: 12 B, Zeytinburnu / İstanbul" (EN, RU, AR).
+  - Fişteki Türkçe WhatsApp önizleme metni (satıcıya giden mesaj Türkçe kalır), adres, "Zeytinburnu, İstanbul" ve yapıştırma kutusu örneği ("Example / Пример / مثال: 330 siyah 2, bordo 1; 1001-1 kirmizi 3"; ayrıştırıcı Türkçe renk adı beklediği için örnek Türkçe; `tests/i18n.test.js` bunu koruyor).
+- Başka beklenmedik Türkçe bulunmadı.
+
+## Bağımsız denetim
+
+Kodu yazmamış ikinci bir modele (`opencode/big-pickle`, ayrı oturum) Commit A sipariş doğruluğu, erişilebilirlik, çeviri ve güvenlik başlıklarında denetletildi. İlk oturum "Free usage limit reached" hatasıyla yarıda kaldı; ikinci oturum tamamlandı.
+
+- **Orta önemde bir gerçek bulgu:** Toptan masasındaki `toptan.seriBirim`, `toptan.parcaBirim` ve `toptan.modelBirim` etiketleri sayıdan bağımsız çoğuldu; tek seri ya da tek modelde EN'de "1 runs / 1 pieces / 1 styles", RU'da "1 серий / 1 моделей" yazıyordu. `src/i18n.js` içindeki `t()` artık üç biçimli `{n|серия|серии|серий}` kalıbını da destekliyor (1 ve 21 → ilk, 2-4 ve 22-24 → ikinci, 0, 5-20 ve 11-14 → üçüncü); EN `{n|run|runs}`, `{n|piece|pieces}`, `{n|style|styles}` oldu. `index.html` etiketlerine `data-toptan-birim` eklendi, `src/arayuz/toptanMasasi.js` sayıya ve dile göre etiketi güncelliyor. Önce kırmızıyı gösteren birim testi (`tests/i18n.test.js`) ve uçtan uca akış (`ag-toptan-birim-dil`: boş koli, 1 seri/1 model, 2 seri/1 model, 2 model, temizleme, dört dil) eklendi; bulgu düzeltildikten sonra 209 birim testi, 32 uçtan uca akış ve önizleme kabul 10 / 10 yeniden çalıştırıldı.
+- **Diğer başlıklar:** Sipariş doğruluğu, erişilebilirlik ve güvenlik başlıklarında doğrulanmış başka bulgu yok.
+
+## Denenmeyenler
+
+- **Gerçek telefonda WhatsApp'a geçiş:** Mesaj gönderilmedi, uygulama açılmadı; yalnız hazırlanan bağlantıların `href` değeri okundu. Cihaz gerekiyor.
+- **Rusça ve Arapça metinlerin ana dili konuşanına okutulması:** Çeviriler otomatik tarama ve testlerle denetlendi; ana dili konuşan biri okumadı.
+- **Ekran okuyucu ile elle deneme:** axe-core otomatik kusurları bulur; kullanılabilirliği kanıtlamaz.
+- **Canlı Vercel yayını:** Bu rapor yazıldığında yayın henüz yapılmamıştı; yayın sonrası canlı kontrol ayrıca yapılacak ve teslim raporunda yazılacak. Gerçek 404 yanıtı da canlı Vercel'de ayrıca denenecek.
+- **Kapsam dışı bırakılanlar:** Kullanıcı kararıyla fiyat gösterimi ve satış şartları (minimum sipariş, kargo, ödeme, değişim) eklenmedi. Bu bilgiler NCD'den bekleniyor.
