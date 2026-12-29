@@ -1,6 +1,6 @@
 # Test raporu
 
-Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için yerel derleme ve önizleme (http://127.0.0.1:5179) kontrollerini anlatır. Kontroller Windows'ta Node ve gerçek Chrome ile yapıldı. WhatsApp ve Telegram bağlantılarına tıklanmadı; yalnız `href` değerleri okundu.
+Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için yerel derleme, önizleme (http://127.0.0.1:5179) ve canlı site (https://ncd-collection.vercel.app) kontrollerini anlatır. Kontroller Windows'ta Node ve gerçek Chrome ile yapıldı. WhatsApp ve Telegram bağlantılarına tıklanmadı; yalnız `href` değerleri okundu.
 
 ## Sonuç
 
@@ -14,6 +14,7 @@ Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için y
 | axe-core (`serious` / `critical`) | 19 çağrı, ihlal 0 |
 | Ekran görüntüsü (320, 390, 768, 1440 px) | 102 PNG; yatay taşma 0, konsol hatası 0, dış istek 0 |
 | Bozuk adres (gerçek 404) | `/kotu/adres/x` ve `/olmayan`: 404 kodu, stilli, `noindex`, betik 0, dış istek 0 |
+| Canlı Vercel (`https://ncd-collection.vercel.app`) | 11 / 11 kontrol geçti: dokuz madde, gerçek 404, ek adresler, eski adresler ve denetim bulgusu düzeltmesi; konsol hatası 0, dış istek 0, yatay taşma 0 |
 
 Önceki sürümle karşılaştırma: birim testleri 174'ten 209'a, uçtan uca akışlar 20'den 32'ye çıktı.
 
@@ -31,7 +32,7 @@ Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için y
 | 4.8 | Toptan masasında boş palet yer kaplamasın | `src/arayuz/toptanMasasi.js`: palet varsayılan kapalı, tablo tam genişlikte. Koli doluyken "Paleti 3D gör" düğmesi açıp kapatıyor; palet kapalıyken 3D dosyaları yüklenmiyor. Sayfadan çıkınca, koli boşalınca ve ekran daralınca kapanıyor; ekran yeniden genişleyince kendiliğinden açılmıyor. 1024 px ve üstü dik ekranda düğme bilerek çıkmıyor. Mobilde palet yok, seri ve parça sayısı şeridi kalıyor. | `ac-toptan-palet`: 1440'ta boş kolide düğme yok ve tablo tam genişlikte; hücre seçilince düğme beliriyor ve tablo kaymıyor (< 1 px); palet açılınca 3D yükleniyor; kapanınca boş sütun kalmıyor; 900 px'e daralınca kapanıyor, 1440'a dönünce kapalı kalıyor; koli boşalınca kapanıyor ve düğme kayboluyor; 390 px'te düğme ve 3D isteği yok, sayı şeridi var. Önizleme kabul 4.8: aynılar + 1024×1400 dikte düğme yok ve tablo tam genişlikte. |
 | 4.9 | Bozuk linkte markalı sayfa | `404.html`: Türkçe "Sayfa bulunamadı" başlığı, altında kısa EN, RU, AR satırları, Kataloğa git / Ana sayfa / WhatsApp bağlantıları; `noindex`, betik yok, yollar kökten başlıyor; `vite.config.js` girişinde kayıtlı. | `ad-bulunamadi-sayfasi` (`/olmayan` ve `/kotu/adres/x`): 404 kodu, stil, `noindex`, axe, 6 genişlikte taşma yok, bağlantılar. `tests/dortYuzDort.test.js` statik denetimler. Önizleme kabul 4.9: gerçek 404 yanıtı iki yolda, başlık, stil yüklü, `noindex`, betik 0, `en`/`ru`/`ar`+`rtl` satırları, bağlantılar, 320/390/768/1440 taşma yok, düğmeler ≥ 44 px, "Kataloğa git" çalışıyor. |
 
-Not: Vite önizleme sunucusu bilinmeyen yolu 200 ile `index.html`'e düşürüyor (SPA yedeği). Bu yüzden gerçek 404 yanıtı önizlemede `vercel.json` ve `dist/404.html` kurallarını uygulayan `e2e/sunucu.mjs` ile doğrulandı; canlı Vercel'de ayrıca denenecek.
+Not: Vite önizleme sunucusu bilinmeyen yolu 200 ile `index.html`'e düşürüyor (SPA yedeği). Bu yüzden gerçek 404 yanıtı önizlemede `vercel.json` ve `dist/404.html` kurallarını uygulayan `e2e/sunucu.mjs` ile doğrulandı; canlı Vercel'de de denendi (aşağıda Canlı kontrol).
 
 ## Adım 2'de kapatılan kusurlar
 
@@ -74,10 +75,18 @@ Kodu yazmamış ikinci bir modele (`opencode/big-pickle`, ayrı oturum) Commit A
 - **Orta önemde bir gerçek bulgu:** Toptan masasındaki `toptan.seriBirim`, `toptan.parcaBirim` ve `toptan.modelBirim` etiketleri sayıdan bağımsız çoğuldu; tek seri ya da tek modelde EN'de "1 runs / 1 pieces / 1 styles", RU'da "1 серий / 1 моделей" yazıyordu. `src/i18n.js` içindeki `t()` artık üç biçimli `{n|серия|серии|серий}` kalıbını da destekliyor (1 ve 21 → ilk, 2-4 ve 22-24 → ikinci, 0, 5-20 ve 11-14 → üçüncü); EN `{n|run|runs}`, `{n|piece|pieces}`, `{n|style|styles}` oldu. `index.html` etiketlerine `data-toptan-birim` eklendi, `src/arayuz/toptanMasasi.js` sayıya ve dile göre etiketi güncelliyor. Önce kırmızıyı gösteren birim testi (`tests/i18n.test.js`) ve uçtan uca akış (`ag-toptan-birim-dil`: boş koli, 1 seri/1 model, 2 seri/1 model, 2 model, temizleme, dört dil) eklendi; bulgu düzeltildikten sonra 209 birim testi, 32 uçtan uca akış ve önizleme kabul 10 / 10 yeniden çalıştırıldı.
 - **Diğer başlıklar:** Sipariş doğruluğu, erişilebilirlik ve güvenlik başlıklarında doğrulanmış başka bulgu yok.
 
+## Canlı kontrol
+
+Vercel yayını (kod sürümü `47d2211`) sonrası https://ncd-collection.vercel.app adresinde gerçek Chrome ile 11 / 11 kontrol geçti (konsol hatası 0, dış istek 0, yatay taşma 0):
+
+- Dokuz maddenin kabul ölçütleri (4.1–4.9) canlı sitede aynı adımlarla geçti.
+- `/kotu/adres/x` ve `/olmayan`: 404 kodu, markalı "Sayfa bulunamadı" sayfası, stil yüklü, `noindex`, betik 0, EN/RU/AR satırları (`ar` RTL), Kataloğa git / Ana sayfa / WhatsApp bağlantıları; 320/390/768/1440 px'te taşma yok, düğmeler ≥ 44 px. `/kotu/adres/x` sayfasındaki "Kataloğa git" canlıda `/#katalog` açtı.
+- `#katalog?urun=330`, `#siparis?fis=330:siyah:2`, `#aski`, `#toptan`, `#kombin` açıldı; `/u/330/`, `/satici.html`, `/gizlilik.html` 200 döndü; 320/390/768/1440 px'te taşma, konsol hatası ve dış istek yok.
+- Denetim bulgusu düzeltmesi canlıda: EN'de boş koli "runs / pieces / styles", 1 seri/1 model "run / style"; RU'da boş koli "серий / шт. / моделей", 1 seri/1 model "серия / модель", 2 seri "серии" (model "модель").
+
 ## Denenmeyenler
 
 - **Gerçek telefonda WhatsApp'a geçiş:** Mesaj gönderilmedi, uygulama açılmadı; yalnız hazırlanan bağlantıların `href` değeri okundu. Cihaz gerekiyor.
 - **Rusça ve Arapça metinlerin ana dili konuşanına okutulması:** Çeviriler otomatik tarama ve testlerle denetlendi; ana dili konuşan biri okumadı.
 - **Ekran okuyucu ile elle deneme:** axe-core otomatik kusurları bulur; kullanılabilirliği kanıtlamaz.
-- **Canlı Vercel yayını:** Bu rapor yazıldığında yayın henüz yapılmamıştı; yayın sonrası canlı kontrol ayrıca yapılacak ve teslim raporunda yazılacak. Gerçek 404 yanıtı da canlı Vercel'de ayrıca denenecek.
 - **Kapsam dışı bırakılanlar:** Kullanıcı kararıyla fiyat gösterimi ve satış şartları (minimum sipariş, kargo, ödeme, değişim) eklenmedi. Bu bilgiler NCD'den bekleniyor.
