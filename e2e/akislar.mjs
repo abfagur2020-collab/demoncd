@@ -712,10 +712,11 @@ export const AKISLAR = [
       await sayfa.locator(SECICI.railFallback).waitFor({ state: 'visible' });
       const yedekSayi = await sayfa.locator(SECICI.vitrinYedekListe).count();
       assert.ok(yedekSayi > 0, 'WebGL kapalıyken yedek ürün listesi dolmadı');
+      const yedekLink = await sayfa.locator(`${SECICI.vitrinYedekListe} a`).first().getAttribute('href');
+      assert.match(yedekLink, /^https:\/\/t\.me\//, 'Yedek listede kanal bağlantısı yok');
 
-      await sayfa.evaluate(() => {
-        window.location.hash = '#katalog';
-      });
+      // Yedek listedeki düğmeler ve katalog penceresi WebGL olmadan da çalışır
+      await sayfa.locator(`${SECICI.railFallback} [data-git="katalog"]`).click();
       await sayfa.locator(`${SECICI.sayfaKatalog}:not([hidden])`).waitFor({ state: 'visible' });
       await sayfa.locator(SECICI.kartAc).first().click();
       await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'visible' });
@@ -957,6 +958,12 @@ export const AKISLAR = [
       assert.ok(fisNoGecerli(fisNo), `Geçersiz fiş no: ${fisNo}`);
       assert.deepEqual(await satirlar(), hepsi);
 
+      // Alıcı bilgisi girilir; son satır silinip geri alınınca aynı kalmalı
+      await sayfa.locator('#alici-firma').fill('Deneme Tekstil');
+      await sayfa.locator('#alici-sehir').fill('İzmir');
+      await sayfa.locator('#alici-teslimat').selectOption('Kargo');
+      await sayfa.locator('#alici-not').fill('Sabah teslim');
+
       // Ortadaki satır eski yerine döner
       await satir('body::beyaz').locator('.koli-sil-dugme').click();
       await geriAl.waitFor({ state: 'visible' });
@@ -984,8 +991,20 @@ export const AKISLAR = [
       await geriAl.click();
       assert.deepEqual(await satirlar(), ['body::beyaz:1']);
       assert.equal(await fisNoOku(), fisNo, 'Geri alınca fiş no değişti');
+      assert.equal(await sayfa.locator('#alici-firma').inputValue(), 'Deneme Tekstil');
+      assert.equal(await sayfa.locator('#alici-sehir').inputValue(), 'İzmir');
+      assert.equal(await sayfa.locator('#alici-teslimat').inputValue(), 'Kargo');
+      assert.equal(await sayfa.locator('#alici-not').inputValue(), 'Sabah teslim');
+      assert.equal(
+        await sayfa.locator('.alici-bilgi-form').isVisible(),
+        true,
+        'Geri alınca alıcı bilgisi formu görünmedi'
+      );
       const metin = waMesajiniCoz(await sayfa.locator(SECICI.koliWhatsapp).getAttribute('href'));
       assert.ok(metin.includes(`Sipariş no: ${fisNo}`), 'Mesajda eski fiş no yok');
+      for (const parca of ['Firma: Deneme Tekstil', 'Şehir: İzmir', 'Teslimat: Kargo', 'Not: Sabah teslim']) {
+        assert.ok(metin.includes(parca), `Geri alınan mesajda "${parca}" yok`);
+      }
       await sayfa.reload({ waitUntil: 'domcontentloaded' });
       await sayfa.locator(`${SECICI.koliListe}:not([hidden])`).waitFor({ state: 'visible' });
       assert.equal(await fisNoOku(), fisNo, 'Yenileyince fiş no değişti');
@@ -1226,9 +1245,15 @@ export const AKISLAR = [
       await sayfa.locator('.toptan-satir').first().waitFor({ state: 'visible' });
       const dugme = sayfa.locator('#toptan-palet-dugme');
       assert.equal(await dugme.isVisible(), false, 'Boş kolide palet düğmesi görünmemeli');
+      const tabloUst = () => sayfa.locator('.toptan-tablo').evaluate((el) => el.getBoundingClientRect().top);
+      const tabloBaslangic = await tabloUst();
 
       await sayfa.locator('.toptan-hucre').first().click();
       await dugme.waitFor({ state: 'visible' });
+      assert.ok(
+        Math.abs((await tabloUst()) - tabloBaslangic) < 1,
+        'Palet düğmesi belirince tablo kaydı'
+      );
       assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
       assert.ok((await oran(sayfa)) > 0.95, 'Palet kapalıyken tablo tam genişlikte değil');
       await axeDenetle(sayfa, 'toptan masası');
@@ -1265,6 +1290,27 @@ export const AKISLAR = [
       assert.ok((await oran(sayfa)) > 0.95, 'Dönünce boş sütun kaldı');
       await dugme.click();
       await acikBekle();
+
+      // Ekran daralınca palet kapanır, boş sütun kalmaz; genişleyince kapalı kalır
+      await sayfa.setViewportSize({ width: 900, height: 900 });
+      await sayfa.waitForFunction(() => !document.querySelector('.toptan-duzen.palet-acik'));
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
+      assert.equal(await dugme.isVisible(), false, 'Dar ekranda palet düğmesi görünmemeli');
+      assert.ok((await oran(sayfa)) > 0.95, 'Ekran daralınca boş sütun kaldı');
+      await sayfa.setViewportSize({ width: 1440, height: 900 });
+      await dugme.waitFor({ state: 'visible' });
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false', 'Genişleyince palet kendiliğinden açıldı');
+
+      // Koli boşalınca palet kapanır ve düğme kaybolur
+      await dugme.click();
+      await acikBekle();
+      await sayfa.locator('#toptan-temizle').click();
+      await sayfa.locator('#toptan-temizle').click();
+      await sayfa.waitForFunction(() => !document.querySelector('.toptan-duzen.palet-acik'));
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
+      assert.equal(await dugme.isVisible(), false, 'Boş kolide palet düğmesi kaldı');
+      assert.ok((await oran(sayfa)) > 0.95, 'Koli boşalınca boş sütun kaldı');
+      assert.equal(await sayfa.locator('#sahne').evaluate((el) => el.classList.contains('gorunur')), false);
 
       const { sayfa: telefon } = await yeniBaglamAc({ viewport: { width: 390, height: 844 } });
       const telefonIstek = ucBoyutIzle(telefon);
