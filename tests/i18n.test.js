@@ -34,6 +34,49 @@ test('İngilizcede tekil ve çoğul doğru seçilir', () => {
   dilAyarla('tr');
 });
 
+test('Koliye ekle düğmesi ekleme ve çıkarma metinlerini dört dilde doğru söyler', () => {
+  const beklenen = {
+    tr: ['Koliye eklendi', 'Koliden çıkarıldı'],
+    en: ['Added to box', 'Removed from box'],
+    ru: ['Добавлено в коробку', 'Удалено из коробки'],
+    ar: ['تمت الإضافة إلى الكرتون', 'تمت الإزالة من الكرتون'],
+  };
+  for (const dil of DIL_SECENEKLERI) {
+    dilAyarla(dil);
+    assert.equal(t('katalog.eklendi'), beklenen[dil][0], `${dil}: katalog.eklendi`);
+    assert.equal(t('dialog.koliCikti'), beklenen[dil][1], `${dil}: dialog.koliCikti`);
+  }
+  dilAyarla('tr');
+});
+
+test('Rusçada adetler etiket biçimiyle her sayıda doğru okunur', () => {
+  dilAyarla('ru');
+  assert.equal(t('genel.seriParca', { seri: 1, parca: 8 }), 'Серий: 1, шт.: 8');
+  assert.equal(t('genel.seriParca', { seri: 2, parca: 16 }), 'Серий: 2, шт.: 16');
+  assert.equal(t('genel.seriParca', { seri: 3, parca: 24 }), 'Серий: 3, шт.: 24');
+  assert.equal(t('genel.seriParca', { seri: 5, parca: 40 }), 'Серий: 5, шт.: 40');
+  assert.equal(t('toptan.ozet', { urun: 1, seri: 1, parca: 8 }), 'Моделей: 1, серий: 1, шт.: 8');
+  assert.equal(t('toptan.ozet', { urun: 2, seri: 3, parca: 24 }), 'Моделей: 2, серий: 3, шт.: 24');
+  assert.equal(t('toptan.ozet', { urun: 5, seri: 5, parca: 40 }), 'Моделей: 5, серий: 5, шт.: 40');
+  // Sayıdan hemen sonra yalın genitif çoğul (1 серий, 1 моделей) kullanılmaz
+  for (const [anahtar, deger] of Object.entries(SOZLUKLER.ru)) {
+    assert.ok(
+      !/\{\w+\}\s+(серий|моделей|штук)(?![а-яё])/i.test(deger),
+      `Rusça çoğul hatası: ${anahtar}: ${deger}`
+    );
+  }
+  dilAyarla('tr');
+});
+
+test('İngilizcede tekil ve çoğul genel ve toptan özetlerinde de doğru seçilir', () => {
+  dilAyarla('en');
+  assert.equal(t('genel.seriParca', { seri: 1, parca: 8 }), '1 set, 8 pcs');
+  assert.equal(t('genel.seriParca', { seri: 3, parca: 24 }), '3 sets, 24 pcs');
+  assert.equal(t('toptan.ozet', { urun: 1, seri: 1, parca: 8 }), '1 model, 1 set, 8 pcs');
+  assert.equal(t('toptan.ozet', { urun: 2, seri: 3, parca: 24 }), '2 models, 3 sets, 24 pcs');
+  dilAyarla('tr');
+});
+
 test('dilYon: ar rtl, diğerleri ltr', () => {
   assert.equal(dilYon('ar'), 'rtl');
   for (const k of ['tr', 'en', 'ru']) assert.equal(dilYon(k), 'ltr');

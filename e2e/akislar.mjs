@@ -1,4 +1,4 @@
-// Uçtan uca test akışları (a–u ve alıcı gözü düzeltmeleri, v–ad). Ekran seçicileri en üstte SECICI sabitinde toplanır.
+// Uçtan uca test akışları (a–u ve alıcı gözü düzeltmeleri, v–af). Ekran seçicileri en üstte SECICI sabitinde toplanır.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -883,41 +883,53 @@ export const AKISLAR = [
     },
   },
 
-  // (v) Renk seçmeden "Koliye ekle": koli değişmez, uyarı çıkar, odak ilk + düğmesine gider
+  // (v) Renk seçmeden "Koliye ekle": üç üründe de koli değişmez, uyarı çıkar, odak ilk + düğmesine gider
   {
     ad: 'v-bos-ekleme-uyarisi',
     async calistir({ adres, sayfa }) {
-      for (const boyut of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-        await sayfa.goto('about:blank');
-        await sayfa.setViewportSize(boyut);
-        await urunPenceresiAc(sayfa, adres, '330');
-        const uyari = sayfa.locator('#duvar-dialog-uyari');
-        assert.equal(await uyari.getAttribute('role'), 'status');
-        assert.equal(await uyari.textContent(), '');
+      for (const kod of ['330', '1001-1', '075']) {
+        const urun = KATALOG.find((u) => u.kod === kod);
+        const ilkRenk = renkAdi(urun.renkler[0], 'tr');
+        for (const boyut of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+          await sayfa.goto('about:blank');
+          await sayfa.setViewportSize(boyut);
+          await urunPenceresiAc(sayfa, adres, kod);
+          const uyari = sayfa.locator('#duvar-dialog-uyari');
+          assert.equal(await uyari.getAttribute('role'), 'status');
+          assert.equal(await uyari.textContent(), '');
 
-        await sayfa.locator(SECICI.dialogEkle).click();
-        assert.equal(await uyari.textContent(), 'Önce renk ve seri seçin');
-        assert.equal(await koliSayisi(sayfa), '0', 'Boş ekleme koliyi değiştirdi');
-        assert.equal(
-          await sayfa.evaluate(() => document.activeElement?.getAttribute('aria-label')),
-          'Siyah +1',
-          'Odak ilk + düğmesine gitmedi'
-        );
-        assert.equal((await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(), 'Koliye ekle');
-        await axeDenetle(sayfa, 'boş ekleme uyarısı');
+          await sayfa.locator(SECICI.dialogEkle).click();
+          assert.equal(await uyari.textContent(), 'Önce renk ve seri seçin');
+          assert.equal(await koliSayisi(sayfa), '0', `${kod}: boş ekleme koliyi değiştirdi`);
+          assert.equal(
+            await sayfa.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+            `${ilkRenk} +1`,
+            `${kod}: odak ilk + düğmesine gitmedi`
+          );
+          assert.equal((await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(), 'Koliye ekle');
+          await axeDenetle(sayfa, `${kod} boş ekleme uyarısı`);
 
-        // Seçim yapılınca uyarı gider, ürün koliye girer
-        await sayfa.keyboard.press('Enter');
-        assert.equal(await uyari.textContent(), '');
-        await sayfa.locator(SECICI.dialogEkle).click();
-        assert.equal(await koliSayisi(sayfa), '1');
+          // Seçim yapılınca uyarı gider, ürün ilk renginden 1 seriyle koliye girer
+          await sayfa.keyboard.press('Enter');
+          assert.equal(await uyari.textContent(), '');
+          await sayfa.locator(SECICI.dialogEkle).click();
+          assert.equal(await koliSayisi(sayfa), '1', `${kod}: koliye girmedi`);
+          assert.equal(
+            await sayfa.locator(`${SECICI.dialog} .duvar-sayac .sayac-girdi`).first().inputValue(),
+            '1',
+            `${kod}: ilk renge 1 seri girmedi`
+          );
 
-        // Kolideki ürünün renkleri sıfırlanıp basılırsa ürün koliden çıkar
-        await sayfa.locator(`${SECICI.dialog} .duvar-sayac .sayac-dugme`).first().click();
-        await sayfa.locator(SECICI.dialogEkle).click();
-        assert.equal(await koliSayisi(sayfa), '0');
-        assert.equal((await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(), 'Koliden çıkarıldı');
-        assert.equal(await uyari.textContent(), '');
+          // Kolideki ürünün renkleri sıfırlanıp basılırsa ürün koliden çıkar
+          await sayfa.locator(`${SECICI.dialog} .duvar-sayac .sayac-dugme`).first().click();
+          await sayfa.locator(SECICI.dialogEkle).click();
+          assert.equal(await koliSayisi(sayfa), '0', `${kod}: koliden çıkmadı`);
+          assert.equal(
+            (await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(),
+            'Koliden çıkarıldı'
+          );
+          assert.equal(await uyari.textContent(), '');
+        }
       }
     },
   },
@@ -1139,6 +1151,16 @@ export const AKISLAR = [
       );
       assert.deepEqual(await turkceKalanlar(sayfa, '#rail-stage'), []);
 
+      // Esc ve "Askıya dön" ayrıntıdan listeye döndürür
+      await sayfa.keyboard.press('Escape');
+      await sayfa.locator('#detail-panel').waitFor({ state: 'hidden' });
+      assert.equal(await sayfa.locator('#rail-back-btn').isVisible(), false);
+      await sayfa.locator('#rail-hud-cta').click();
+      await sayfa.locator('#detail-foto-kutu').waitFor({ state: 'visible' });
+      await sayfa.locator('#rail-back-btn').click();
+      await sayfa.locator('#detail-panel').waitFor({ state: 'hidden' });
+      assert.equal(await sayfa.locator('#rail-hud-cta').isVisible(), true);
+
       const { sayfa: ikinci } = await yeniBaglamAc();
       await urunPenceresiAc(ikinci, adres, '330');
       await ikinci.locator('#duvar-dialog-3d').click();
@@ -1281,6 +1303,62 @@ export const AKISLAR = [
       assert.equal(await sayfa.getByRole('link', { name: 'Ana sayfa' }).getAttribute('href'), '/');
       await sayfa.getByRole('link', { name: 'Kataloğa git' }).click();
       await sayfa.locator(`${SECICI.sayfaKatalog}:not([hidden])`).waitFor({ state: 'visible' });
+    },
+  },
+
+  // (ae) Askı ayrıntısındaki renk kareleri masaüstünde 44px dokunma hedefidir
+  {
+    ad: 'ae-aski-renk-kareleri',
+    async calistir({ adres, sayfa }) {
+      await sayfa.setViewportSize({ width: 1440, height: 900 });
+      await sayfa.goto(`${adres}/#aski`, { waitUntil: 'domcontentloaded' });
+      await sayfa.locator('#rail-yukleme-isaret').waitFor({ state: 'hidden', timeout: 60000 });
+      await sayfa.locator('#rail-hud-cta').click();
+      await sayfa.locator('#detail-foto-kutu').waitFor({ state: 'visible' });
+      const kutular = await sayfa.locator('#detail-swatches .renk-dugme').evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { genislik: r.width, yukseklik: r.height };
+        })
+      );
+      assert.ok(kutular.length > 0, 'Askı ayrıntısında renk karesi yok');
+      for (const k of kutular) {
+        assert.ok(k.genislik >= 44, `Renk karesi genişliği ${k.genislik}px`);
+        assert.ok(k.yukseklik >= 44, `Renk karesi yüksekliği ${k.yukseklik}px`);
+      }
+      await tasmaYok(sayfa, 'askı ayrıntısı 1440');
+    },
+  },
+
+  // (af) Kolideki ürün sıfırlanıp "Koliye ekle"ye basılınca düğme dört dilde "koliden çıkarıldı" der
+  {
+    ad: 'af-koliden-cikarma-dort-dil',
+    async calistir({ adres, yeniBaglamAc }) {
+      const metin = {
+        tr: { ekle: 'Koliye ekle', eklendi: 'Koliye eklendi', cikti: 'Koliden çıkarıldı' },
+        en: { ekle: 'Add to box', eklendi: 'Added to box', cikti: 'Removed from box' },
+        ru: { ekle: 'Добавить в коробку', eklendi: 'Добавлено в коробку', cikti: 'Удалено из коробки' },
+        ar: { ekle: 'أضف إلى الكرتون', eklendi: 'تمت الإضافة إلى الكرتون', cikti: 'تمت الإزالة من الكرتون' },
+      };
+      for (const dil of ['tr', 'en', 'ru', 'ar']) {
+        const { sayfa } = await yeniBaglamAc({ viewport: { width: 390, height: 844 } });
+        await urunPenceresiAc(sayfa, adres, '330', `?lang=${dil}`);
+        await sayfa.waitForFunction((d) => document.documentElement.lang === d, dil);
+        const ekle = sayfa.locator(SECICI.dialogEkle);
+        assert.equal((await ekle.textContent())?.trim(), metin[dil].ekle, `${dil}: düğme başta`);
+
+        const satir = sayfa.locator('#duvar-dialog-renk-matris .duvar-renk-satir').first();
+        await satir.locator('.duvar-sayac .sayac-dugme').last().click();
+        await ekle.click();
+        assert.equal((await ekle.textContent())?.trim(), metin[dil].eklendi, `${dil}: eklenince`);
+        assert.equal(await koliSayisi(sayfa), '1', `${dil}: koliye eklenmedi`);
+
+        await satir.locator('.duvar-sayac .sayac-dugme').first().click();
+        await ekle.click();
+        assert.equal((await ekle.textContent())?.trim(), metin[dil].cikti, `${dil}: çıkarılınca`);
+        assert.equal(await koliSayisi(sayfa), '0', `${dil}: koliden çıkmadı`);
+        assert.equal((await sayfa.locator('#duvar-dialog-uyari').textContent())?.trim(), '', `${dil}: uyarı çıktı`);
+      }
     },
   },
 ];
