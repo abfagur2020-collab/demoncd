@@ -1,7 +1,7 @@
 import { MARKA } from '../../marka.config.js';
 import { urunBul, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
-import { koliSeri, koliSil, excelIndir, mesajPaketi } from '../siparis.js';
+import { koliSeri, koliSil, koliGeriKoy, excelIndir, mesajPaketi } from '../siparis.js';
 import { seriParca, koliOzeti } from '../toptan.js';
 import { renkFotoYolu } from '../renkFoto.js';
 import { kaynakTut } from '../kaynak.js';
@@ -12,6 +12,9 @@ import { renkKaresiBoya } from './gezinme.js';
 import { yapistirKutusuKur } from './yapistirKutusu.js';
 import { seriEtiketiOlustur } from './seriEtiketi.js';
 import { t, dilAl } from '../i18n.js';
+import { urunAdi, renkAdi } from '../urunDil.js';
+
+const GERI_AL_SURESI = 8000;
 
 function gorselTabaniAl() {
   const ham = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
@@ -172,25 +175,95 @@ export function koliPaneliKur() {
   let bildirimZamanlayici = null;
   let toastZamanlayici = null;
   let oncekiKoliSayi = null;
+  let geriAlZamanlayici = null;
+  let sonSilinen = null;
+
+  // İki bildirim üst üste binmesin diye aynı yığında durur.
+  const bildirimYigini = document.createElement('div');
+  bildirimYigini.className = 'koli-bildirim-yigin';
+  const geriAlEl = document.createElement('div');
+  geriAlEl.id = 'koli-geri-al';
+  geriAlEl.className = 'koli-bildirim-toast';
+  geriAlEl.setAttribute('role', 'status');
+  geriAlEl.setAttribute('aria-live', 'polite');
+  geriAlEl.hidden = true;
+  const toastEl = document.getElementById('koli-bildirim') || document.createElement('div');
+  toastEl.id = 'koli-bildirim';
+  toastEl.className = 'koli-bildirim-toast';
+  toastEl.setAttribute('role', 'status');
+  toastEl.setAttribute('aria-live', 'polite');
+  toastEl.hidden = true;
+  bildirimYigini.append(geriAlEl, toastEl);
+  document.body.appendChild(bildirimYigini);
+
+  function geriAlKapat() {
+    clearTimeout(geriAlZamanlayici);
+    sonSilinen = null;
+    geriAlEl.hidden = true;
+  }
+
+  function geriAlSureBaslat() {
+    clearTimeout(geriAlZamanlayici);
+    if (sonSilinen) geriAlZamanlayici = setTimeout(geriAlKapat, GERI_AL_SURESI);
+  }
+
+  function geriAlCiz() {
+    if (!sonSilinen) return;
+    const { kalem } = sonSilinen;
+    const urun = urunBul(kalem.id);
+    const metin = document.createElement('span');
+    metin.textContent = t('koli.silindi', {
+      urun: urun ? `${urun.kod} ${urunAdi(urun)}` : kalem.id,
+      renk: renkAdi(kalem.renk),
+    });
+    const dugme = document.createElement('button');
+    dugme.type = 'button';
+    dugme.className = 'koli-toast-git';
+    dugme.textContent = t('koli.geriAl');
+    dugme.addEventListener('click', silineniGeriAl);
+    geriAlEl.replaceChildren(metin, dugme);
+    geriAlEl.hidden = false;
+  }
+
+  function silineniGeriAl() {
+    if (!sonSilinen) return;
+    const { kalem, dizin, fisNo } = sonSilinen;
+    geriAlKapat();
+    const { koli } = depo.al();
+    const yeniKoli = koliGeriKoy(koli, kalem, dizin);
+    // Geri alınan seri "eklendi" diye duyurulmasın.
+    oncekiKoliSayi = null;
+    // Koli boşalınca numara da silinir; bu arada yeni fiş başlamadıysa eskisi geri gelir.
+    depo.yaz(koli.length === 0 ? { koli: yeniKoli, fisNo } : { koli: yeniKoli });
+
+    const fisteMi = document.body.dataset.gorunum === 'siparis';
+    toastGoster(t('koli.geriAlindi'), !fisteMi);
+    if (fisteMi) {
+      [...(listeEl?.querySelectorAll('.koli-satir') || [])]
+        .find((s) => s.dataset.koliAnahtar === `${kalem.id}::${kalem.renk}`)
+        ?.querySelector('.koli-sil-dugme')
+        ?.focus();
+    } else {
+      toastEl.querySelector('button')?.focus();
+    }
+  }
+
+  // Fare ya da odak bildirimin üstündeyken süre işlemez.
+  for (const olay of ['mouseenter', 'focusin']) {
+    geriAlEl.addEventListener(olay, () => clearTimeout(geriAlZamanlayici));
+  }
+  for (const olay of ['mouseleave', 'focusout']) {
+    geriAlEl.addEventListener(olay, geriAlSureBaslat);
+  }
 
   function toastGoster(mesaj, fisButonu = true) {
     if (!mesaj) return;
-    let toast = document.getElementById('koli-bildirim');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'koli-bildirim';
-      toast.className = 'koli-bildirim-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toast);
-    }
-    toast.classList.add('koli-bildirim-toast');
-    toast.hidden = false;
-    while (toast.firstChild) toast.removeChild(toast.firstChild);
+    toastEl.hidden = false;
+    while (toastEl.firstChild) toastEl.removeChild(toastEl.firstChild);
 
     const metinSpan = document.createElement('span');
     metinSpan.textContent = mesaj;
-    toast.appendChild(metinSpan);
+    toastEl.appendChild(metinSpan);
 
     if (fisButonu) {
       const gitBtn = document.createElement('button');
@@ -198,17 +271,17 @@ export function koliPaneliKur() {
       gitBtn.className = 'koli-toast-git';
       gitBtn.textContent = t('koli.fisGit');
       gitBtn.addEventListener('click', () => {
-        toast.hidden = true;
+        toastEl.hidden = true;
         window.dispatchEvent(new CustomEvent('ncd:git', { detail: { gorunum: 'siparis' } }));
         const siparisTetik = document.querySelector('[data-git="siparis"]');
         siparisTetik?.click();
       });
-      toast.appendChild(gitBtn);
+      toastEl.appendChild(gitBtn);
     }
 
     clearTimeout(toastZamanlayici);
     toastZamanlayici = setTimeout(() => {
-      toast.hidden = true;
+      toastEl.hidden = true;
     }, fisButonu ? 3200 : 4500);
   }
 
@@ -473,6 +546,7 @@ export function koliPaneliKur() {
     const { koli, fisNo } = depo.al();
     ciz(koli, fisNo);
     gecmisCiz();
+    geriAlCiz();
   });
 
   window.addEventListener('hashchange', () => {
@@ -518,8 +592,8 @@ export function koliPaneliKur() {
 
   function renkSatiriOlustur(kalem, urun) {
     const renk = renkBul(kalem.renk);
-    const urunAd = urun ? `${urun.kod} ${urun.ad}` : kalem.id;
-    const renkAd = renk?.ad || kalem.renk;
+    const urunAd = urun ? `${urun.kod} ${urunAdi(urun)}` : kalem.id;
+    const renkAd = renkAdi(kalem.renk);
     const seriAdet = seriKirp(kalem.seri);
     const birimParca = urun ? seriParca(urun) : 0;
     const satirParca = seriAdet * birimParca;
@@ -574,8 +648,14 @@ export function koliPaneliKur() {
     sil.textContent = t('koli.sil');
     sil.setAttribute('aria-label', t('koli.silAria', { urun: urunAd, renk: renkAd }));
     sil.addEventListener('click', () => {
-      const yeniKoli = koliSil(depo.al().koli, kalem.id, kalem.renk);
-      depo.yaz({ koli: yeniKoli });
+      const { koli, fisNo } = depo.al();
+      const dizin = koli.findIndex((k) => k.id === kalem.id && k.renk === kalem.renk);
+      if (dizin < 0) return;
+      sonSilinen = { kalem: { ...koli[dizin] }, dizin, fisNo };
+      depo.yaz({ koli: koliSil(koli, kalem.id, kalem.renk) });
+      toastEl.hidden = true;
+      geriAlCiz();
+      geriAlSureBaslat();
     });
 
     li.appendChild(medyaEl);
@@ -610,7 +690,7 @@ export function koliPaneliKur() {
 
     const adEl = document.createElement('span');
     adEl.className = 'koli-grup-ad';
-    adEl.textContent = urun?.ad || urunId;
+    adEl.textContent = urunAdi(urun) || urunId;
     kimlik.appendChild(adEl);
 
     const parcaEl = document.createElement('span');
@@ -652,7 +732,11 @@ export function koliPaneliKur() {
 
     const aktifEl = listeEl?.contains(document.activeElement) ? document.activeElement : null;
     const odakEtiketi = aktifEl ? aktifEl.getAttribute('aria-label') : null;
-    const odakAnahtar = aktifEl?.closest('.koli-satir')?.dataset.koliAnahtar || null;
+    const odakSatir = aktifEl?.closest('.koli-satir') || null;
+    const odakAnahtar = odakSatir?.dataset.koliAnahtar || null;
+    const odakSira = odakSatir
+      ? [...listeEl.querySelectorAll('.koli-satir')].indexOf(odakSatir)
+      : -1;
 
     if (bosEl) bosEl.hidden = !bos;
     if (listeEl) {
@@ -680,10 +764,12 @@ export function koliPaneliKur() {
           const dugmeler = [...listeEl.querySelectorAll('button:not(:disabled)')];
           let hedef = dugmeler.find((d) => d.getAttribute('aria-label') === odakEtiketi);
           if (!hedef && odakAnahtar) {
-            const satir = [...listeEl.querySelectorAll('.koli-satir')].find(
-              (s) => s.dataset.koliAnahtar === odakAnahtar
-            );
-            hedef = satir?.querySelector('button:not(:disabled)') || null;
+            const satirlar = [...listeEl.querySelectorAll('.koli-satir')];
+            const satir = satirlar.find((s) => s.dataset.koliAnahtar === odakAnahtar);
+            // Satır silindiyse odak yerine gelen satırda, son satırsa bir öncekinde kalır.
+            hedef = satir
+              ? satir.querySelector('button:not(:disabled)')
+              : satirlar[Math.min(odakSira, satirlar.length - 1)]?.querySelector('.koli-sil-dugme');
           }
           (hedef || dugmeler[0])?.focus();
         }

@@ -40,7 +40,7 @@
 
 
     <div id="fon" aria-hidden="true"></div>
-    <canvas id="sahne" role="img" aria-label="%MARKA.ad% 3D giysi askı vitrini"></canvas>
+    <canvas id="sahne" role="img" aria-label="%MARKA.ad% 3D giysi askı vitrini" data-i18n-aria="aski.sahneAria"></canvas>
 
     <!-- Minimal Sabit Üst Çubuk -->
     <header id="ust-cubuk" class="ust-cubuk">
@@ -59,7 +59,7 @@
           </svg>
         </button>
 
-        <button type="button" class="ust-logo" data-git="ana-sayfa" aria-label="%MARKA.ad% ana sayfa">
+        <button type="button" class="ust-logo" data-git="ana-sayfa" aria-label="%MARKA.ad% ana sayfa" data-i18n-aria="nav.logoAria">
           <svg class="logo-svg" viewBox="24 196 626 286" aria-hidden="true" focusable="false">
             <g fill="currentColor">
               <path d="M31 377V291A87 88 0 0 1 205 291V377Q167 373 167 340V291A49 50 0 0 0 69 291V340Q69 373 31 377Z" />
@@ -82,17 +82,15 @@
         </button>
       </div>
 
-      <nav class="ust-hizli-nav" aria-label="Hızlı gezinme">
+      <nav class="ust-hizli-nav" aria-label="Hızlı gezinme" data-i18n-aria="nav.hizliAria">
         <button type="button" class="ust-hizli-link" data-git="katalog" data-i18n="nav.katalog">Katalog</button>
-        <button type="button" class="ust-hizli-link" data-git="aski" data-i18n="nav.aski">Askı Vitrini</button>
-        <button type="button" class="ust-hizli-link" data-git="toptan" data-i18n="nav.toptan">Toptan Masası</button>
         <button type="button" class="ust-hizli-link" data-git="siparis" data-i18n="nav.siparis">Sipariş Fişi</button>
       </nav>
 
       <span id="ust-gorunum-ad" class="ust-gorunum-ad" data-i18n="nav.ana">Ana Sayfa</span>
 
       <div class="ust-sag">
-        <div class="dil-secici" role="group" aria-label="Dil seçimi">
+        <div class="dil-secici" role="group" aria-label="Dil seçimi" data-i18n-aria="nav.dilAria">
           <button type="button" class="dil-dugme aktif" data-dil="tr" aria-pressed="true">TR</button>
           <button type="button" class="dil-dugme" data-dil="en" aria-pressed="false">EN</button>
           <button type="button" class="dil-dugme" data-dil="ru" aria-pressed="false">RU</button>
@@ -117,9 +115,9 @@
 
     <!-- Sol Açılır Gezinme Çekmecesi -->
     <div id="cekmece-perde" class="cekmece-perde" hidden></div>
-    <aside id="yan-cekmece" class="yan-cekmece" aria-label="Sayfa menüsü" aria-hidden="true">
+    <aside id="yan-cekmece" class="yan-cekmece" aria-label="Sayfa menüsü" data-i18n-aria="nav.menuAria" aria-hidden="true">
       <div class="cekmece-ust">
-        <span class="cekmece-baslik">Menü</span>
+        <span class="cekmece-baslik" data-i18n="nav.menu">Menü</span>
         <button type="button" id="cekmece-kapat-dugme" class="cekmece-kapat-dugme" aria-label="Menüyü kapat" data-i18n-aria="nav.menuKapat">
           <svg class="cekmece-ikon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
             <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
@@ -127,29 +125,32 @@
         </button>
       </div>
 
-      <nav class="cekmece-menu" aria-label="Ana bölümler">
+      <nav class="cekmece-menu" aria-label="Ana bölümler" data-i18n-aria="nav.bolumlerAria">
         <a href="#ana-sayfa" class="cekmece-baglanti" data-git="ana-sayfa" aria-current="page">
           <span class="cekmece-etiket" data-i18n="nav.ana">Ana Sayfa</span>
         </a>
         <a href="#katalog" class="cekmece-baglanti" data-git="katalog">
           <span class="cekmece-etiket" data-i18n="nav.katalog">Katalog</span>
         </a>
-        <a href="#aski" class="cekmece-baglanti" data-git="aski">
-          <span class="cekmece-etiket" data-i18n="nav.aski">Askı Vitrini</span>
-        </a>
-        <a href="#toptan" class="cekmece-baglanti" data-git="toptan">
-          <span class="cekmece-etiket" data-i18n="nav.toptan">Toptan Masası</span>
-        </a>
-        <a href="#kombin" class="cekmece-baglanti" data-git="kombin">
-          <span class="cekmece-etiket" data-i18n="nav.kombin">Kombin</span>
-        </a>
         <a href="#siparis" class="cekmece-baglanti" data-git="siparis">
-          <span class="cekmece-etiket" data-i18n="nav.siparis">Sipariş Fişi</span>
+          <span class="cekmece-etiket" data-i18n="nav.siparis">Sipariş</span>
         </a>
+        <div class="cekmece-grup" role="group" aria-labelledby="cekmece-grup-baslik">
+          <span id="cekmece-grup-baslik" class="cekmece-grup-baslik" data-i18n="nav.digerGorunumler">Diğer görünümler</span>
+          <a href="#aski" class="cekmece-baglanti" data-git="aski">
+            <span class="cekmece-etiket" data-i18n="nav.aski">Askıda Gör</span>
+          </a>
+          <a href="#toptan" class="cekmece-baglanti" data-git="toptan">
+            <span class="cekmece-etiket" data-i18n="nav.toptan">Toptan</span>
+          </a>
+          <a href="#kombin" class="cekmece-baglanti" data-git="kombin">
+            <span class="cekmece-etiket" data-i18n="nav.kombin">Kombin</span>
+          </a>
+        </div>
       </nav>
 
       <div class="cekmece-alt">
-        <div class="dil-secici cekmece-dil-secici" role="group" aria-label="Dil seçimi">
+        <div class="dil-secici cekmece-dil-secici" role="group" aria-label="Dil seçimi" data-i18n-aria="nav.dilAria">
           <button type="button" class="dil-dugme aktif" data-dil="tr" aria-pressed="true">TR</button>
           <button type="button" class="dil-dugme" data-dil="en" aria-pressed="false">EN</button>
           <button type="button" class="dil-dugme" data-dil="ru" aria-pressed="false">RU</button>
@@ -184,6 +185,7 @@
               class="kapak-gorsel"
               src="./img/kapak-hero.jpg"
               alt="%MARKA.ad% %MARKA.adres.ilce% showroom askısında kadın giyim koleksiyonu"
+              data-i18n-alt="hero.gorselAlt"
               width="1344"
               height="756"
               fetchpriority="high"
@@ -225,11 +227,8 @@
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                   </svg>
                 </button>
-                <button type="button" class="kapak-eylem-kart kapak-eylem-ikincil" data-git="aski">
-                  <span class="kapak-eylem-metin">
-                    <span class="kapak-eylem-baslik" data-i18n="hero.askiBaslik">Askı vitrini</span>
-                    <span class="kapak-eylem-alt" data-i18n="hero.askiAlt">Askıda 360° incele</span>
-                  </span>
+                <button type="button" class="kapak-bolum-link" data-git="aski">
+                  <span data-i18n="hero.askiAlt">Askıda 360° incele</span>
                   <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                   </svg>
@@ -243,7 +242,7 @@
       <!-- 02 · ASKI VİTRİNİ (3D Fizikli Askı & Detay) -->
       <section id="sayfa-aski" class="sayfa-gorunum sayfa-aski" data-sayfa="aski" aria-labelledby="vitrin-baslik" hidden>
         <div id="vitrin" class="bolum bolum-vitrin">
-          <h1 id="vitrin-baslik" class="ekran-okuyucu-baslik">%MARKA.ad% 3D Askı Kataloğu</h1>
+          <h1 id="vitrin-baslik" class="ekran-okuyucu-baslik" data-i18n="aski.baslik">%MARKA.ad% 3D Askı Kataloğu</h1>
 
           <div id="rail-stage" class="rail-stage" data-mode="rail">
             <div class="rail-topbar">
@@ -257,34 +256,36 @@
                 </button>
               </div>
 
-              <div id="rail-categories" class="rail-categories" role="group" aria-label="Koleksiyon kategorileri"></div>
+              <div id="rail-categories" class="rail-categories" role="group" aria-label="Koleksiyon kategorileri" data-i18n-aria="aski.kategorilerAria"></div>
             </div>
 
             <div id="rail-yukleme-isaret" class="rail-yukleme-isaret" role="status" aria-live="polite" hidden>
               <div class="rail-yukleme-cubuk" aria-hidden="true"></div>
-              <span>Askı hazırlanıyor...</span>
+              <span data-i18n="aski.hazirlaniyor">Askı hazırlanıyor…</span>
             </div>
 
             <div class="rail-workspace">
-              <div class="detail-gorunum-secim" role="group" aria-label="İnceleme görünümü" hidden>
-                <button type="button" id="detail-mod-3d" class="cizgi-dugme aktif" aria-pressed="true" data-i18n="aski.mod3d">3D Askı</button>
-                <button type="button" id="detail-mod-foto" class="cizgi-dugme" aria-pressed="false" data-i18n="aski.modFoto">Gerçek foto</button>
+              <div class="detail-gorunum-secim" role="group" aria-label="İnceleme görünümü" data-i18n-aria="aski.gorunumAria" hidden>
+                <button type="button" id="detail-mod-foto" class="cizgi-dugme aktif" aria-pressed="true" data-i18n="aski.modFoto">Gerçek foto</button>
+                <button type="button" id="detail-mod-3d" class="cizgi-dugme" aria-pressed="false" data-i18n="aski.mod3d">3D Askı</button>
               </div>
+              <p id="detail-3d-not" class="detail-3d-not" data-i18n="aski.temsili" hidden>3D görünüm temsilidir</p>
               <div id="rail-hud" class="rail-hud" aria-live="polite">
+                <img id="rail-hud-foto" class="rail-hud-foto" alt="" width="96" height="128" loading="lazy" decoding="async" hidden>
                 <div class="rail-hud-meta-satir">
                   <span id="rail-hud-code" class="rail-hud-code">1001-1</span>
                   <span id="rail-hud-meta" class="rail-hud-meta">Bordo, 6 parça seri</span>
                 </div>
                 <h3 id="rail-hud-title" class="rail-hud-title">Yanı büzgülü uzun kol bluz</h3>
-                <div id="rail-hud-swatches" class="rail-hud-swatches" role="radiogroup" aria-label="Ürün rengi"></div>
+                <div id="rail-hud-swatches" class="rail-hud-swatches" role="radiogroup" aria-label="Ürün rengi" data-i18n-aria="aski.renkAria"></div>
                 <div class="rail-hud-eylemler">
-                  <button type="button" id="rail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça">
+                  <button type="button" id="rail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça" data-i18n-aria="aski.onceki">
                     <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                       <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                     </svg>
                   </button>
                   <button type="button" id="rail-hud-cta" class="rail-cta-dugme" data-i18n="aski.incele">Parçayı incele</button>
-                  <button type="button" id="rail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça">
+                  <button type="button" id="rail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça" data-i18n-aria="aski.sonraki">
                     <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                       <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                     </svg>
@@ -298,7 +299,7 @@
                 <div id="detail-foto-secim" class="detail-foto-secim" hidden></div>
               </div>
 
-              <aside id="detail-panel" class="detail-panel" aria-label="Parça detayı" hidden>
+              <aside id="detail-panel" class="detail-panel" aria-label="Parça detayı" data-i18n-aria="aski.detayAria" hidden>
                 <div class="detail-ust">
                   <div class="detail-meta-satir">
                     <span id="detail-code" class="detail-code">1001-1</span>
@@ -314,13 +315,16 @@
                     <span class="detail-etiket" data-i18n="aski.renk">Renk</span>
                     <strong id="detail-color-name" class="detail-deger">Bordo</strong>
                   </div>
-                  <div id="detail-swatches" class="renk-grup" role="radiogroup" aria-label="Parça rengi"></div>
+                  <div class="detail-renk-satir">
+                    <img id="detail-renk-foto" class="detail-renk-foto" alt="" width="48" height="64" loading="lazy" decoding="async" hidden>
+                    <div id="detail-swatches" class="renk-grup" role="radiogroup" aria-label="Ürün rengi" data-i18n-aria="aski.renkAria"></div>
+                  </div>
                 </div>
 
                 <div class="detail-blok">
                   <span class="detail-etiket" data-i18n="aski.bakis">Bakış açısı</span>
-                  <div id="detail-bakis" class="detail-bakis-grup" role="group" aria-label="Bakış açısı">
-                    <button type="button" class="cizgi-dugme" data-bak="on" aria-pressed="true">Ön</button>
+                  <div id="detail-bakis" class="detail-bakis-grup" role="group" aria-label="Bakış açısı" data-i18n-aria="aski.bakis">
+                    <button type="button" class="cizgi-dugme" data-bak="on" aria-pressed="true" data-i18n="aski.on">Ön</button>
                     <button type="button" class="cizgi-dugme" data-bak="yan" aria-pressed="false" data-i18n="aski.yan">Yan</button>
                     <button type="button" class="cizgi-dugme" data-bak="arka" aria-pressed="false" data-i18n="aski.arka">Arka</button>
                     <button type="button" id="detail-sifirla" class="cizgi-dugme" data-i18n="aski.sifirla">Sıfırla</button>
@@ -338,7 +342,7 @@
                     <strong id="detail-total-pieces" class="detail-toplam-parca">1 seri, 6 parça</strong>
                   </div>
                   <div class="sayac-kutu">
-                    <button type="button" id="detail-qty-minus" class="sayac-dugme" aria-label="Seri azalt">−</button>
+                    <button type="button" id="detail-qty-minus" class="sayac-dugme" aria-label="Seri azalt" data-i18n-aria="aski.seriAzalt">−</button>
                     <input
                       type="number"
                       id="detail-qty-input"
@@ -348,7 +352,7 @@
                       value="1"
                       inputmode="numeric"
                     >
-                    <button type="button" id="detail-qty-plus" class="sayac-dugme" aria-label="Seri artır">+</button>
+                    <button type="button" id="detail-qty-plus" class="sayac-dugme" aria-label="Seri artır" data-i18n-aria="aski.seriArtir">+</button>
                   </div>
                 </div>
 
@@ -365,13 +369,13 @@
                 </div>
 
                 <div class="detail-gezinme">
-                  <button type="button" id="detail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça">
+                  <button type="button" id="detail-prev-btn" class="rail-ok-dugme" aria-label="Önceki parça" data-i18n-aria="aski.onceki">
                     <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                       <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                     </svg>
                   </button>
                   <span id="detail-counter" class="rail-counter">01 / %URUN_SAYISI%</span>
-                  <button type="button" id="detail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça">
+                  <button type="button" id="detail-next-btn" class="rail-ok-dugme" aria-label="Sonraki parça" data-i18n-aria="aski.sonraki">
                     <svg class="rail-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                       <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                     </svg>
@@ -385,13 +389,13 @@
 
           <div id="rail-fallback" class="rail-fallback">
             <div class="rail-fallback-ic">
-              <h3 class="rail-fallback-baslik">%MARKA.ad%, %URUN_SAYISI% model seri seri</h3>
-              <p class="rail-fallback-tanim">
+              <h3 class="rail-fallback-baslik" data-i18n="katalog.baslik">%URUN_SAYISI% model, seri seri</h3>
+              <p class="rail-fallback-tanim" data-i18n="aski.yedekMetin">
                 %MARKA.adres.ilce% kadın giyim toptancısı. Katalog görünümünden tüm modelleri inceleyip kolinizi hazırlayabilirsiniz.
               </p>
               <div class="rail-fallback-eylemler">
-                <button type="button" class="dugme dugme-ana" data-git="katalog">Kataloğu incele</button>
-                <button type="button" class="dugme dugme-cizgi" data-git="toptan">Toptan masasını aç</button>
+                <button type="button" class="dugme dugme-ana" data-git="katalog" data-i18n="aski.yedekKatalog">Kataloğu incele</button>
+                <button type="button" class="dugme dugme-cizgi" data-git="toptan" data-i18n="aski.yedekToptan">Toptan masasını aç</button>
               </div>
               <ul id="vitrin-urun-izgara" class="vitrin-urun-izgara"></ul>
             </div>
@@ -417,19 +421,19 @@
                     data-i18n-aria="katalog.araPlaceholder"
                     autocomplete="off"
                   >
-                  <select id="duvar-kumas" class="filtre-secim" aria-label="Kumaş filtresi">
+                  <select id="duvar-kumas" class="filtre-secim" aria-label="Kumaş filtresi" data-i18n-aria="katalog.kumasSuzgeci">
                     <option value="hepsi" data-i18n="katalog.tumKumaslar">Tüm kumaşlar</option>
                   </select>
-                  <select id="duvar-beden" class="filtre-secim" aria-label="Beden grubu filtresi">
+                  <select id="duvar-beden" class="filtre-secim" aria-label="Beden grubu filtresi" data-i18n-aria="katalog.bedenSuzgeci">
                     <option value="hepsi" data-i18n="katalog.tumBedenler">Tüm bedenler</option>
                     <option value="sml">S – L</option>
                     <option value="sxl">S – XL</option>
                     <option value="m2xl">M – 2XL</option>
-                    <option value="battal">Büyük beden (2XL+)</option>
+                    <option value="battal" data-i18n="katalog.bedenBuyuk">Büyük beden (2XL+)</option>
                   </select>
                 </div>
               </div>
-              <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
+              <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci" data-i18n-aria="katalog.kategoriSuzgeci"></div>
             </div>
 
             <section id="duvar-son-gelenler" class="duvar-son-gelenler" aria-labelledby="duvar-son-gelenler-baslik" hidden>
@@ -440,8 +444,11 @@
             <div id="duvar-izgara" class="duvar-izgara" aria-live="polite"></div>
 
             <div id="duvar-bos" class="duvar-bos" hidden>
-              <p data-i18n="katalog.sonucYok">Aramanıza uygun model bulunamadı.</p>
-              <button type="button" id="duvar-temizle" class="dugme dugme-cizgi" data-i18n="katalog.filtreTemizle">Süzgeci temizle</button>
+              <p role="status" data-i18n="katalog.sonucYok">Aramanıza uygun model bulunamadı.</p>
+              <div class="duvar-bos-eylemler">
+                <a id="duvar-bos-sor" class="dugme dugme-ana" target="_blank" rel="noopener noreferrer" data-i18n="katalog.koduSor" hidden>Bu kodu WhatsApp'tan sor</a>
+                <button type="button" id="duvar-temizle" class="dugme dugme-cizgi" data-i18n="katalog.filtreTemizle">Süzgeci temizle</button>
+              </div>
             </div>
 
             <div id="duvar-devam-alan" class="duvar-devam-alan" hidden>
@@ -455,14 +462,14 @@
       <section id="sayfa-toptan" class="sayfa-gorunum sayfa-toptan" data-sayfa="toptan" aria-labelledby="toptan-baslik" hidden>
         <div id="toptan" class="bolum bolum-toptan">
           <div class="toptan-duzen">
-            <div id="toptan-sahne-alani" class="toptan-sahne-alani" aria-label="Canlı 3D koli ve palet görünümü">
+            <div id="toptan-sahne-alani" class="toptan-sahne-alani" role="group" aria-label="Koli özeti" data-i18n-aria="toptan.ozetAria">
               <div class="toptan-sahne-alt">
                 <div class="toptan-sahne-sayilar">
-                  <span><strong id="toptan-sahne-seri" data-koli-sayi>0</strong> seri</span>
-                  <span><strong id="toptan-sahne-parca" data-koli-parca>0</strong> parça</span>
+                  <div><strong id="toptan-sahne-seri" data-koli-sayi>0</strong> <span data-i18n="toptan.seriBirim">seri</span></div>
+                  <div><strong id="toptan-sahne-parca" data-koli-parca>0</strong> <span data-i18n="toptan.parcaBirim">parça</span></div>
                 </div>
                 <button type="button" class="dugme dugme-ana toptan-sahne-git" data-git="siparis">
-                  <span>Sipariş fişi ve Excel</span>
+                  <span data-i18n="toptan.fisVeExcel">Sipariş fişi ve Excel</span>
                   <svg class="kapak-ok-ikon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
                     <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
                   </svg>
@@ -476,10 +483,12 @@
               <div class="toptan-ust">
                 <div class="toptan-baslik-blok">
                   <h1 id="toptan-baslik" data-i18n="toptan.baslik">Toptan masası</h1>
-                  <p class="toptan-alt-yazi">Rengi seç, seriyi yaz. Hazırlanan liste sipariş fişine aktarılır.</p>
+                  <p class="toptan-alt-yazi" data-i18n="toptan.altYazi">Rengi seç, seriyi yaz. Hazırlanan liste sipariş fişine aktarılır.</p>
+                  <button type="button" id="toptan-palet-dugme" class="cizgi-dugme toptan-palet-dugme" aria-pressed="false" aria-controls="toptan-sahne-alani" data-i18n="toptan.paletGor" hidden>Paleti 3D gör</button>
+                  <p id="toptan-palet-durum" class="toptan-palet-durum" role="status"></p>
                 </div>
 
-                <div class="toptan-sekmeler" role="tablist" aria-label="Toptan masası görünümü">
+                <div class="toptan-sekmeler" role="tablist" aria-label="Toptan masası görünümü" data-i18n-aria="toptan.sekmeAria">
                   <button
                     type="button"
                     id="toptan-sekme-tablo"
@@ -509,15 +518,15 @@
                 aria-labelledby="toptan-sekme-tablo"
               >
                 <input id="toptan-ara" class="toptan-ara-girdi" type="search" placeholder="Kod veya model ara..." aria-label="Toptan masasında model ara" data-i18n-placeholder="toptan.araPlaceholder" data-i18n-aria="toptan.araPlaceholder">
-                <div id="toptan-kategoriler" class="toptan-kategoriler" role="group" aria-label="Kategori süzgeci"></div>
+                <div id="toptan-kategoriler" class="toptan-kategoriler" role="group" aria-label="Kategori süzgeci" data-i18n-aria="toptan.kategoriAria"></div>
 
                 <div class="toptan-tablo-sarici">
                   <table class="toptan-tablo">
                     <thead>
                       <tr>
-                        <th scope="col" class="toptan-th-model">Model</th>
-                        <th scope="col" class="toptan-th-renk">Renk ve seri</th>
-                        <th scope="col" class="toptan-th-parca">Parça</th>
+                        <th scope="col" class="toptan-th-model" data-i18n="katalog.tabloModel">Model</th>
+                        <th scope="col" class="toptan-th-renk" data-i18n="toptan.renkVeSeri">Renk ve seri</th>
+                        <th scope="col" class="toptan-th-parca" data-i18n="toptan.parca">Parça</th>
                       </tr>
                     </thead>
                     <tbody id="toptan-tablo-govde"></tbody>
@@ -547,7 +556,7 @@
                           value="120"
                           inputmode="numeric"
                         >
-                        <span class="doldur-aski-birim">askı</span>
+                        <span class="doldur-aski-birim" data-i18n="toptan.askiBirim">askı</span>
                       </div>
                     </div>
                     <input
@@ -559,13 +568,14 @@
                       step="6"
                       value="120"
                       aria-label="Askı sayısı"
+                      data-i18n-aria="toptan.askiSayisi"
                     >
                     <div id="doldur-aski-sira" class="doldur-aski-sira" aria-hidden="true"></div>
                   </div>
 
                   <div class="doldur-tip-blok">
-                    <span class="doldur-etiket">Dükkân tipi</span>
-                    <div id="doldur-tipler" class="doldur-tipler" role="group" aria-label="Dükkân tipi"></div>
+                    <span class="doldur-etiket" data-i18n="toptan.dukkanTipi">Dükkân tipi</span>
+                    <div id="doldur-tipler" class="doldur-tipler" role="group" aria-label="Dükkân tipi" data-i18n-aria="toptan.dukkanTipi"></div>
                   </div>
 
                   <div class="doldur-sonuc-blok">
@@ -586,15 +596,15 @@
                   <div class="toptan-sayilar">
                     <div class="toptan-sayi-kutu">
                       <strong id="toptan-seri-sayi" class="toptan-rakam">0</strong>
-                      <span>seri</span>
+                      <span data-i18n="toptan.seriBirim">seri</span>
                     </div>
                     <div class="toptan-sayi-kutu">
                       <strong id="toptan-parca-sayi" class="toptan-rakam">0</strong>
-                      <span>parça</span>
+                      <span data-i18n="toptan.parcaBirim">parça</span>
                     </div>
                     <div class="toptan-sayi-kutu">
                       <strong id="toptan-model-sayi" class="toptan-rakam">0</strong>
-                      <span>model</span>
+                      <span data-i18n="toptan.modelBirim">model</span>
                     </div>
                   </div>
 
@@ -604,7 +614,7 @@
                   </div>
                 </div>
 
-                <div id="toptan-beden-grafik" class="toptan-beden-grafik" aria-label="Beden dağılımı"></div>
+                <div id="toptan-beden-grafik" class="toptan-beden-grafik" role="group" aria-label="Beden dağılımı" data-i18n-aria="toptan.bedenAria"></div>
 
                 <p class="toptan-not" data-i18n="toptan.fiyatNotu">Fiyat ve stok WhatsApp'ta netleşir.</p>
               </div>
@@ -627,42 +637,38 @@
               <div class="kombin-parca">
                 <div class="alan-ust">
                   <span class="alan-etiket" data-i18n="kombin.ust">Üst</span>
-                  <strong id="kombin-ust-renk-ad" class="alan-deger">Bordo</strong>
+                  <strong id="kombin-ust-renk-ad" class="alan-deger"></strong>
                 </div>
                 <div class="kombin-secici-satir">
-                  <button type="button" id="ust-onceki" class="ok-dugme" aria-label="Önceki üst ürün">‹</button>
-                  <span id="kombin-ust-ad" class="kombin-urun-ad">Yanı büzgülü modal bluz</span>
-                  <button type="button" id="ust-sonraki" class="ok-dugme" aria-label="Sonraki üst ürün">›</button>
+                  <button type="button" id="ust-onceki" class="ok-dugme" aria-label="Önceki üst ürün" data-i18n-aria="kombin.ustOnceki">‹</button>
+                  <span id="kombin-ust-ad" class="kombin-urun-ad"></span>
+                  <button type="button" id="ust-sonraki" class="ok-dugme" aria-label="Sonraki üst ürün" data-i18n-aria="kombin.ustSonraki">›</button>
                 </div>
-                <div id="kombin-ust-renkler" class="renk-grup" role="radiogroup" aria-label="Üst ürün rengi"></div>
+                <div id="kombin-ust-renkler" class="renk-grup" role="radiogroup" aria-label="Üst ürün rengi" data-i18n-aria="kombin.ustRenk"></div>
               </div>
 
               <div class="kombin-parca">
                 <div class="alan-ust">
                   <span class="alan-etiket" data-i18n="kombin.alt">Alt</span>
-                  <strong id="kombin-alt-renk-ad" class="alan-deger">Siyah</strong>
+                  <strong id="kombin-alt-renk-ad" class="alan-deger"></strong>
                 </div>
                 <div class="kombin-secici-satir">
-                  <button type="button" id="alt-onceki" class="ok-dugme" aria-label="Önceki alt ürün">‹</button>
-                  <span id="kombin-alt-ad" class="kombin-urun-ad">Modal düz palazzo pantolon</span>
-                  <button type="button" id="alt-sonraki" class="ok-dugme" aria-label="Sonraki alt ürün">›</button>
+                  <button type="button" id="alt-onceki" class="ok-dugme" aria-label="Önceki alt ürün" data-i18n-aria="kombin.altOnceki">‹</button>
+                  <span id="kombin-alt-ad" class="kombin-urun-ad"></span>
+                  <button type="button" id="alt-sonraki" class="ok-dugme" aria-label="Sonraki alt ürün" data-i18n-aria="kombin.altSonraki">›</button>
                 </div>
-                <div id="kombin-alt-renkler" class="renk-grup" role="radiogroup" aria-label="Alt ürün rengi"></div>
+                <div id="kombin-alt-renkler" class="renk-grup" role="radiogroup" aria-label="Alt ürün rengi" data-i18n-aria="kombin.altRenk"></div>
               </div>
 
-              <div class="kombin-gorunum-grup" role="group" aria-label="Görünüm seçimi">
-                <button type="button" id="gorunum-aski" class="cizgi-dugme" data-gorunum="aski" aria-pressed="true">
-                  Askıda
-                </button>
-                <button type="button" id="gorunum-raf" class="cizgi-dugme" data-gorunum="raf" aria-pressed="false">
-                  Rafta
-                </button>
+              <div class="kombin-gorunum-grup" role="group" aria-label="Görünüm seçimi" data-i18n-aria="kombin.gorunumAria">
+                <button type="button" id="gorunum-aski" class="cizgi-dugme" data-gorunum="aski" aria-pressed="true" data-i18n="kombin.askida">Askıda</button>
+                <button type="button" id="gorunum-raf" class="cizgi-dugme" data-gorunum="raf" aria-pressed="false" data-i18n="kombin.rafta">Rafta</button>
               </div>
 
               <div id="kombin-raf-ayar" class="kombin-raf-ayar">
                 <div class="alan-ust">
-                  <label class="alan-etiket" for="kombin-seri-kaydirici">Seri adedi</label>
-                  <strong id="kombin-seri-deger" class="alan-deger">3 seri</strong>
+                  <label class="alan-etiket" for="kombin-seri-kaydirici" data-i18n="kombin.seriAdedi">Seri adedi</label>
+                  <strong id="kombin-seri-deger" class="alan-deger"></strong>
                 </div>
                 <input
                   type="range"
@@ -676,7 +682,7 @@
               </div>
 
               <button type="button" id="kombin-ekle" class="dugme dugme-ana dugme-tam" data-i18n="kombin.koliyeEkle">Kombini koliye ekle</button>
-              <p class="kucuk-not">Askı ve raf görünümü temsilidir. Fiyat ve stok WhatsApp'ta netleşir.</p>
+              <p class="kucuk-not" data-i18n="kombin.not">Askı ve raf görünümü temsilidir. Fiyat ve stok WhatsApp'ta netleşir.</p>
             </div>
           </div>
         </div>
@@ -936,7 +942,7 @@
             </div>
 
             <div class="duvar-dialog-galeri-alt">
-              <div id="duvar-dialog-foto-secim" class="duvar-dialog-foto-secim" role="group" aria-label="Ürün görselleri" hidden></div>
+              <div id="duvar-dialog-foto-secim" class="duvar-dialog-foto-secim" role="group" aria-label="Ürün görselleri" data-i18n-aria="dialog.gorseller" hidden></div>
               <button type="button" id="duvar-dialog-3d" class="dugme dugme-cizgi duvar-dialog-3d" data-i18n="dialog.askiGor">
                 3D Askıda İncele
               </button>
@@ -955,17 +961,18 @@
               </div>
 
               <div class="duvar-dialog-beden-blok">
-                <span class="detail-etiket">Seri beden dağılımı</span>
+                <span class="detail-etiket" data-i18n="aski.seriDagilim">Seri beden dağılımı</span>
                 <div id="duvar-dialog-beden" class="duvar-dialog-beden"></div>
               </div>
 
               <div class="duvar-dialog-matris-blok">
                 <div class="duvar-dialog-matris-ust">
-                  <span class="detail-etiket">Renk ve seri seçimi</span>
+                  <span class="detail-etiket" data-i18n="dialog.renkSeri">Renk ve seri seçimi</span>
                   <button type="button" id="duvar-dialog-tum-renk" class="cizgi-dugme duvar-dialog-tum-renk">
                     Tüm renkler +1
                   </button>
                 </div>
+                <p id="duvar-dialog-uyari" class="duvar-dialog-uyari" role="status"></p>
                 <div id="duvar-dialog-renk-matris" class="duvar-dialog-renk-matris"></div>
               </div>
 
@@ -986,6 +993,7 @@
               <a
                 id="duvar-dialog-kanal"
                 class="dugme dugme-cizgi dugme-tam"
+                data-i18n="aski.telegramGor"
                 href="%MARKA.telegram%"
                 target="_blank"
                 rel="noopener noreferrer"

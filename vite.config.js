@@ -39,6 +39,7 @@ export default defineConfig({
         main: path.resolve(KOK, 'index.html'),
         gizlilik: path.resolve(KOK, 'gizlilik.html'),
         satici: path.resolve(KOK, 'satici.html'),
+        dortYuzDort: path.resolve(KOK, '404.html'),
       },
       output: {
         codeSplitting: {

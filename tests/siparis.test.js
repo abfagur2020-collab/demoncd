@@ -6,6 +6,7 @@ import {
   koliEkle,
   koliSeri,
   koliSil,
+  koliGeriKoy,
   toplamSeri,
   koliOku,
   mesajPaketi,
@@ -17,6 +18,7 @@ import {
   fisLinkindenKoliOku,
   fisLinkindenAliciOku,
 } from '../src/siparis.js';
+import { depoYap } from '../src/depo.js';
 
 test('ayar ve ürün katalog sözleşmesi eksiksizdir', () => {
   assert.equal(AYAR.telefon, '905444877334');
@@ -379,4 +381,49 @@ test('kaynak seçeneği yalnız doluysa fiş linkinden önce yazılır ve boş k
   assert.equal(bosKoli.bicim, 'bos');
   assert.equal(bosKoli.metin.includes('Kaynak:'), false);
   assert.equal(bosKoli.metin.includes('TOPTAN SİPARİŞ'), false);
+});
+
+test('koliGeriKoy silinen kalemi eski sırasına koyar ve girdiyi değiştirmez', () => {
+  const kalan = [{ id: 'a', renk: 'siyah', seri: 1 }, { id: 'c', renk: 'siyah', seri: 3 }];
+  const kalem = { id: 'b', renk: 'bordo', seri: 2 };
+  const once = structuredClone({ kalan, kalem });
+  const sonuc = koliGeriKoy(kalan, kalem, 1);
+  assert.deepEqual(sonuc.map((k) => k.id), ['a', 'b', 'c']);
+  assert.equal(sonuc[1].seri, 2);
+  sonuc[0].seri = 9;
+  sonuc[1].seri = 9;
+  assert.deepEqual({ kalan, kalem }, once);
+  assert.deepEqual(koliGeriKoy(kalan, kalem, 0).map((k) => k.id), ['b', 'a', 'c']);
+});
+
+test('koliGeriKoy taşan ya da geçersiz dizinde sona ekler', () => {
+  const kalan = [{ id: 'a', renk: 'siyah', seri: 1 }];
+  const kalem = { id: 'b', renk: 'bordo', seri: 2 };
+  for (const dizin of [5, -1, NaN, undefined]) {
+    assert.deepEqual(koliGeriKoy(kalan, kalem, dizin).map((k) => k.id), ['a', 'b']);
+  }
+  assert.deepEqual(koliGeriKoy([], kalem, 3), [kalem]);
+  assert.deepEqual(koliGeriKoy(null, kalem, 0), [kalem]);
+  assert.deepEqual(koliGeriKoy(kalan, null, 0), kalan);
+});
+
+test('koliGeriKoy aynı ürün ve renk varsa toplamaz, büyük seriyi tutar', () => {
+  const koli = [{ id: 'a', renk: 'siyah', seri: 4 }, { id: 'b', renk: 'bordo', seri: 1 }];
+  assert.deepEqual(koliGeriKoy(koli, { id: 'a', renk: 'siyah', seri: 2 }, 1), koli);
+  assert.deepEqual(koliGeriKoy(koli, { id: 'b', renk: 'bordo', seri: 5 }, 0), [
+    koli[0],
+    { id: 'b', renk: 'bordo', seri: 5 },
+  ]);
+});
+
+test('son satır silinip geri konunca fiş numarası aynı kalır', () => {
+  const kalem = { id: 'bluz', renk: 'bordo', seri: 2 };
+  const depo = depoYap({ koli: [kalem] }, { kalici: null });
+  const { fisNo } = depo.al();
+  assert.ok(fisNo);
+  depo.yaz({ koli: koliSil(depo.al().koli, 'bluz', 'bordo') });
+  assert.equal(depo.al().fisNo, '');
+  depo.yaz({ koli: koliGeriKoy(depo.al().koli, kalem, 0), fisNo });
+  assert.equal(depo.al().fisNo, fisNo);
+  assert.deepEqual(depo.al().koli, [kalem]);
 });

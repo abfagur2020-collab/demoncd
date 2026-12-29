@@ -80,6 +80,30 @@ export function benzeriniSorAdresi(urun, telefon = AYAR.telefon) {
   return `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`;
 }
 
+/** Aranan metni WhatsApp sorusuna girecek hale getirir: tek satır, en çok 60 karakter. */
+function arananMetinTemizle(metin) {
+  const tekSatir = String(metin ?? '')
+    .replace(/[\p{Cf}\p{Cs}]/gu, '')
+    .replace(/[\s\p{Cc}]+/gu, ' ')
+    .trim();
+  return [...tekSatir].slice(0, 60).join('').trim();
+}
+
+/** Katalogda bulunamayan kod ya da model için WhatsApp soru metnini üretir. */
+export function koduSorMesaji(metin) {
+  const aranan = arananMetinTemizle(metin);
+  if (!aranan) return '';
+  return `Merhaba, sitede "${aranan}" aradım ama bulamadım. Bu model var mı?`;
+}
+
+/** Katalogda bulunamayan kod ya da model için WhatsApp bağlantısını üretir. */
+export function koduSorAdresi(metin, telefon = AYAR.telefon) {
+  const mesaj = koduSorMesaji(metin);
+  const temizTel = String(telefon ?? AYAR.telefon ?? '').replace(/\D+/g, '');
+  if (!mesaj || !temizTel) return '';
+  return `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`;
+}
+
 /** Ürünün arayüzde kullanılacak tükenme ve benzerini sor bilgilerini döndürür. */
 export function urunDurumBilgisi(urun, secenekler = {}) {
   const { durum = null, telefon = AYAR.telefon } =

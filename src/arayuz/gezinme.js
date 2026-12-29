@@ -3,6 +3,7 @@ import { depo } from '../depo.js';
 import { toplamSeri } from '../siparis.js';
 import { koliOzeti } from '../toptan.js';
 import { t } from '../i18n.js';
+import { renkAdi } from '../urunDil.js';
 import { kurTaktil } from './taktil.js';
 
 export function renkKaresiBoya(el, renk) {
@@ -24,15 +25,16 @@ export function renkRadyoGrubuKur(kapsayici, renkIdleri, seciliRenk, renkBul, se
   }
 
   const dugmeler = renkIdleri.map((renkId, dizin) => {
-    const renk = renkBul(renkId) || { ad: renkId, hex: '#141112' };
+    const renk = renkBul(renkId) || { hex: '#141112' };
+    const ad = renkAdi(renkId);
     const secili = renkId === seciliRenk;
     const dugme = document.createElement('button');
     dugme.type = 'button';
     dugme.className = 'renk-dugme';
     dugme.setAttribute('role', 'radio');
     dugme.setAttribute('aria-checked', secili ? 'true' : 'false');
-    dugme.setAttribute('aria-label', renk.ad);
-    dugme.title = renk.ad;
+    dugme.setAttribute('aria-label', ad);
+    dugme.title = ad;
     dugme.tabIndex = secili ? 0 : -1;
     dugme.dataset.renk = renkId;
 

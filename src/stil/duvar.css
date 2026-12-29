@@ -300,6 +300,23 @@
   color: var(--ikincil);
 }
 
+.duvar-oneri-sor {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-block-start: 1px solid var(--cizgi);
+  color: var(--murekkep);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.duvar-oneri-sor.aktif {
+  background-color: var(--yuzey-2);
+}
+
 .duvar-aktif-chip-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1086,6 +1103,12 @@
   border-block: 1px solid var(--cizgi);
 }
 
+.duvar-bos-eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .duvar-devam-alan {
   display: flex;
   justify-content: center;
@@ -1811,6 +1834,24 @@ body.dialog-acik {
   background-color: var(--yuzey-2);
 }
 
+.duvar-dialog-uyari {
+  margin: 0;
+  color: var(--marka, #6a1530);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Boşken yer kaplamasın ama canlı bölge olarak kalsın */
+.duvar-dialog-uyari:empty {
+  margin-block-start: -8px;
+}
+
+/* Odak fare tıklamasıyla taşınınca tarayıcı halka çizmez */
+.duvar-dialog-renk-matris.uyari .sayac-dugme:focus {
+  outline: 2px solid var(--marka, #6a1530);
+  outline-offset: 2px;
+}
+
 .duvar-dialog-toplam-satir {
   display: flex;
   align-items: baseline;
@@ -2033,4 +2074,21 @@ body.dialog-acik {
   aspect-ratio: 3 / 4;
   object-fit: contain;
   background-color: var(--yuzey-2);
+}
+
+/* 320px'te uzun renk adları (Коричневый) ortadan bölünmesin */
+@media (max-width: 360px) {
+  .duvar-renk-satir .duvar-renk-sec-dugme {
+    gap: 6px;
+    padding-inline: 0;
+  }
+
+  .duvar-renk-satir .duvar-renk-kucuk-foto {
+    width: 36px;
+    height: 48px;
+  }
+
+  .duvar-renk-satir .duvar-renk-ad {
+    font-size: 0.8rem;
+  }
 }

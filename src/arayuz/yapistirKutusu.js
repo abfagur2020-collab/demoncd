@@ -5,6 +5,7 @@ import { urunBul, renkBul } from '../urunler.js';
 import { urunTukendiMi } from '../kodArama.js';
 import { renkFotoYolu } from '../renkFoto.js';
 import { t, dilAl } from '../i18n.js';
+import { urunAdi, renkAdi } from '../urunDil.js';
 import {
   AZAMI_METIN_UZUNLUGU,
   onizlemeKur,
@@ -217,8 +218,8 @@ export function yapistirKutusuKur({ kap, onEkle, sahip = 'alici' } = {}) {
     const urun = urunBul(kalem.id);
     const renk = renkBul(kalem.renk);
     const kodMetin = urun?.kod || kalem.id;
-    const adMetin = urun?.ad || kalem.id;
-    const renkAd = renk?.ad || kalem.renk;
+    const adMetin = urunAdi(urun) || kalem.id;
+    const renkAd = renkAdi(kalem.renk);
     const urunEtiket = `${kodMetin} ${adMetin}`;
 
     const li = document.createElement('li');
@@ -353,7 +354,7 @@ export function yapistirKutusuKur({ kap, onEkle, sahip = 'alici' } = {}) {
 
       for (const renkId of sorun.renkOnerileri) {
         const renk = renkBul(renkId);
-        const renkAd = renk?.ad || renkId;
+        const renkAd = renkAdi(renkId);
 
         const btn = document.createElement('button');
         btn.type = 'button';

@@ -77,6 +77,21 @@ function guvenliYolCoz(kokDizin, hamPathname) {
   return { durum: 200, yol: tamYol, pathname: cozulmus };
 }
 
+// Vercel gibi: dist/404.html varsa onu, yoksa düz metni 404 koduyla sunar.
+function bulunamadiSun(res, kok, metot) {
+  let icerik = 'Bulunamadı';
+  let tur = 'text/plain; charset=utf-8';
+  try {
+    icerik = fs.readFileSync(path.join(kok, '404.html'));
+    tur = MIME_TURLERI['.html'];
+  } catch {
+    // Derlemede 404 sayfası yok; düz metin kalır.
+  }
+  res.statusCode = 404;
+  res.setHeader('Content-Type', tur);
+  res.end(metot === 'HEAD' ? undefined : icerik);
+}
+
 export async function sunucuBaslat({
   kokDizin = VARSAYILAN_DIST,
   vercelYolu = VARSAYILAN_VERCEL,
@@ -122,9 +137,7 @@ export async function sunucuBaslat({
     try {
       stat = fs.statSync(hedef);
     } catch {
-      res.statusCode = 404;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+      bulunamadiSun(res, kok, metot);
       return;
     }
 
@@ -140,9 +153,7 @@ export async function sunucuBaslat({
         stat = fs.statSync(hedef);
         if (!stat.isFile()) throw new Error('dosya-degil');
       } catch {
-        res.statusCode = 404;
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+        bulunamadiSun(res, kok, metot);
         return;
       }
     }

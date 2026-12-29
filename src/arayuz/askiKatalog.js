@@ -1,91 +1,13 @@
-import { KATALOG, KATEGORILER, OZELLIK_ETIKETLERI, urunBul, renkBul } from '../urunler.js';
+import { KATALOG, KATEGORILER, urunBul, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
 import { koliEkle } from '../siparis.js';
-import { seriParca, seriYazi } from '../toptan.js';
+import { seriParca, seriEkran } from '../toptan.js';
 import { renkRadyoGrubuKur } from './gezinme.js';
 import { t } from '../i18n.js';
+import { renkFotoYolu } from '../renkFoto.js';
+import { kategoriAdi, kumasAdi, ozellikAdi, renkAdi, urunAciklama, urunAdi } from '../urunDil.js';
 
-const YAKA_AD = {
-  bisiklet: 'Bisiklet yaka',
-  balikci: 'Balıkçı yaka',
-  'yarim-balikci': 'Yarım balıkçı yaka',
-  kayik: 'Kayık yaka',
-  sandik: 'Sandık yaka',
-  'v-yaka': 'V yaka',
-  dik: 'Dik yaka',
-  kapuson: 'Kapüşonlu',
-  roba: 'Robalı yaka',
-};
-
-const KOL_AD = {
-  uzun: 'Uzun kol',
-  'sifir-kol': 'Kolsuz',
-  'ispanyol-kol': 'İspanyol kol',
-  'uc-ceyrek': 'Üç çeyrek kol',
-  'genis-uzun': 'Geniş uzun kol',
-};
-
-const BEL_AD = {
-  duz: 'Düz bel',
-  'yuksek-kemer': 'Yüksek kemer',
-  kordonlu: 'Kordonlu bel',
-  'katlamali-bel': 'Katlamalı bel',
-  'katlamali-kordonlu': 'Katlamalı kordonlu bel',
-};
-
-const PACA_AD = {
-  palazzo: 'Bol paça palazzo',
-  duz: 'Düz paça',
-  ispanyol: 'İspanyol paça',
-  balon: 'Balon paça',
-  'balon-manset': 'Ribana manşetli balon paça',
-  stoperli: 'Stoperli paça',
-  dar: 'Dar paça',
-};
-
-const KUMAS_AD = {
-  buzzy: 'Buzzy ribana',
-  modal: 'Modal',
-  selanik: 'Selanik',
-  kore: 'Kore kumaş',
-  'inci-celik': 'İnci çelik',
-  'uc-iplik': 'Üç iplik',
-  sardonlu: 'Şardonlu',
-  panda: 'Panda kumaş',
-  yumos: 'Yumoş',
-  'leopar-jakar': 'Leopar jakar',
-  pamuk: 'Pamuklu',
-};
-
-const OZELLIK_AD = {
-  'parmak-gecmeli': 'Parmak geçmeli',
-  'beyaz-yaka-biye': 'Beyaz yaka biyeli',
-  roba: 'Robalı kesim',
-  buzgu: 'Yan büzgülü',
-  'beyaz-garni': 'Beyaz garnili',
-  'kapakli-gogus-cep': 'Kapaklı göğüs cepli',
-  fermuar: 'Fermuarlı',
-  'yarim-fermuar': 'Yarım fermuarlı',
-  kapuson: 'Kapüşonlu',
-  'kanguru-cep': 'Kanguru cepli',
-  'tas-kanat-sirt': 'Sırtta taş kanat',
-  kordon: 'Kordonlu',
-  'altin-kordon': 'Altın uçlu kordon',
-  'kumas-bagcik': 'Kumaş bağcıklı',
-  cep: 'Cepli',
-  'biyeli-cep': 'Biyeli cepli',
-  'arka-cep': 'Arka cepli',
-  cima: 'Önü çımalı',
-  pile: 'Pileli',
-  stoper: 'Paçası stoperli',
-  'ribana-manset': 'Ribana manşet',
-  'leopar-baski': 'Leopar desen',
-  'cift-beyaz-serit': 'Çift beyaz şerit',
-  'katlamali-bel': 'Katlamalı bel',
-  'sardonlu-ic': 'İçi şardonlu',
-  oversize: 'Oversize kalıp',
-  'kisa-kesim': 'Kısa kesim',
-};
+const BASE = import.meta.env.BASE_URL || './';
 
 function seriKirp(deger) {
   const sayi = Number.parseInt(String(deger), 10);
@@ -98,32 +20,29 @@ function ikiBasamak(n) {
   return String(Math.max(1, Math.trunc(Number(n) || 1))).padStart(2, '0');
 }
 
-function kategoriAdi(kategoriId) {
-  const bulunan = KATEGORILER.find((k) => k.id === kategoriId);
-  return bulunan ? bulunan.ad : 'Koleksiyon';
+/** Askının renk düğmeleri için rengi ekrandaki dilin adıyla döndürür. */
+function renkBilgisi(renkId) {
+  return { hex: '#141112', ...renkBul(renkId), ad: renkAdi(renkId) };
 }
 
 function detayParcalari(urun) {
   const d = urun?.detay;
   if (!d || typeof d !== 'object') return [];
   const liste = [];
-  if (d.kumas && KUMAS_AD[d.kumas]) liste.push(KUMAS_AD[d.kumas]);
-  if (d.yaka && YAKA_AD[d.yaka]) liste.push(YAKA_AD[d.yaka]);
-  if (d.kol && KOL_AD[d.kol]) liste.push(KOL_AD[d.kol]);
-  if (d.bel && BEL_AD[d.bel]) liste.push(BEL_AD[d.bel]);
-  if (d.paca && PACA_AD[d.paca]) liste.push(PACA_AD[d.paca]);
-  if (Array.isArray(d.ozellik)) {
-    for (const o of d.ozellik) {
-      const etiket = OZELLIK_ETIKETLERI?.[o] || OZELLIK_AD[o];
-      if (etiket && !liste.includes(etiket)) liste.push(etiket);
-    }
+  if (d.kumas) liste.push(kumasAdi(d.kumas));
+  for (const alan of ['yaka', 'kol', 'bel', 'paca']) {
+    if (!d[alan]) continue;
+    const anahtar = `detay.${alan}.${d[alan]}`;
+    const etiket = t(anahtar);
+    if (etiket !== anahtar) liste.push(etiket);
   }
-  return liste;
+  if (Array.isArray(d.ozellik)) liste.push(...d.ozellik.map((o) => ozellikAdi(o)));
+  return [...new Set(liste)];
 }
 
 function detaySatirMetni(urun, maks = 4) {
   const parcalar = detayParcalari(urun);
-  return parcalar.slice(0, maks).join(', ');
+  return parcalar.slice(0, maks).join(t('aski.ayrac'));
 }
 
 function askiGorunumuAcikMi() {
@@ -139,6 +58,7 @@ export function askiKatalogKur({ sahneAl }) {
   const categoriesEl = document.getElementById('rail-categories');
 
   const railHudEl = document.getElementById('rail-hud');
+  const hudFotoEl = document.getElementById('rail-hud-foto');
   const hudCodeEl = document.getElementById('rail-hud-code');
   const hudMetaEl = document.getElementById('rail-hud-meta');
   const hudTitleEl = document.getElementById('rail-hud-title');
@@ -156,11 +76,13 @@ export function askiKatalogKur({ sahneAl }) {
   const detailOzetEl = document.getElementById('detail-detay-ozet');
   const detailColorNameEl = document.getElementById('detail-color-name');
   const detailSwatchesEl = document.getElementById('detail-swatches');
+  const detailRenkFotoEl = document.getElementById('detail-renk-foto');
   const detailBakisBtns = document.querySelectorAll('#detail-bakis [data-bak]');
   const detailBakisBlokEl = document.getElementById('detail-bakis')?.closest('.detail-blok') || null;
   const detailSifirlaBtn = document.getElementById('detail-sifirla');
   const detailMod3dBtn = document.getElementById('detail-mod-3d');
   const detailModFotoBtn = document.getElementById('detail-mod-foto');
+  const detail3dNotEl = document.getElementById('detail-3d-not');
   const detailGorunumSecimEl = document.querySelector('.detail-gorunum-secim');
   const detailFotoKutuEl = document.getElementById('detail-foto-kutu');
   const detailFotoImgEl = document.getElementById('detail-foto-img');
@@ -181,7 +103,7 @@ export function askiKatalogKur({ sahneAl }) {
   const dokunmatikMi = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
   let mod = 'rail';
-  let detayGorunum = '3d';
+  let detayGorunum = 'foto';
   let seciliFotoIndeks = 0;
   let aktifKategori = 'tumu';
   let aktifListe = KATALOG.slice();
@@ -225,8 +147,17 @@ export function askiKatalogKur({ sahneAl }) {
     detailTotalPiecesEl.textContent = t('genel.seriParca', { seri: seriAdet, parca });
   }
 
+  function koleksiyonEtiketiYaz() {
+    if (!collectionLabelEl) return;
+    collectionLabelEl.textContent = t('aski.koleksiyonSayi', {
+      ad: kategoriAdi(aktifKategori) || t('aski.koleksiyon'),
+      n: aktifListe.length,
+    });
+  }
+
   function ipucuGuncelle() {
     if (!dragHintEl) return;
+    dragHintEl.hidden = mod === 'detail' && detayGorunum === 'foto';
     if (mod === 'detail') {
       dragHintEl.textContent = dokunmatikMi
         ? t('aski.cevir')
@@ -255,6 +186,10 @@ export function askiKatalogKur({ sahneAl }) {
     if (detailBakisBlokEl) {
       detailBakisBlokEl.hidden = fotoModu;
     }
+    if (detail3dNotEl) {
+      detail3dNotEl.hidden = mod !== 'detail' || fotoModu;
+    }
+    ipucuGuncelle();
     document.body.classList.toggle('foto-modu', fotoModu && askiGorunumuAcikMi());
     if (detailFotoKutuEl) {
       detailFotoKutuEl.hidden = !fotoModu;
@@ -265,9 +200,8 @@ export function askiKatalogKur({ sahneAl }) {
     }
     const fotolar = u.foto2 ? [u.foto, u.foto2] : [u.foto];
     if (seciliFotoIndeks >= fotolar.length) seciliFotoIndeks = 0;
-    const base = import.meta.env.BASE_URL || './';
-    detailFotoImgEl.src = `${base}urun/${fotolar[seciliFotoIndeks]}.webp`;
-    detailFotoImgEl.alt = t('aski.fotoAlt', { kod: u.kod, ad: u.ad });
+    detailFotoImgEl.src = `${BASE}urun/${fotolar[seciliFotoIndeks]}.webp`;
+    detailFotoImgEl.alt = t('aski.fotoAlt', { kod: u.kod, ad: urunAdi(u) });
 
     if (detailFotoSecimEl) {
       while (detailFotoSecimEl.firstChild) {
@@ -305,11 +239,23 @@ export function askiKatalogKur({ sahneAl }) {
       bakisGuncelle('on');
       seriYaz(1);
     } else {
-      detayGorunum = '3d';
+      detayGorunum = 'foto';
       seciliFotoIndeks = 0;
     }
     detayFotoGuncelle();
-    ipucuGuncelle();
+  }
+
+  function gorunumSec(yeni) {
+    detayGorunum = yeni;
+    detayFotoGuncelle();
+    if (yeni === '3d') sahneyiDetayaEsitle();
+  }
+
+  // Sahne, parça fotoğrafla açıldıktan sonra yüklendiyse hâlâ askıdadır; açık parçaya getirilir.
+  function sahneyiDetayaEsitle() {
+    const s = sahneAl();
+    if (mod !== 'detail' || !s || s.getMode?.() === 'detail') return;
+    s.selectProduct(aktifUrun().id, { renk: aktifRenk, immediate: true });
   }
 
   function kategorileriCiz() {
@@ -326,7 +272,7 @@ export function askiKatalogKur({ sahneAl }) {
       { id: 'tumu', ad: t('genel.tumu'), adet: KATALOG.length },
       ...KATEGORILER.map((k) => ({
         id: k.id,
-        ad: k.ad,
+        ad: kategoriAdi(k.id),
         adet: kategoriAdetleri.get(k.id) || 0,
       })),
     ];
@@ -371,11 +317,7 @@ export function askiKatalogKur({ sahneAl }) {
     const ilk = aktifListe[0];
     aktifRenk = ilk.renkler[0] || 'siyah';
 
-    if (collectionLabelEl) {
-      const katAd = hedefKat === 'tumu' ? 'Koleksiyon' : kategoriAdi(hedefKat);
-      collectionLabelEl.textContent = `${katAd}, ${aktifListe.length} model`;
-    }
-
+    koleksiyonEtiketiYaz();
     kategorileriCiz();
     arayuzuCiz();
 
@@ -400,8 +342,8 @@ export function askiKatalogKur({ sahneAl }) {
       aktifRenk = u.renkler[0] || 'siyah';
     }
 
-    const renkObj = renkBul(aktifRenk);
-    const renkAd = renkObj?.ad || aktifRenk;
+    const renkAd = renkAdi(aktifRenk);
+    const renkFoto = renkFotoYolu(u, aktifRenk);
     const parca = seriParca(u);
     const sayacMetin = `${ikiBasamak(aktifIndex + 1)} / ${ikiBasamak(aktifListe.length)}`;
     const tekli = aktifListe.length <= 1;
@@ -414,22 +356,26 @@ export function askiKatalogKur({ sahneAl }) {
         ? t('aski.hudDetay', { renk: renkAd, parca, detay: kisaDetay })
         : t('aski.hudSeri', { renk: renkAd, parca });
     }
-    if (hudTitleEl) hudTitleEl.textContent = u.ad;
+    if (hudTitleEl) hudTitleEl.textContent = urunAdi(u);
+    if (hudFotoEl) {
+      hudFotoEl.src = `${BASE}${renkFoto || `urun/${u.foto}-k.webp`}`;
+      hudFotoEl.hidden = false;
+    }
     if (railCounterEl) railCounterEl.textContent = sayacMetin;
     if (railPrevBtn) railPrevBtn.disabled = tekli;
     if (railNextBtn) railNextBtn.disabled = tekli;
 
     if (hudSwatchesEl) {
-      renkRadyoGrubuKur(hudSwatchesEl, u.renkler, aktifRenk, renkBul, renkDegistir);
+      renkRadyoGrubuKur(hudSwatchesEl, u.renkler, aktifRenk, renkBilgisi, renkDegistir);
     }
 
     // Detail Panel
     if (detailCodeEl) detailCodeEl.textContent = u.kod;
     if (detailKategoriEl) detailKategoriEl.textContent = kategoriAdi(u.kategori);
-    if (detailTitleEl) detailTitleEl.textContent = u.ad;
+    if (detailTitleEl) detailTitleEl.textContent = urunAdi(u);
     if (detailDescEl) {
       detailDescEl.textContent =
-        u.aciklama || t('aski.aciklama', { kategori: kategoriAdi(u.kategori), seri: seriYazi(u), parca });
+        urunAciklama(u) || t('aski.aciklama', { kategori: kategoriAdi(u.kategori), seri: seriEkran(u), parca });
     }
     if (detailOzetEl) {
       const etiketler = detayParcalari(u);
@@ -440,7 +386,7 @@ export function askiKatalogKur({ sahneAl }) {
         detailOzetEl.hidden = false;
         const p = document.createElement('p');
         p.className = 'detail-detay-satir';
-        p.textContent = etiketler.join(', ');
+        p.textContent = etiketler.join(t('aski.ayrac'));
         detailOzetEl.appendChild(p);
       } else {
         detailOzetEl.hidden = true;
@@ -448,13 +394,20 @@ export function askiKatalogKur({ sahneAl }) {
     }
 
     if (detailColorNameEl) detailColorNameEl.textContent = renkAd;
+    if (detailRenkFotoEl) {
+      detailRenkFotoEl.hidden = !renkFoto;
+      if (renkFoto) {
+        detailRenkFotoEl.src = `${BASE}${renkFoto}`;
+        detailRenkFotoEl.alt = t('aski.fotoAlt', { kod: u.kod, ad: renkAd });
+      }
+    }
     if (detailCounterEl) detailCounterEl.textContent = sayacMetin;
     if (detailPrevBtn) detailPrevBtn.disabled = tekli;
     if (detailNextBtn) detailNextBtn.disabled = tekli;
     if (detailTelegramEl) detailTelegramEl.href = u.kanal;
 
     if (detailSwatchesEl) {
-      renkRadyoGrubuKur(detailSwatchesEl, u.renkler, aktifRenk, renkBul, renkDegistir);
+      renkRadyoGrubuKur(detailSwatchesEl, u.renkler, aktifRenk, renkBilgisi, renkDegistir);
     }
 
     if (detailSeriesTableEl) {
@@ -492,9 +445,7 @@ export function askiKatalogKur({ sahneAl }) {
         aktifKategori = 'tumu';
         aktifListe = KATALOG.slice();
         aktifIndex = tumDizin;
-        if (collectionLabelEl) {
-          collectionLabelEl.textContent = `Koleksiyon, ${aktifListe.length} model`;
-        }
+        koleksiyonEtiketiYaz();
         kategorileriCiz();
       }
     }
@@ -536,7 +487,7 @@ export function askiKatalogKur({ sahneAl }) {
     }
   }
 
-  function detayaGir(urunId, renkId) {
+  function detayaGir(urunId, renkId, gorunum = 'foto') {
     const hedef = urunId ? urunBul(urunId) : aktifUrun();
     if (!hedef) return;
 
@@ -545,9 +496,7 @@ export function askiKatalogKur({ sahneAl }) {
       aktifKategori = 'tumu';
       aktifListe = KATALOG.slice();
       dizin = aktifListe.findIndex((x) => x.id === hedef.id);
-      if (collectionLabelEl) {
-        collectionLabelEl.textContent = `Koleksiyon, ${aktifListe.length} model`;
-      }
+      koleksiyonEtiketiYaz();
       kategorileriCiz();
       sahneAl()?.setCategory('tumu', aktifListe);
     }
@@ -559,6 +508,7 @@ export function askiKatalogKur({ sahneAl }) {
           ? aktifRenk
           : hedef.renkler[0];
 
+    detayGorunum = gorunum;
     modUygula('detail');
     arayuzuCiz();
     sahneAl()?.selectProduct(hedef.id, { renk: aktifRenk });
@@ -582,23 +532,18 @@ export function askiKatalogKur({ sahneAl }) {
   detailNextBtn?.addEventListener('click', sonraki);
 
   detailMod3dBtn?.addEventListener('click', () => {
-    detayGorunum = '3d';
-    detayFotoGuncelle();
+    gorunumSec('3d');
   });
 
   detailModFotoBtn?.addEventListener('click', () => {
-    detayGorunum = 'foto';
     seciliFotoIndeks = 0;
-    detayFotoGuncelle();
+    gorunumSec('foto');
   });
 
   detailBakisBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const yon = btn.dataset.bak;
-      if (detayGorunum !== '3d') {
-        detayGorunum = '3d';
-        detayFotoGuncelle();
-      }
+      if (detayGorunum !== '3d') gorunumSec('3d');
       bakisGuncelle(yon);
       sahneAl()?.bak(yon);
     });
@@ -631,6 +576,15 @@ export function askiKatalogKur({ sahneAl }) {
   window.addEventListener('ncd:gorunum', (e) => {
     const askidaMi = e.detail?.simdiki === 'aski';
     document.body.classList.toggle('foto-modu', askidaMi && mod === 'detail' && detayGorunum === 'foto');
+  });
+
+  // sayfayiCevir yalnız data-i18n öğelerini çevirir; askının kendi yazdıkları burada yenilenir
+  window.addEventListener('ncd:dil', () => {
+    while (categoriesEl?.firstChild) categoriesEl.removeChild(categoriesEl.firstChild);
+    kategorileriCiz();
+    koleksiyonEtiketiYaz();
+    arayuzuCiz();
+    ipucuGuncelle();
   });
 
   detailQtyMinusBtn?.addEventListener('click', () => seriYaz(seriAdet - 1));
@@ -684,12 +638,14 @@ export function askiKatalogKur({ sahneAl }) {
   });
 
   kategorileriCiz();
+  koleksiyonEtiketiYaz();
   modUygula('rail');
   seriYaz(1);
   arayuzuCiz();
 
   return {
-    detayaGir,
+    // Katalog ve toptandaki "Askıda gör" bilinçli bir 3D isteğidir
+    detayaGir: (urunId, renkId) => detayaGir(urunId, renkId, '3d'),
     askiyaDon,
     callbacks: {
       onHoverProduct(info) {
@@ -718,6 +674,8 @@ export function askiKatalogKur({ sahneAl }) {
         if (!railYuklemeEl) return;
         const hazir = Boolean(state?.ready);
         railYuklemeEl.hidden = hazir;
+        // main.js sahneyi bu çağrı bittikten sonra atar
+        if (hazir) setTimeout(sahneyiDetayaEsitle, 0);
       },
     },
   };

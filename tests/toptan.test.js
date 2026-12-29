@@ -5,6 +5,7 @@ import {
   DUKKAN_TIPLERI,
   seriParca,
   seriYazi,
+  seriEkran,
   koliOzeti,
   dukkanDoldur,
 } from '../src/toptan.js';
@@ -54,6 +55,7 @@ test('seriParca ve seriYazi dağılımı doğru hesaplar, bozuk girdide güvenli
   assert.equal(seriYazi(urunBul('k203')), 'XS×1 · S×2 · M×2 · L×1');
   assert.equal(seriYazi(urunBul('k075-11')), '2XL×2 · 3XL×2 · 4XL×2');
   assert.equal(seriYazi(urunBul('k312')).includes('2XL×'), true);
+  assert.equal(seriEkran(urunBul('bluz')), 'S×2 / M×2 / L×2');
 
   assert.equal(seriParca(null), 0);
   assert.equal(seriParca(undefined), 0);

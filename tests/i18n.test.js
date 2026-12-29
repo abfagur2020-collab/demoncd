@@ -27,6 +27,13 @@ test('t() çeviri, {n} enterpolasyonu ve geri dönüş', () => {
   assert.equal(t('katalog.seriRozet', { n: 6 }), '6 parça seri');
 });
 
+test('İngilizcede tekil ve çoğul doğru seçilir', () => {
+  dilAyarla('en');
+  assert.equal(t('katalog.koliOzet', { n: 1, p: 8 }), '1 run, 8 pieces');
+  assert.equal(t('katalog.koliOzet', { n: 2, p: 1 }), '2 runs, 1 piece');
+  dilAyarla('tr');
+});
+
 test('dilYon: ar rtl, diğerleri ltr', () => {
   assert.equal(dilYon('ar'), 'rtl');
   for (const k of ['tr', 'en', 'ru']) assert.equal(dilYon(k), 'ltr');

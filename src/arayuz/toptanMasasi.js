@@ -1,15 +1,19 @@
 import { KATALOG, KATEGORILER, urunBul, renkBul } from '../urunler.js';
 import { depo } from '../depo.js';
 import { koliEkle, koliSeri, koliSil } from '../siparis.js';
-import { seriParca, seriYazi, koliOzeti, DUKKAN_TIPLERI, dukkanDoldur } from '../toptan.js';
+import { seriParca, seriEkran, koliOzeti, DUKKAN_TIPLERI, dukkanDoldur } from '../toptan.js';
 import { renkKaresiBoya } from './gezinme.js';
 import { t } from '../i18n.js';
+import { kategoriAdi, renkAdi, urunAdi } from '../urunDil.js';
+import { urunSkoru } from '../arama.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
 const ASKI_MIN = 12;
 const ASKI_MAX = 600;
 const ASKI_ADIM = 6;
 const ASKI_CIZGI_SAYISI = 120;
+// Dik ekranda sahne paleti ortalar ve tablonun altında kalır; sütun yalnız yatay geniş ekranda açılır.
+const PALET_EKRANI = '(min-width: 1024px) and (min-aspect-ratio: 17/20)';
 
 function hexParcala(hex) {
   const temiz = String(hex || '#141112').replace('#', '');
@@ -57,7 +61,12 @@ function koliDegeriAyarla(urunId, renkId, yeniSeri) {
   depo.yaz({ koli });
 }
 
-export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = {}) {
+export function toptanKur({
+  sahneyiHazirla = async () => null,
+  paletAyarla = () => {},
+  azHareket = false,
+  askidaGoster = null,
+} = {}) {
   const sekmeTablo = document.getElementById('toptan-sekme-tablo');
   const sekmeDoldur = document.getElementById('toptan-sekme-doldur');
   const panelTablo = document.getElementById('toptan-panel-tablo');
@@ -68,7 +77,9 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
   const tabloGovde = document.getElementById('toptan-tablo-govde');
   const sahneSeriEl = document.getElementById('toptan-sahne-seri');
   const sahneParcaEl = document.getElementById('toptan-sahne-parca');
-  const sahneKoliEl = document.getElementById('toptan-sahne-koli');
+  const duzenEl = document.querySelector('#toptan .toptan-duzen');
+  const paletDugme = document.getElementById('toptan-palet-dugme');
+  const paletDurumEl = document.getElementById('toptan-palet-durum');
 
   const askiGirdi = document.getElementById('doldur-aski-girdi');
   const askiKaydirici = document.getElementById('doldur-aski-kaydirici');
@@ -189,7 +200,10 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       return;
     }
 
-    const secenekler = [{ id: 'tumu', ad: t('genel.tumu') }, ...KATEGORILER];
+    const secenekler = [
+      { id: 'tumu', ad: t('genel.tumu') },
+      ...KATEGORILER.map(({ id }) => ({ id, ad: kategoriAdi(id) })),
+    ];
     for (const sec of secenekler) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -216,11 +230,10 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
 
   function hucreGorunumuGuncelle(kayit, seri) {
     const { btn, sayiSpan, eksiBtn, urun, renkId, renk } = kayit;
-    const renkAd = renk?.ad || renkId;
     btn.setAttribute('aria-valuenow', String(seri));
     btn.setAttribute(
       'aria-label',
-      `${urun.kod} ${urun.ad}, ${renkAd}, ${seri} seri`
+      t('toptan.hucreAria', { kod: urun.kod, ad: urunAdi(urun), renk: renkAdi(renkId), n: seri })
     );
 
     if (seri > 0) {
@@ -259,28 +272,11 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       tabloGovde.removeChild(tabloGovde.firstChild);
     }
 
-    const aranan = aramaMetni
-      .toLocaleLowerCase('tr-TR')
-      .replace(/ç/g, 'c')
-      .replace(/ğ/g, 'g')
-      .replace(/ı/g, 'i')
-      .replace(/ö/g, 'o')
-      .replace(/ş/g, 's')
-      .replace(/ü/g, 'u')
-      .trim();
+    const aranan = aramaMetni.trim();
 
     const urunler = KATALOG.filter((u) => {
       if (aktifKategori !== 'tumu' && u.kategori !== aktifKategori) return false;
-      if (!aranan) return true;
-      const metin = `${u.kod} ${u.ad}`
-        .toLocaleLowerCase('tr-TR')
-        .replace(/ç/g, 'c')
-        .replace(/ğ/g, 'g')
-        .replace(/ı/g, 'i')
-        .replace(/ö/g, 'o')
-        .replace(/ş/g, 's')
-        .replace(/ü/g, 'u');
-      return metin.includes(aranan);
+      return !aranan || urunSkoru(u, aranan) > 0;
     });
 
     const frag = document.createDocumentFragment();
@@ -296,7 +292,8 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       const modelKutu = document.createElement('button');
       modelKutu.type = 'button';
       modelKutu.className = 'toptan-model-kutu toptan-model-link';
-      modelKutu.setAttribute('aria-label', t('toptan.modelAria', { kod: urun.kod, ad: urun.ad }));
+      // Adı görünen metin verir, ne yapacağı ipucundadır
+      modelKutu.title = t('toptan.modelAria', { kod: urun.kod, ad: urunAdi(urun) });
       modelKutu.addEventListener('click', () => {
         if (typeof askidaGoster === 'function') {
           askidaGoster(urun.id, urun.renkler[0]);
@@ -325,11 +322,15 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
 
       const adEl = document.createElement('span');
       adEl.className = 'toptan-model-ad';
-      adEl.textContent = urun.ad;
+      adEl.textContent = urunAdi(urun);
 
       const seriEl = document.createElement('span');
       seriEl.className = 'toptan-model-seri';
-      seriEl.textContent = t('toptan.seriParcaSatir', { seri: seriYazi(urun), parca: seriParca(urun) });
+      // Beden dizisi Arapça satırda da soldan sağa ve bütün kalır
+      seriEl.textContent = t('toptan.seriParcaSatir', {
+        seri: `\u2066${seriEkran(urun)}\u2069`,
+        parca: seriParca(urun),
+      });
 
       metin.appendChild(kodEl);
       metin.appendChild(adEl);
@@ -348,7 +349,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
 
       for (const renkId of urun.renkler) {
         const renk = renkBul(renkId);
-        const renkAd = renk?.ad || renkId;
+        const renkAd = renkAdi(renkId);
         const anahtar = `${urun.id}::${renkId}`;
 
         const kutu = document.createElement('div');
@@ -379,7 +380,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
         eksiBtn.className = 'toptan-hucre-eksi';
         eksiBtn.textContent = '−';
         eksiBtn.hidden = true;
-        eksiBtn.setAttribute('aria-label', `${urun.kod} ${renkAd} serisini azalt`);
+        eksiBtn.setAttribute('aria-label', t('koli.azaltAria', { urun: urun.kod, renk: renkAd }));
 
         const kayit = { btn, sayiSpan, eksiBtn, urun, renkId, renk };
         hucreKayitlari.set(anahtar, kayit);
@@ -481,7 +482,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
         tumuBtn.textContent = t('toptan.tumRenk');
         tumuBtn.setAttribute(
           'aria-label',
-          t('toptan.tumRenkAria', { kod: urun.kod, ad: urun.ad })
+          `${t('toptan.tumRenk')}, ${t('toptan.tumRenkAria', { kod: urun.kod, ad: urunAdi(urun) })}`
         );
         tumuBtn.addEventListener('click', () => {
           let yeniKoli = depo.al().koli;
@@ -532,7 +533,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       while (el.firstChild) el.removeChild(el.firstChild);
       if (toplamSeriAdet > 0) {
         const ust = document.createElement('strong');
-        ust.textContent = `${toplamSeriAdet} seri`;
+        ust.textContent = t('katalog.seriAdet', { n: toplamSeriAdet });
         const alt = document.createElement('span');
         alt.className = 'toptan-td-parca-alt';
         alt.textContent = t('katalog.parcaAdet', { n: parca });
@@ -611,7 +612,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
       btn.className = 'cizgi-dugme doldur-tip-dugme';
       btn.dataset.tip = tip.id;
       btn.setAttribute('aria-pressed', aktifTip === tip.id ? 'true' : 'false');
-      btn.textContent = tip.ad;
+      btn.textContent = t(`toptan.tip.${tip.id}`);
       btn.addEventListener('click', () => {
         if (aktifTip === tip.id) return;
         aktifTip = tip.id;
@@ -659,7 +660,7 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
         const img = document.createElement('img');
         img.className = 'doldur-kart-resim';
         img.src = `${BASE}urun/${u.foto}-k.webp`;
-        img.alt = `${u.kod} ${u.ad}`;
+        img.alt = `${u.kod} ${urunAdi(u)}`;
         img.loading = 'lazy';
         img.decoding = 'async';
 
@@ -679,14 +680,14 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
         renkKaresiBoya(kare, r);
 
         const renkAd = document.createElement('span');
-        renkAd.textContent = r?.ad || kalem.renk;
+        renkAd.textContent = renkAdi(kalem.renk);
 
         renkSatir.appendChild(kare);
         renkSatir.appendChild(renkAd);
 
         const seriEl = document.createElement('span');
         seriEl.className = 'doldur-kart-seri';
-        seriEl.textContent = `${kalem.seri} seri`;
+        seriEl.textContent = t('katalog.seriAdet', { n: kalem.seri });
 
         bilgi.appendChild(kod);
         bilgi.appendChild(renkSatir);
@@ -796,7 +797,6 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
 
     if (sahneSeriEl) sahneSeriEl.textContent = String(ozet.seri);
     if (sahneParcaEl) sahneParcaEl.textContent = String(ozet.parca);
-    if (sahneKoliEl) sahneKoliEl.textContent = String(ozet.seri);
     document.querySelectorAll('[data-koli-parca]').forEach((el) => {
       el.textContent = String(ozet.parca);
     });
@@ -840,23 +840,92 @@ export function toptanKur({ sahneAl, azHareket = false, askidaGoster = null } = 
     doldurDugmeleriniGuncelle(koli);
   }
 
-  void sahneAl;
+  // 3D palet: varsayılan kapalı, yalnız koli doluyken ve geniş ekranda istenince açılır
+  const paletEkrani = window.matchMedia(PALET_EKRANI);
+  let paletAcik = false;
+  let paletYukleniyor = false;
+
+  function paletUygunMu() {
+    return (
+      paletEkrani.matches &&
+      document.body.dataset.gorunum === 'toptan' &&
+      depo.al().koli.length > 0
+    );
+  }
+
+  function paletiEsitle(istenen = paletAcik) {
+    const uygun = paletUygunMu();
+    paletAcik = istenen && uygun;
+    if (paletDugme) {
+      paletDugme.hidden = !uygun;
+      paletDugme.setAttribute('aria-pressed', String(paletAcik));
+      paletDugme.setAttribute('aria-busy', String(paletYukleniyor));
+    }
+    duzenEl?.classList.toggle('palet-acik', paletAcik);
+    paletAyarla(paletAcik);
+  }
+
+  function paletDurumYaz(anahtar = '') {
+    if (!paletDurumEl) return;
+    if (anahtar) {
+      paletDurumEl.setAttribute('data-i18n', anahtar);
+      paletDurumEl.textContent = t(anahtar);
+    } else {
+      paletDurumEl.removeAttribute('data-i18n');
+      paletDurumEl.textContent = '';
+    }
+  }
+
+  paletDugme?.addEventListener('click', async () => {
+    if (paletYukleniyor) return;
+    if (paletAcik) {
+      paletiEsitle(false);
+      return;
+    }
+    paletYukleniyor = true;
+    paletDurumYaz('toptan.paletYukleniyor');
+    paletiEsitle();
+    const hazir =
+      Boolean(await sahneyiHazirla()) && !document.body.classList.contains('sahnesiz');
+    paletYukleniyor = false;
+    paletDurumYaz(hazir ? '' : 'toptan.paletHata');
+    paletiEsitle(hazir);
+  });
+
+  paletEkrani.addEventListener('change', () => paletiEsitle());
+  window.addEventListener('ncd:gorunum', () => {
+    if (!paletYukleniyor) paletDurumYaz();
+    paletiEsitle(false);
+  });
+  document
+    .getElementById('sahne')
+    ?.addEventListener('webglcontextlost', () => paletiEsitle(false));
 
   aramaEl?.addEventListener('input', () => {
     aramaMetni = aramaEl.value || '';
     tabloyuCiz();
   });
 
-  kategorileriCiz();
-  tabloyuCiz();
-  tipleriCiz();
-  oneriyiHesaplaVeCiz();
-  altCubuguGuncelle(depo.al().koli, true);
+  function hepsiniCiz() {
+    kategoriEl?.replaceChildren();
+    tiplerEl?.replaceChildren();
+    temizleSifirla();
+    kategorileriCiz();
+    tabloyuCiz();
+    tipleriCiz();
+    oneriyiHesaplaVeCiz();
+    altCubuguGuncelle(depo.al().koli, true);
+  }
+
+  hepsiniCiz();
+  paletiEsitle();
+  window.addEventListener('ncd:dil', hepsiniCiz);
 
   depo.dinle((yeni, eski) => {
     if (yeni.koli !== eski.koli) {
       tabloDegerleriniEsitle(yeni.koli);
       altCubuguGuncelle(yeni.koli);
+      paletiEsitle();
     }
   });
 }

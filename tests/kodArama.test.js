@@ -7,6 +7,8 @@ import {
   benzeriniSorMesaji,
   benzeriniSorAdresi,
   urunDurumBilgisi,
+  koduSorMesaji,
+  koduSorAdresi,
 } from '../src/kodArama.js';
 
 test('kodCoz tam ürün kodlarını boşluk, #, kod ön eki ve küçük harfle çözer', () => {
@@ -97,4 +99,26 @@ test('tükendi durumu parametreyle saf yardımcı üzerinden denenebilir ve Benz
   assert.ok(cozulmusMesaj.includes(urun.kod));
   assert.ok(cozulmusMesaj.includes(urun.ad));
   assert.equal(benzeriniSorAdresi(null), '');
+});
+
+test('koduSorMesaji aranan metni tek satıra indirir ve 60 karakterde keser', () => {
+  assert.equal(koduSorMesaji(''), '');
+  assert.equal(koduSorMesaji(' \n\t '), '');
+  assert.equal(koduSorMesaji(null), '');
+  assert.ok(koduSorMesaji('9999').includes('"9999"'));
+  assert.ok(koduSorMesaji('99\r\n99\u2028x').includes('"99 99 x"'));
+  assert.ok(koduSorMesaji('a'.repeat(200)).includes(`"${'a'.repeat(60)}"`));
+});
+
+test('koduSorAdresi garip metinde de geçerli bir WhatsApp bağlantısı üretir', () => {
+  assert.equal(koduSorAdresi(''), '');
+  assert.equal(koduSorAdresi('9999', ''), '');
+  for (const metin of ['a&text=b#c?d%', '👗'.repeat(80), `${'a'.repeat(59)}👗`, 'x\ud83dy', '\u202e330', 'أسود 330']) {
+    const adres = new URL(koduSorAdresi(metin, '+90 544 487 73 34'));
+    assert.equal(adres.origin + adres.pathname, 'https://wa.me/905444877334');
+    assert.deepEqual([...adres.searchParams.keys()], ['text']);
+    assert.equal(adres.hash, '');
+    assert.equal(adres.searchParams.get('text'), koduSorMesaji(metin));
+    assert.ok(!adres.searchParams.get('text').includes('\ufffd'));
+  }
 });

@@ -32,6 +32,7 @@ Testler WhatsApp'a mesaj göndermez, yalnız hazırlanan adresi okur. Son sonuç
 | `/u/330/` | Ürünün paylaşım sayfası; WhatsApp ve Telegram önizlemesi buradan gelir |
 | `/satici.html` | Satıcı aracı. Menüde yok, arama motoruna kapalı; ama şifreli de değil |
 | `/gizlilik.html` | Sitenin cihazda ne sakladığı |
+| `/404.html` | Olmayan adreslerde çıkan sayfa |
 
 Link ekleri: `?k=ig`, `?k=tg`, `?k=wa` geldiği kanalı fişe yazar.
 
@@ -42,12 +43,13 @@ Yok. Bütün ayarlar [marka.config.js](marka.config.js) içinde ve hepsi herkese
 ## Klasör yapısı
 
 - `marka.config.js`: firma, iletişim, adres, yasal bilgiler
-- `index.html`, `satici.html`, `gizlilik.html`: sayfalar
+- `index.html`, `satici.html`, `gizlilik.html`, `404.html`: sayfalar
 - `vercel.json`: güvenlik ve önbellek başlıkları
 - `src/`
   - `urunler.js`, `veri/`: temel katalog, ek ürünler, tükendi işaretleri, renk fotoğrafı listesi
   - `siparis.js`, `fisNo.js`: mesaj metni, fiş linki, Excel, fiş numarası
   - `depo.js`, `kaliciKoli.js`, `gecmis.js`: koli durumu, yenilemede koruma, son fişler
+  - `arama.js`, `kodArama.js`, `urunDil.js`: katalog araması, kod çözme, ürün ve renk adlarının çevirisi
   - `yapistir.js`: günlük dille yazılmış mesajı fişe çevirme
   - `kaynak.js`: Instagram, Telegram, WhatsApp kaynağı
   - `tembel.js`: katalog, toptan ve kombin bölümlerini ilk açılışta bir kez yükleme

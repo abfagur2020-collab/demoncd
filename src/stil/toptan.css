@@ -1,4 +1,4 @@
-/* #sayfa-toptan: solda %38 seffaf 3D Koli & Palet alani, sagda %62 Toptan Masasi */
+/* #sayfa-toptan: tablo tam genislik; istenirse genis ekranda solda %38 seffaf 3D palet sutunu acilir */
 .bolum-toptan {
   min-height: 100svh;
   background-color: transparent;
@@ -10,22 +10,33 @@
 
 .toptan-duzen {
   display: grid;
-  grid-template-columns: 38% 62%;
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(100svh - var(--ust-boy));
   width: 100%;
   pointer-events: none;
 }
 
+.toptan-duzen.palet-acik {
+  grid-template-columns: 38% 62%;
+}
+
+/* Palet sahnede hep solda çizilir; Arapçada da sütun solda kalır */
+[dir='rtl'] .toptan-duzen.palet-acik {
+  direction: ltr;
+}
+
+[dir='rtl'] .toptan-duzen.palet-acik > * {
+  direction: rtl;
+}
+
 .toptan-sahne-alani {
-  position: sticky;
-  top: var(--ust-boy);
-  height: calc(100svh - var(--ust-boy));
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1.5rem var(--kenar) 1.5rem;
-  background-color: transparent;
-  pointer-events: none;
+  display: none;
+}
+
+/* Palet sabit tuvale çizilir; açık sütun ona yer bırakır, sayılar alttaki koli çubuğunda durur */
+.palet-acik .toptan-sahne-alani {
+  display: block;
+  visibility: hidden;
 }
 
 .toptan-sahne-alt {
@@ -48,7 +59,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.55rem 0.95rem;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 0.88rem;
   white-space: nowrap;
 }
@@ -71,15 +82,17 @@
 .toptan-sahne-sayilar span {
   font-size: 0.8rem;
   color: var(--ikincil, #5C5854);
-  margin-left: 0.2rem;
 }
 
 .toptan-masa-sarici {
   pointer-events: auto;
   background-color: var(--zemin, #F4F2EE);
-  border-left: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
   padding: 1.1rem clamp(1rem, 2.2vw, 1.75rem) 1.25rem;
   min-width: 0;
+}
+
+.palet-acik .toptan-masa-sarici {
+  border-left: 1px solid var(--cizgi);
 }
 
 .toptan-yapiskan {
@@ -107,7 +120,7 @@
 
 .toptan-ara-girdi {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.5rem 0.8rem;
   background-color: var(--zemin, #F4F2EE);
   color: var(--murekkep);
@@ -141,7 +154,7 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   padding: 0.15rem 0;
   border-radius: 2px;
@@ -159,7 +172,7 @@
 
 .toptan-td-parca {
   vertical-align: middle;
-  text-align: right;
+  text-align: end;
   font-size: 0.86rem;
   white-space: nowrap;
 }
@@ -187,6 +200,7 @@
 }
 
 .toptan-baslik-blok {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -200,6 +214,25 @@
 .toptan-alt-yazi {
   font-size: 0.98rem;
   color: var(--koyu-ikincil);
+}
+
+/* Akış dışında: ilk seri eklenince belirir, tabloyu aşağı itmez */
+.toptan-palet-dugme {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.toptan-palet-durum {
+  position: absolute;
+  inset-block-start: 50px;
+  inset-inline-end: 0;
+  font-size: 0.86rem;
+  color: var(--koyu-ikincil);
+}
+
+.toptan-palet-durum:empty {
+  display: none;
 }
 
 .toptan-sekmeler {
@@ -219,7 +252,7 @@
 }
 
 .toptan-sekme + .toptan-sekme {
-  border-left: 1px solid var(--murekkep);
+  border-inline-start: 1px solid var(--murekkep);
 }
 
 .toptan-sekme[aria-selected='true'] {
@@ -246,6 +279,7 @@
 
 .toptan-kat-dugme {
   flex: none;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--koyu-cizgi);
@@ -290,13 +324,13 @@
   color: var(--murekkep);
   font-size: 0.84rem;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   padding: 0.45rem 0.5rem;
   border-bottom: 1px solid var(--murekkep);
 }
 
 .toptan-th-parca {
-  text-align: right !important;
+  text-align: end !important;
   width: 4.5rem;
 }
 
@@ -428,10 +462,10 @@
 }
 
 .toptan-hucre-eksi {
-  min-width: 28px;
+  min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--murekkep);
-  border-left: 0;
+  border-inline-start: 0;
   background-color: var(--yuzey-foto);
   color: var(--murekkep);
   font-size: 1.05rem;
@@ -447,7 +481,7 @@
 }
 
 .toptan-td-parca {
-  text-align: right;
+  text-align: end;
   font-weight: 500;
   color: var(--koyu-ikincil);
   white-space: nowrap;
@@ -511,7 +545,7 @@
 
 .doldur-aski-girdi {
   width: 78px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.2rem 0.45rem;
   border: 1px solid var(--murekkep);
   background-color: var(--yuzey-foto);
@@ -575,7 +609,7 @@
 
 .doldur-tip-dugme {
   flex: 1 1 auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 0.7rem;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -784,7 +818,15 @@
   color: var(--koyu-ikincil);
 }
 
-/* Mobil düzen (<800px): üstte kompakt 3D Koli/Palet alanı, altında kaydırılabilir tablo */
+/* Palet sütununun sığmadığı ekranda yalnız sayı şeridi kalır */
+@media (max-width: 1023px) {
+  .toptan-sahne-alani {
+    display: block;
+    padding: 0.5rem var(--kenar);
+  }
+}
+
+/* Mobil düzen (<800px): üstte sayı şeridi, altında kaydırılabilir tablo */
 @media (max-width: 800px) {
   .bolum-toptan {
     min-height: 100svh;
@@ -792,20 +834,10 @@
   }
 
   .toptan-duzen {
-    grid-template-columns: 1fr;
     min-height: 0;
   }
 
-  .toptan-sahne-alani {
-    position: relative;
-    top: 0;
-    height: 210px;
-    min-height: 200px;
-    padding: 0.5rem var(--kenar);
-  }
-
   .toptan-masa-sarici {
-    border-left: 0;
     border-top: 1px solid var(--cizgi, rgba(20, 19, 18, 0.16));
     padding: 0.85rem var(--kenar) 1rem;
   }
@@ -962,36 +994,6 @@
     font-size: 0.76rem;
     line-height: 1.3;
   }
-}
-
-/* Sahnesiz akış */
-body.sahnesiz .bolum-toptan {
-  height: auto;
-  background-color: var(--kagit);
-}
-
-body.sahnesiz .toptan-yapiskan {
-  position: relative;
-  height: auto;
-  display: block;
-  padding-top: 0;
-}
-
-body.sahnesiz .toptan-bosluk {
-  display: none;
-}
-
-body.sahnesiz .toptan-masa {
-  height: auto;
-  border-right: 0;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 3rem var(--kenar);
-}
-
-body.sahnesiz .toptan-tablo-sarici,
-body.sahnesiz .toptan-panel-doldur {
-  max-height: 70svh;
 }
 
 @media (prefers-reduced-motion: reduce) {

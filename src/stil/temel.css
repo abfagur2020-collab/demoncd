@@ -823,7 +823,8 @@ body[data-gorunum='ana-sayfa'] .ust-gorunum-ad {
   background-color: var(--yuzey-2);
 }
 
-.cizgi-dugme[aria-pressed='true'] {
+.cizgi-dugme[aria-pressed='true'],
+.cizgi-dugme[aria-pressed='true']:hover:not(:disabled) {
   background-color: var(--murekkep);
   border-color: var(--murekkep);
   color: var(--zemin);

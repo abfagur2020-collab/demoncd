@@ -281,6 +281,22 @@ export function koliSil(koli, id, renk) {
   );
 }
 
+// Silinen kalemi eski sırasına koyar; aynı ürün ve renk yeniden eklenmişse büyük seriyi tutar.
+export function koliGeriKoy(koli, kalem, dizin) {
+  const liste = koliKopyala(koli);
+  if (!kalem || typeof kalem !== 'object') return liste;
+  const { id, renk } = kalem;
+  const seri = seriKirp(kalem.seri);
+  const varOlan = liste.find((k) => k.id === id && k.renk === renk);
+  if (varOlan) {
+    varOlan.seri = Math.max(seriKirp(varOlan.seri), seri);
+    return liste;
+  }
+  const sira = Number.isInteger(dizin) && dizin >= 0 ? dizin : liste.length;
+  liste.splice(sira, 0, { id, renk, seri });
+  return liste;
+}
+
 export function toplamSeri(koli) {
   if (!Array.isArray(koli) || koli.length === 0) return 0;
   return koli.reduce((toplam, kalem) => toplam + seriKirp(kalem?.seri), 0);

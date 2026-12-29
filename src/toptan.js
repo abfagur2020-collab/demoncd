@@ -118,6 +118,11 @@ export function seriParca(urun) {
   return toplam;
 }
 
+/** Ekranda gösterilen beden dağılımı; Excel ve satıcı metni seriYazi biçiminde kalır. */
+export function seriEkran(urun) {
+  return seriYazi(urun).replaceAll(' · ', ' / ');
+}
+
 export function seriYazi(urun) {
   const cozulmus = urunCoz(urun);
   if (!cozulmus || !cozulmus.seri || typeof cozulmus.seri !== 'object') {

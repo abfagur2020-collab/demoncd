@@ -48,6 +48,8 @@ function izinliEngelMi(urlStr, izinliAlanlar) {
 async function akisKos(tarayici, adres, akis) {
   const baslangic = Date.now();
   const izinliDisEngel = Array.isArray(akis.izinliDisEngel) ? akis.izinliDisEngel : [];
+  // Yalnız adresi bu kalıba uyan 404 kaydı beklenir (bulunamadı sayfasının kendisi)
+  const beklenen404 = akis.beklenen404 || null;
   const baglamlar = [];
   const sayfalar = [];
   const konsolHatalari = [];
@@ -85,6 +87,7 @@ async function akisKos(tarayici, adres, akis) {
         if (mesaj.type() !== 'error') return;
         const metin = mesaj.text();
         if (izinliDisEngel.length > 0 && /ERR_BLOCKED_BY_CLIENT/i.test(metin)) return;
+        if (beklenen404 && /\b404\b/.test(metin) && beklenen404.test(mesaj.location().url)) return;
         konsolHatalari.push(metin);
       });
       sayfa.on('pageerror', (err) => {

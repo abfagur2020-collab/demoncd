@@ -1,4 +1,5 @@
 import { AYAR } from '../ayar.js';
+import { t } from '../i18n.js';
 
 export const GORUNUMLER = ['ana-sayfa', 'aski', 'katalog', 'toptan', 'kombin', 'siparis'];
 
@@ -71,9 +72,20 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
   let simdiki = baslangicGorunumu();
   let cekmeceAcik = false;
   let dialogEngel = false;
+  let paletAcik = false;
+
+  // Toptan masasında 3D yalnız palet açıkken çizilir; kapalıyken 3D'siz sayfa sayılır.
+  function sahneGorunumu() {
+    return simdiki === 'toptan' && !paletAcik ? 'katalog' : simdiki;
+  }
+
+  function menuEtiketiYaz(anahtar) {
+    acDugmeEl.setAttribute('data-i18n-aria', anahtar);
+    acDugmeEl.setAttribute('aria-label', t(anahtar));
+  }
 
   function sahneEtkilesiminiEsitle() {
-    const webglGorunur = simdiki === 'aski' || simdiki === 'kombin' || simdiki === 'toptan';
+    const webglGorunur = simdiki === 'aski' || simdiki === 'kombin' || sahneGorunumu() === 'toptan';
     const etkilesimli =
       simdiki === 'aski' &&
       !cekmeceAcik &&
@@ -109,7 +121,7 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     }
     if (acDugmeEl) {
       acDugmeEl.setAttribute('aria-expanded', 'true');
-      acDugmeEl.setAttribute('aria-label', 'Menüyü kapat');
+      menuEtiketiYaz('nav.menuKapat');
     }
     sahneEtkilesiminiEsitle();
 
@@ -144,7 +156,7 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     }
     if (acDugmeEl) {
       acDugmeEl.setAttribute('aria-expanded', 'false');
-      acDugmeEl.setAttribute('aria-label', 'Menüyü aç');
+      menuEtiketiYaz('nav.menuAc');
       if (odagiGeriVer) acDugmeEl.focus({ preventScroll: true });
     }
     sahneEtkilesiminiEsitle();
@@ -154,6 +166,7 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
     const viewId = GORUNUMLER.includes(hedefId) ? hedefId : 'ana-sayfa';
     const onceki = simdiki;
     simdiki = viewId;
+    if (viewId !== 'toptan') paletAcik = false;
 
     const uygula = () => {
       document.body.dataset.gorunum = viewId;
@@ -215,7 +228,7 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
 
       const s = sahneAl?.();
       if (s && typeof s.setView === 'function') {
-        s.setView(viewId);
+        s.setView(sahneGorunumu());
       } else if (s && typeof s.setIlerleme === 'function') {
         const eskiBolum = viewId === 'aski' ? 'vitrin' : viewId === 'kombin' ? 'kombin' : 'iletisim';
         s.setIlerleme(eskiBolum, 0);
@@ -329,18 +342,25 @@ export function yonlendirmeKur({ sahneAl, azHareket = false, onViewChange } = {}
   }
   gorunumUygula(simdiki, { hashYaz: false, ilkKurulum: true });
 
+  function sahneEsitle() {
+    const s = sahneAl?.();
+    if (s && typeof s.setView === 'function') {
+      s.setView(sahneGorunumu());
+    }
+    sahneEtkilesiminiEsitle();
+  }
+
   return {
     git,
     aktifGorunum: () => simdiki,
     cekmeceAc,
     cekmeceKapat,
     bolumeGit,
-    sahneEsitle: () => {
-      const s = sahneAl?.();
-      if (s && typeof s.setView === 'function') {
-        s.setView(simdiki);
-      }
-      sahneEtkilesiminiEsitle();
+    sahneEsitle,
+    paletAyarla: (acik) => {
+      if (paletAcik === acik) return;
+      paletAcik = acik;
+      sahneEsitle();
     },
     yenile: () => {},
     durdur: () => {

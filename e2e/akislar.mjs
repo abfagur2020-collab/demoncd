@@ -1,4 +1,4 @@
-// Uçtan uca test akışları (a–u). Ekran seçicileri en üstte SECICI sabitinde toplanır.
+// Uçtan uca test akışları (a–u ve alıcı gözü düzeltmeleri, v–ad). Ekran seçicileri en üstte SECICI sabitinde toplanır.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,6 +7,7 @@ import { fisLinkiYap } from '../src/siparis.js';
 import { fisNoGecerli } from '../src/fisNo.js';
 import { SON_ANAHTAR } from '../src/kaliciKoli.js';
 import { urunPaketiDogrula } from '../src/urunPaketi.js';
+import { kategoriAdi, renkAdi, urunAdi } from '../src/urunDil.js';
 
 const require = createRequire(import.meta.url);
 const AXE_KAYNAK = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -136,6 +137,67 @@ async function renkArtir(sayfa, renkAdi, kez = 1) {
 async function sipariseGit(sayfa) {
   await sayfa.locator(SECICI.ustKoliDugme).click();
   await sayfa.locator(`${SECICI.sayfaSiparis}:not([hidden])`).waitFor({ state: 'visible' });
+}
+
+async function axeDenetle(sayfa, ad) {
+  // Yarım kalmış renk geçişi kontrast ölçümünü bozar; süreli geçişlerin bitmesi beklenir
+  await sayfa.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((g) => Number.isFinite(g.effect?.getComputedTiming().endTime))
+        .map((g) => g.finished)
+    )
+  );
+  await sayfa.evaluate(AXE_KAYNAK);
+  const sonuc = await sayfa.evaluate(() => window.axe.run());
+  const ciddi = (sonuc.violations || []).filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical'
+  );
+  if (ciddi.length > 0) {
+    const detay = ciddi
+      .map(
+        (v) =>
+          `${v.id}[${v.impact}]: ${v.help} (${v.nodes?.length || 0} düğüm, ilk: ${v.nodes?.[0]?.target})`
+      )
+      .join(' | ');
+    assert.fail(`axe-core ihlali (${ad}): ${detay}`);
+  }
+}
+
+async function tasmaYok(sayfa, ad) {
+  const fark = await sayfa.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(fark <= 0, `Yatay taşma (${ad}): ${fark}px`);
+}
+
+async function urunPenceresiAc(sayfa, adres, kod, sorgu = '') {
+  await sayfa.goto(`${adres}/${sorgu}#katalog?urun=${kod}`, { waitUntil: 'domcontentloaded' });
+  await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'visible' });
+  await sayfa.waitForFunction(
+    ({ s, k }) => document.querySelector(s)?.textContent?.trim() === k,
+    { s: SECICI.dialogKod, k: kod }
+  );
+}
+
+const koliSayisi = async (sayfa) =>
+  (await sayfa.locator('#ust-koli-dugme [data-koli-sayi]').first().textContent())?.trim();
+
+/** Görünür metin ve erişilebilirlik etiketlerinde kalan Türkçe parçaları döndürür. */
+function turkceKalanlar(sayfa, secici) {
+  return sayfa.locator(secici).evaluate((kok) => {
+    const metinler = [];
+    const gezgin = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
+    while (gezgin.nextNode()) metinler.push(gezgin.currentNode.data);
+    for (const el of kok.querySelectorAll('[aria-label],[title],[alt],[placeholder]')) {
+      // Gizli öğenin etiketi açılırken yeniden yazılır
+      if (el.closest('[hidden]')) continue;
+      for (const n of ['aria-label', 'title', 'alt', 'placeholder']) {
+        metinler.push(el.getAttribute(n) || '');
+      }
+    }
+    const turkce = /[çğışöüÇĞİŞÖÜ]|(^|[^a-z])(seri|renk|adet|beden|yaka|kol|model ara|kapat|siyah|beyaz|bordo|koliye|parca)([^a-z]|$)/i;
+    return [...new Set(metinler.map((m) => m.trim()).filter((m) => turkce.test(m)))];
+  });
 }
 
 export const AKISLAR = [
@@ -465,17 +527,7 @@ export const AKISLAR = [
         await sayfa.locator(hedef.bolum).first().waitFor({ state: 'visible' });
         await acilisBitsin(sayfa);
 
-        await sayfa.evaluate(AXE_KAYNAK);
-        const sonuc = await sayfa.evaluate(() => window.axe.run());
-        const ciddi = (sonuc.violations || []).filter(
-          (v) => v.impact === 'serious' || v.impact === 'critical'
-        );
-        if (ciddi.length > 0) {
-          const detay = ciddi
-            .map((v) => `${v.id}[${v.impact}]: ${v.help} (${v.nodes?.length || 0} düğüm)`)
-            .join(' | ');
-          assert.fail(`axe-core ihlali (${hedef.ad}): ${detay}`);
-        }
+        await axeDenetle(sayfa, hedef.ad);
       }
     },
   },
@@ -828,6 +880,407 @@ export const AKISLAR = [
       );
       assert.equal(paket.urunler.length, 1);
       assert.equal(paket.urunler[0].kod, '9901');
+    },
+  },
+
+  // (v) Renk seçmeden "Koliye ekle": koli değişmez, uyarı çıkar, odak ilk + düğmesine gider
+  {
+    ad: 'v-bos-ekleme-uyarisi',
+    async calistir({ adres, sayfa }) {
+      for (const boyut of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+        await sayfa.goto('about:blank');
+        await sayfa.setViewportSize(boyut);
+        await urunPenceresiAc(sayfa, adres, '330');
+        const uyari = sayfa.locator('#duvar-dialog-uyari');
+        assert.equal(await uyari.getAttribute('role'), 'status');
+        assert.equal(await uyari.textContent(), '');
+
+        await sayfa.locator(SECICI.dialogEkle).click();
+        assert.equal(await uyari.textContent(), 'Önce renk ve seri seçin');
+        assert.equal(await koliSayisi(sayfa), '0', 'Boş ekleme koliyi değiştirdi');
+        assert.equal(
+          await sayfa.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+          'Siyah +1',
+          'Odak ilk + düğmesine gitmedi'
+        );
+        assert.equal((await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(), 'Koliye ekle');
+        await axeDenetle(sayfa, 'boş ekleme uyarısı');
+
+        // Seçim yapılınca uyarı gider, ürün koliye girer
+        await sayfa.keyboard.press('Enter');
+        assert.equal(await uyari.textContent(), '');
+        await sayfa.locator(SECICI.dialogEkle).click();
+        assert.equal(await koliSayisi(sayfa), '1');
+
+        // Kolideki ürünün renkleri sıfırlanıp basılırsa ürün koliden çıkar
+        await sayfa.locator(`${SECICI.dialog} .duvar-sayac .sayac-dugme`).first().click();
+        await sayfa.locator(SECICI.dialogEkle).click();
+        assert.equal(await koliSayisi(sayfa), '0');
+        assert.equal((await sayfa.locator(SECICI.dialogEkle).textContent())?.trim(), 'Koliden çıkarıldı');
+        assert.equal(await uyari.textContent(), '');
+      }
+    },
+  },
+
+  // (w) Fişte sil + geri al: sıra, seri, alıcı bilgisi ve fiş numarası geri gelir
+  {
+    ad: 'w-sil-geri-al',
+    async calistir({ adres, sayfa }) {
+      const koli = [
+        { id: 'body', renk: 'siyah', seri: 2 },
+        { id: 'body', renk: 'beyaz', seri: 1 },
+        { id: 'bluz', renk: 'bordo', seri: 3 },
+      ];
+      await sayfa.goto(fisLinkiYap(koli, { taban: `${adres}/` }), { waitUntil: 'domcontentloaded' });
+      await sayfa.locator(`${SECICI.koliListe}:not([hidden])`).waitFor({ state: 'visible' });
+      const satirlar = () =>
+        sayfa.locator(SECICI.koliSatir).evaluateAll((els) =>
+          els.map((el) => `${el.dataset.koliAnahtar}:${el.querySelector('.koli-sayac span')?.textContent?.trim()}`)
+        );
+      const fisNoOku = async () => (await sayfa.locator(SECICI.koliFisNo).textContent())?.trim();
+      const satir = (anahtar) => sayfa.locator(`[data-koli-anahtar="${anahtar}"]`);
+      const geriAl = sayfa.locator('#koli-geri-al button');
+      const hepsi = ['body::siyah:2', 'body::beyaz:1', 'bluz::bordo:3'];
+      const fisNo = await fisNoOku();
+      assert.ok(fisNoGecerli(fisNo), `Geçersiz fiş no: ${fisNo}`);
+      assert.deepEqual(await satirlar(), hepsi);
+
+      // Ortadaki satır eski yerine döner
+      await satir('body::beyaz').locator('.koli-sil-dugme').click();
+      await geriAl.waitFor({ state: 'visible' });
+      assert.deepEqual(await satirlar(), ['body::siyah:2', 'bluz::bordo:3']);
+      assert.ok(
+        await sayfa.evaluate(() => document.activeElement?.classList.contains('koli-sil-dugme')),
+        'Silince odak listede kalmadı'
+      );
+      const boy = await geriAl.evaluate((el) => el.getBoundingClientRect().height);
+      assert.ok(boy >= 44, `Geri al düğmesi ${boy}px`);
+      await axeDenetle(sayfa, 'geri al bildirimi');
+      await geriAl.click();
+      assert.deepEqual(await satirlar(), hepsi);
+
+      // Arka arkaya silmede son silinen geri gelir
+      await satir('body::siyah').locator('.koli-sil-dugme').click();
+      await satir('body::beyaz').locator('.koli-sil-dugme').click();
+      await geriAl.click();
+      assert.deepEqual(await satirlar(), ['body::beyaz:1', 'bluz::bordo:3']);
+
+      // Koli tamamen boşalıp geri alınınca fiş numarası aynı kalır, yenilemede de durur
+      await satir('bluz::bordo').locator('.koli-sil-dugme').click();
+      await satir('body::beyaz').locator('.koli-sil-dugme').click();
+      await sayfa.locator(`${SECICI.koliBos}:not([hidden])`).waitFor({ state: 'visible' });
+      await geriAl.click();
+      assert.deepEqual(await satirlar(), ['body::beyaz:1']);
+      assert.equal(await fisNoOku(), fisNo, 'Geri alınca fiş no değişti');
+      const metin = waMesajiniCoz(await sayfa.locator(SECICI.koliWhatsapp).getAttribute('href'));
+      assert.ok(metin.includes(`Sipariş no: ${fisNo}`), 'Mesajda eski fiş no yok');
+      await sayfa.reload({ waitUntil: 'domcontentloaded' });
+      await sayfa.locator(`${SECICI.koliListe}:not([hidden])`).waitFor({ state: 'visible' });
+      assert.equal(await fisNoOku(), fisNo, 'Yenileyince fiş no değişti');
+
+      // Süre dolunca bildirim kapanır, satır silinmiş kalır
+      await sayfa.locator(SECICI.koliSilDugme).first().click();
+      await geriAl.waitFor({ state: 'visible' });
+      await sayfa.mouse.move(5, 5);
+      await geriAl.waitFor({ state: 'hidden', timeout: 12000 });
+      assert.equal(await sayfa.locator(SECICI.koliBos).isVisible(), true);
+    },
+  },
+
+  // (x) Bulunamayan kod WhatsApp'tan sorulur; bağlantıya tıklanmaz, yalnız hedefi okunur
+  {
+    ad: 'x-bulunamayan-kod-whatsapp',
+    async calistir({ adres, sayfa }) {
+      const sor = sayfa.locator('#duvar-bos-sor');
+      await sayfa.goto(`${adres}/#ana-sayfa`, { waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      await sayfa.locator(SECICI.anaKodAramaGirdi).fill('9999');
+      await sayfa.locator(SECICI.anaKodAramaGirdi).press('Enter');
+      await sor.waitFor({ state: 'visible' });
+      const beklenen = (kod) => `Merhaba, sitede "${kod}" aradım ama bulamadım. Bu model var mı?`;
+      assert.equal(waMesajiniCoz(await sor.getAttribute('href')), beklenen('9999'));
+      assert.match(await sor.getAttribute('href'), /^https:\/\/wa\.me\/\d{10,15}\?text=/);
+
+      // Öneri kutusunda da var; bağlantıyı bozacak ve uzun metin güvenli
+      const arama = sayfa.locator(SECICI.duvarArama);
+      await arama.fill('zq&x=1#%');
+      assert.equal(
+        waMesajiniCoz(await sayfa.locator('.duvar-oneri-sor').getAttribute('href')),
+        beklenen('zq&x=1#%')
+      );
+      await arama.fill(`zq${'9'.repeat(300)}`);
+      assert.equal(waMesajiniCoz(await sor.getAttribute('href')), beklenen(`zq${'9'.repeat(58)}`));
+
+      // Model var ama süzgeç gizliyorsa satıcıya sordurmaz
+      await arama.fill('330');
+      await arama.press('Escape');
+      await sayfa.locator('.duvar-kat-dugme[data-kategori="tayt"]').click();
+      await sayfa.locator(`${SECICI.duvarBos}:not([hidden])`).waitFor({ state: 'visible' });
+      assert.equal(await sor.isVisible(), false);
+    },
+  },
+
+  // (y) Kod+renk ve renk+model araması; yabancı dilde ekrandaki adla da bulur
+  {
+    ad: 'y-kelimeli-arama',
+    async calistir({ adres, sayfa }) {
+      const ara = async (metin) => {
+        await sayfa.locator(SECICI.duvarArama).fill(metin);
+        return sayfa.locator('.duvar-kart-kod').allTextContents();
+      };
+      const urunBulKod = (kod) => KATALOG.find((u) => u.kod === kod.trim());
+
+      await sayfa.goto(`${adres}/#katalog`, { waitUntil: 'domcontentloaded' });
+      await sayfa.locator('.duvar-kart').first().waitFor({ state: 'visible' });
+
+      const siyah = await ara('330 siyah');
+      assert.equal(siyah[0], '330');
+      for (const kod of siyah) assert.match(kod, /^330/);
+      assert.deepEqual(await ara('siyah 330'), siyah);
+
+      const bordo = await ara('bordo body');
+      assert.ok(bordo.length > 0, '"bordo body" sonuç vermedi');
+      for (const kod of bordo) {
+        const u = urunBulKod(kod);
+        assert.ok(u.renkler.some((r) => /bordo/i.test(renkAdi(r, 'tr'))), `${kod} bordo değil`);
+        assert.ok(u.kategori === 'body' || /body/i.test(u.ad), `${kod} body değil`);
+      }
+      assert.deepEqual(await ara('330 zzz'), []);
+
+      await sayfa.locator('#ust-cubuk .dil-dugme[data-dil="en"]').click();
+      const siyahBody = await ara('black body');
+      assert.ok(siyahBody.length > 0, '"black body" sonuç vermedi');
+      for (const kod of siyahBody) {
+        assert.ok(urunBulKod(kod).renkler.some((r) => /black/i.test(renkAdi(r, 'en'))), kod);
+      }
+    },
+  },
+
+  // (z) EN/RU/AR: katalog, pencere ve fişte Türkçe kalmaz; satıcıya giden mesaj Türkçe kalır
+  {
+    ad: 'z-uc-dil-urun-adlari',
+    async calistir({ adres, yeniBaglamAc }) {
+      const urun = KATALOG.find((u) => u.kod === '330');
+      for (const [dil, genislik] of [['en', 1440], ['ru', 320], ['ar', 390]]) {
+        const { sayfa } = await yeniBaglamAc({ viewport: { width: genislik, height: 844 } });
+        // Pencere Türkçe açılır, seçim yapılır, sonra dil değişir: pencere de çevrilir, seçim kalır
+        await urunPenceresiAc(sayfa, adres, '330');
+        await renkArtir(sayfa, 'Siyah', 2);
+        await sayfa.evaluate(
+          (d) => document.querySelector(`.dil-dugme[data-dil="${d}"]`).click(),
+          dil
+        );
+        await sayfa.waitForFunction((d) => document.documentElement.lang === d, dil);
+        assert.equal(await sayfa.locator(SECICI.dialogAcik).count(), 1, `${dil}: pencere kapandı`);
+        assert.equal(
+          (await sayfa.locator('#duvar-dialog-baslik').textContent())?.trim(),
+          urunAdi(urun, dil)
+        );
+        assert.equal(
+          (await sayfa.locator('#duvar-dialog-kategori').textContent())?.trim(),
+          kategoriAdi(urun.kategori, dil)
+        );
+        for (const bolum of [SECICI.dialog, SECICI.sayfaKatalog]) {
+          assert.deepEqual(await turkceKalanlar(sayfa, bolum), [], `${dil} ${bolum} Türkçe kalmış`);
+        }
+        await tasmaYok(sayfa, `${dil} pencere`);
+
+        await sayfa.locator(SECICI.dialogEkle).click();
+        await sayfa.locator(SECICI.dialogKapat).click();
+        // Dar ekranda üst koli düğmesi yok; sayfaya adresle geçilir
+        await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'hidden' });
+        await sayfa.evaluate(() => {
+          window.location.hash = '#siparis';
+        });
+        const satir = sayfa.locator('[data-koli-anahtar="body::siyah"]');
+        await satir.waitFor({ state: 'visible' });
+        assert.ok((await satir.textContent()).includes(renkAdi('siyah', dil)), `${dil}: fişte renk çevrilmedi`);
+        assert.deepEqual(await turkceKalanlar(sayfa, SECICI.koliListe), [], `${dil} fiş satırları`);
+        await tasmaYok(sayfa, `${dil} fiş`);
+
+        const metin = waMesajiniCoz(await sayfa.locator(SECICI.koliWhatsapp).getAttribute('href'));
+        for (const parca of [urun.ad, 'Siyah', '2 seri', '16 parça', 'TOPLAM:', 'Sipariş no:']) {
+          assert.ok(metin.includes(parca), `${dil}: mesajda "${parca}" yok:\n${metin}`);
+        }
+        assert.ok(!metin.includes(urunAdi(urun, dil)), `${dil}: mesaja çevrilmiş ad girdi`);
+      }
+    },
+  },
+
+  // (aa) Askı: parça gerçek fotoğrafla açılır, 3D istenince gelir; katalogdaki "Askıda gör" 3D açar
+  {
+    ad: 'aa-aski-gercek-foto',
+    async calistir({ adres, sayfa, yeniBaglamAc }) {
+      await sayfa.goto(`${adres}/#aski`, { waitUntil: 'domcontentloaded' });
+      await sayfa.locator('#rail-yukleme-isaret').waitFor({ state: 'hidden', timeout: 60000 });
+      await sayfa.waitForFunction(() => document.querySelector('#rail-hud-foto')?.naturalWidth > 0);
+      await sayfa.locator('#rail-hud-cta').click();
+
+      const foto = sayfa.locator('#detail-foto-kutu');
+      const not3d = sayfa.locator('#detail-3d-not');
+      await foto.waitFor({ state: 'visible' });
+      await sayfa.waitForFunction(() => document.querySelector('#detail-foto-img')?.naturalWidth > 0);
+      assert.equal(await sayfa.locator('.detail-gorunum-secim button').first().getAttribute('id'), 'detail-mod-foto');
+      assert.equal(await sayfa.locator('#detail-mod-foto').getAttribute('aria-pressed'), 'true');
+      assert.equal(await not3d.isVisible(), false);
+      await axeDenetle(sayfa, 'askı ayrıntısı');
+
+      await sayfa.locator('#detail-mod-3d').click();
+      await foto.waitFor({ state: 'hidden' });
+      assert.equal((await not3d.textContent())?.trim(), '3D görünüm temsilidir');
+      assert.equal(await not3d.isVisible(), true);
+
+      // Açık ayrıntı dil değişince çevrilir
+      await sayfa.locator('#ust-cubuk .dil-dugme[data-dil="en"]').click();
+      const kod = (await sayfa.locator('#detail-code').textContent())?.trim();
+      assert.equal(
+        (await sayfa.locator('#detail-title').textContent())?.trim(),
+        urunAdi(KATALOG.find((u) => u.kod === kod), 'en')
+      );
+      assert.deepEqual(await turkceKalanlar(sayfa, '#rail-stage'), []);
+
+      const { sayfa: ikinci } = await yeniBaglamAc();
+      await urunPenceresiAc(ikinci, adres, '330');
+      await ikinci.locator('#duvar-dialog-3d').click();
+      await ikinci.locator('#detail-panel').waitFor({ state: 'visible', timeout: 60000 });
+      assert.equal(await ikinci.locator('#detail-mod-3d').getAttribute('aria-pressed'), 'true');
+      assert.equal(await ikinci.locator('#detail-foto-kutu').isVisible(), false);
+      assert.equal((await ikinci.locator('#detail-code').textContent())?.trim(), '330');
+    },
+  },
+
+  // (ab) Gezinme: üstte iki bağlantı, çekmecede "Diğer görünümler", kapakta tek ana kart; eski adresler açılır
+  {
+    ad: 'ab-sade-gezinme',
+    async calistir({ adres, sayfa }) {
+      await sayfa.goto(`${adres}/#ana-sayfa`, { waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      const hedefler = (secici) =>
+        sayfa.locator(secici).evaluateAll((els) => els.map((el) => el.dataset.git));
+
+      assert.deepEqual(await hedefler('.ust-hizli-nav [data-git]'), ['katalog', 'siparis']);
+      assert.deepEqual(await hedefler('#sayfa-ana .kapak-eylem-kart[data-git]'), ['katalog']);
+      assert.deepEqual(await hedefler('#sayfa-ana .kapak-bolum-link'), ['aski']);
+
+      await sayfa.setViewportSize({ width: 390, height: 844 });
+      await sayfa.locator('#cekmece-ac-dugme').click();
+      const grup = sayfa.locator('#yan-cekmece .cekmece-grup');
+      await grup.waitFor({ state: 'visible' });
+      assert.deepEqual(await hedefler('.cekmece-menu > [data-git]'), ['ana-sayfa', 'katalog', 'siparis']);
+      assert.deepEqual(await hedefler('.cekmece-grup [data-git]'), ['aski', 'toptan', 'kombin']);
+      assert.equal((await sayfa.locator('#cekmece-grup-baslik').textContent())?.trim(), 'Diğer görünümler');
+      await axeDenetle(sayfa, 'açık çekmece');
+      await grup.locator('[data-git="toptan"]').click();
+      await sayfa.locator('#sayfa-toptan:not([hidden])').waitFor({ state: 'visible' });
+
+      for (const g of ['aski', 'kombin', 'toptan']) {
+        await sayfa.goto('about:blank');
+        await sayfa.goto(`${adres}/#${g}`, { waitUntil: 'domcontentloaded' });
+        await sayfa.locator(`#sayfa-${g}:not([hidden])`).waitFor({ state: 'visible' });
+      }
+    },
+  },
+
+  // (ac) Toptan: tablo tam genişlik, 3D palet yalnız istenince yüklenir ve açılıp kapanır
+  {
+    ad: 'ac-toptan-palet',
+    async calistir({ adres, sayfa, yeniBaglamAc }) {
+      const ucBoyutIzle = (s) => {
+        const istekler = [];
+        s.on('request', (r) => {
+          if (/\/(three|askida)[^/]*\.js|\.glb/.test(r.url())) istekler.push(r.url());
+        });
+        return istekler;
+      };
+      const oran = (s) =>
+        s.evaluate(
+          () =>
+            document.querySelector('.toptan-masa-sarici').getBoundingClientRect().width / window.innerWidth
+        );
+
+      const istekler = ucBoyutIzle(sayfa);
+      await sayfa.setViewportSize({ width: 1440, height: 900 });
+      await sayfa.goto(`${adres}/#toptan`, { waitUntil: 'domcontentloaded' });
+      await sayfa.locator('.toptan-satir').first().waitFor({ state: 'visible' });
+      const dugme = sayfa.locator('#toptan-palet-dugme');
+      assert.equal(await dugme.isVisible(), false, 'Boş kolide palet düğmesi görünmemeli');
+
+      await sayfa.locator('.toptan-hucre').first().click();
+      await dugme.waitFor({ state: 'visible' });
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
+      assert.ok((await oran(sayfa)) > 0.95, 'Palet kapalıyken tablo tam genişlikte değil');
+      await axeDenetle(sayfa, 'toptan masası');
+      assert.deepEqual(istekler, [], 'Palet açılmadan 3D yüklendi');
+
+      const acikBekle = () =>
+        sayfa.waitForFunction(
+          () =>
+            document.querySelector('.toptan-duzen.palet-acik') &&
+            document.querySelector('#sahne').classList.contains('gorunur'),
+          null,
+          { timeout: 60000 }
+        );
+      await dugme.click();
+      await acikBekle();
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'true');
+      assert.ok(istekler.length > 0, 'Palet açılınca 3D yüklenmedi');
+      assert.ok((await oran(sayfa)) < 0.8, 'Palet sütunu açılmadı');
+
+      await dugme.click();
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
+      assert.ok((await oran(sayfa)) > 0.95, 'Palet kapanınca boş sütun kaldı');
+
+      // Açıkken çıkıp dönünce boş sütun kalmaz, düğme yeniden açar
+      await dugme.click();
+      await acikBekle();
+      await sayfa.evaluate(() => {
+        window.location.hash = '#katalog';
+      });
+      await sayfa.locator(`${SECICI.sayfaKatalog}:not([hidden])`).waitFor({ state: 'visible' });
+      await sayfa.goBack();
+      await sayfa.locator('#sayfa-toptan:not([hidden])').waitFor({ state: 'visible' });
+      assert.equal(await dugme.getAttribute('aria-pressed'), 'false');
+      assert.ok((await oran(sayfa)) > 0.95, 'Dönünce boş sütun kaldı');
+      await dugme.click();
+      await acikBekle();
+
+      const { sayfa: telefon } = await yeniBaglamAc({ viewport: { width: 390, height: 844 } });
+      const telefonIstek = ucBoyutIzle(telefon);
+      await telefon.goto(`${adres}/#toptan`, { waitUntil: 'domcontentloaded' });
+      await telefon.locator('.toptan-hucre').first().click();
+      await telefon.waitForFunction(() => document.querySelector('#toptan-sahne-seri')?.textContent === '1');
+      assert.equal(await telefon.locator('#toptan-palet-dugme').isVisible(), false);
+      assert.equal(await telefon.locator('#toptan-sahne-seri').isVisible(), true, 'Mobil sayı şeridi yok');
+      assert.deepEqual(telefonIstek, [], 'Mobilde 3D yüklendi');
+      await tasmaYok(telefon, 'toptan 390');
+    },
+  },
+
+  // (ad) Olmayan adres: markalı 404 sayfası her derinlikte çalışır
+  {
+    ad: 'ad-bulunamadi-sayfasi',
+    beklenen404: /\/(kotu\/adres\/x|olmayan)$/,
+    async calistir({ adres, sayfa }) {
+      for (const yol of ['/olmayan', '/kotu/adres/x']) {
+        const yanit = await sayfa.goto(`${adres}${yol}`, { waitUntil: 'load' });
+        assert.equal(yanit?.status(), 404);
+        await sayfa.getByRole('heading', { name: 'Sayfa bulunamadı' }).waitFor({ state: 'visible' });
+        assert.ok(
+          await sayfa.evaluate(() => [...document.styleSheets].some((s) => s.href?.endsWith('/u.css') && s.cssRules.length)),
+          `${yol}: stil yüklenmedi`
+        );
+        assert.match(await sayfa.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+        await axeDenetle(sayfa, yol);
+        for (const width of GENISLIKLER) {
+          await sayfa.setViewportSize({ width, height: 800 });
+          await tasmaYok(sayfa, `${yol} ${width}`);
+        }
+      }
+      const wa = await sayfa.getByRole('link', { name: "WhatsApp'tan sor" }).getAttribute('href');
+      assert.match(wa, /^https:\/\/wa\.me\/\d{10,15}/);
+      assert.equal(await sayfa.getByRole('link', { name: 'Ana sayfa' }).getAttribute('href'), '/');
+      await sayfa.getByRole('link', { name: 'Kataloğa git' }).click();
+      await sayfa.locator(`${SECICI.sayfaKatalog}:not([hidden])`).waitFor({ state: 'visible' });
     },
   },
 ];

@@ -3,6 +3,7 @@ import { depo } from '../depo.js';
 import { koliEkle } from '../siparis.js';
 import { renkRadyoGrubuKur } from './gezinme.js';
 import { t } from '../i18n.js';
+import { renkAdi, urunAdi } from '../urunDil.js';
 
 const UYUMLU_CIFTLER = [
   ['bordo', 'siyah'],
@@ -159,16 +160,16 @@ export function kombinKur() {
     const ustRenk = ustUrun.renkler.includes(durum.ust?.renk) ? durum.ust.renk : ustUrun.renkler[0];
     const altRenk = altUrun.renkler.includes(durum.alt?.renk) ? durum.alt.renk : altUrun.renkler[0];
 
-    if (ustAdEl) ustAdEl.textContent = ustUrun.ad;
-    if (ustRenkAdEl) ustRenkAdEl.textContent = renkBul(ustRenk)?.ad || ustRenk;
+    if (ustAdEl) ustAdEl.textContent = urunAdi(ustUrun);
+    if (ustRenkAdEl) ustRenkAdEl.textContent = renkAdi(ustRenk);
     if (ustRenklerEl) {
       renkRadyoGrubuKur(ustRenklerEl, ustUrun.renkler, ustRenk, renkBul, (yeniRenk) => {
         depo.yaz({ ust: { id: ustUrun.id, renk: yeniRenk } });
       });
     }
 
-    if (altAdEl) altAdEl.textContent = altUrun.ad;
-    if (altRenkAdEl) altRenkAdEl.textContent = renkBul(altRenk)?.ad || altRenk;
+    if (altAdEl) altAdEl.textContent = urunAdi(altUrun);
+    if (altRenkAdEl) altRenkAdEl.textContent = renkAdi(altRenk);
     if (altRenklerEl) {
       renkRadyoGrubuKur(altRenklerEl, altUrun.renkler, altRenk, renkBul, (yeniRenk) => {
         depo.yaz({ alt: { id: altUrun.id, renk: yeniRenk } });
@@ -181,10 +182,11 @@ export function kombinKur() {
 
     const seri = Math.max(1, Math.min(8, Number(durum.seri) || 3));
     if (seriKaydirici) seriKaydirici.value = String(seri);
-    if (seriDegerEl) seriDegerEl.textContent = `${seri} seri`;
+    if (seriDegerEl) seriDegerEl.textContent = t('katalog.seriAdet', { n: seri });
   }
 
   ciz(depo.al());
+  window.addEventListener('ncd:dil', () => ciz(depo.al()));
   depo.dinle((yeni, eski) => {
     if (
       yeni.ust !== eski.ust ||

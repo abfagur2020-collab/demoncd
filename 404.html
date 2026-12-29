@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    >
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>Sayfa bulunamadı | %MARKA.ad%</title>
+    <!-- Bu sayfa her derinlikteki adreste açılır; vite-ignore yolların ./ yapılmasını önler. -->
+    <link vite-ignore rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link vite-ignore rel="stylesheet" href="/u.css">
+  </head>
+  <body>
+    <header class="u-ust">
+      <div class="u-kap">
+        <a class="u-marka" href="/">%MARKA.ad%</a>
+      </div>
+    </header>
+
+    <main class="u-kap u-ana">
+      <div class="u-bilgi">
+        <h1 class="u-baslik">
+          <span class="u-kod">Sayfa bulunamadı</span>
+        </h1>
+        <p class="u-aciklama">
+          Bu adreste bir sayfa yok. Link eksik kopyalanmış ya da sayfa kaldırılmış olabilir.
+          Aradığınız modeli katalogdan bulabilir veya WhatsApp'tan sorabilirsiniz.
+        </p>
+
+        <div class="u-eylemler">
+          <a class="u-dugme u-dugme--ana" href="/#katalog">Kataloğa git</a>
+          <a class="u-dugme u-dugme--ikincil" href="/">Ana sayfa</a>
+          <a class="u-dugme u-dugme--ikincil" href="%MARKA.whatsapp%" rel="noopener noreferrer">WhatsApp'tan sor</a>
+        </div>
+
+        <p class="u-aciklama" lang="en">Page not found. Open the catalogue or ask us on WhatsApp.</p>
+        <p class="u-aciklama" lang="ru">Страница не найдена. Откройте каталог или напишите нам в WhatsApp.</p>
+        <p class="u-aciklama" lang="ar" dir="rtl">الصفحة غير موجودة. افتح الكتالوج أو راسلنا على واتساب.</p>
+      </div>
+    </main>
+
+    <footer class="u-alt">
+      <div class="u-kap">
+        <address class="u-adres">
+          %MARKA.adres.sokak%, %MARKA.adres.ilce% / %MARKA.adres.il%
+        </address>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -7,9 +7,10 @@ import './stil/bolumler.css';
 import './stil/duvar.css';
 import './stil/toptan.css';
 
-import { KATALOG, renkBul } from './urunler.js';
+import { KATALOG } from './urunler.js';
 import { depo } from './depo.js';
 import { dilBaslat, dilAyarla, t } from './i18n.js';
+import { renkAdi, urunAdi } from './urunDil.js';
 import { kurTaktil } from './arayuz/taktil.js';
 import { yonlendirmeKur } from './arayuz/yonlendirme.js';
 import { gezinmeKur } from './arayuz/gezinme.js';
@@ -46,11 +47,6 @@ function webglVar() {
   }
 }
 
-function kanaldaGorMetni() {
-  const ceviri = t('genel.kanaldaGor');
-  return ceviri && ceviri !== 'genel.kanaldaGor' ? ceviri : 'Kanalda gör';
-}
-
 function sahneAl() {
   return sahne;
 }
@@ -62,22 +58,20 @@ function yedekUrunListesiniKur() {
     listeEl.removeChild(listeEl.firstChild);
   }
   const frag = document.createDocumentFragment();
-  const baglantiMetni = kanaldaGorMetni();
   for (const u of KATALOG.slice(0, 12)) {
     const li = document.createElement('li');
 
     const baslik = document.createElement('strong');
-    baslik.textContent = `${u.kod}, ${u.ad}`;
+    baslik.textContent = `${u.kod}, ${urunAdi(u)}`;
 
     const renkler = document.createElement('span');
-    renkler.textContent = u.renkler.map((rId) => renkBul(rId)?.ad || rId).join(', ');
+    renkler.textContent = u.renkler.map((rId) => renkAdi(rId)).join(', ');
 
     const link = document.createElement('a');
     link.href = u.kanal;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.dataset.kanaldaGor = '1';
-    link.textContent = baglantiMetni;
+    link.textContent = t('genel.kanaldaGor');
 
     li.appendChild(baslik);
     li.appendChild(renkler);
@@ -159,7 +153,8 @@ function olcumKutusuKur(aktifSahne) {
   setInterval(guncelle, 400);
 }
 
-const UCD_GORUNUMLER = new Set(['aski', 'toptan', 'kombin']);
+// Toptan masası burada yok: 3D orada yalnız "Paleti 3D gör" ile yüklenir.
+const UCD_GORUNUMLER = new Set(['aski', 'kombin']);
 
 const GORUNUM_I18N_ANAHTAR = {
   'ana-sayfa': 'nav.ana',
@@ -313,7 +308,12 @@ async function baslat() {
     katalog: duvariKur,
     toptan: birKez(async () => {
       const { toptanKur } = await import('./arayuz/toptanMasasi.js');
-      return toptanKur({ sahneAl, azHareket, askidaGoster });
+      return toptanKur({
+        sahneyiHazirla,
+        paletAyarla: yonlendirme.paletAyarla,
+        azHareket,
+        askidaGoster,
+      });
     }),
     kombin: birKez(async () => {
       const { kombinKur } = await import('./arayuz/kombin.js');
@@ -517,13 +517,10 @@ async function baslat() {
     }
   });
 
-  // Dil değiştiğinde üst çubuktaki aktif görünüm adını ve yedek ürün bağlantılarını güncelle
+  // Dil değiştiğinde üst çubuktaki aktif görünüm adını ve yedek ürün listesini güncelle
   window.addEventListener('ncd:dil', () => {
     ustNavDurumEsitle(yonlendirme.aktifGorunum());
-    const metin = kanaldaGorMetni();
-    document.querySelectorAll('[data-kanalda-gor]').forEach((el) => {
-      el.textContent = metin;
-    });
+    yedekUrunListesiniKur();
   });
 
   gezinmeKur({ kaydirma: yonlendirme, azHareket });
@@ -566,7 +563,7 @@ async function baslat() {
     document.addEventListener('sahne:kayip', kayipYakala);
   }
 
-  // Doğrudan 3D görünümle (#aski / #toptan / #kombin) açıldıysa hemen 3D'yi yükle
+  // Doğrudan 3D görünümle (#aski / #kombin) açıldıysa hemen 3D'yi yükle
   if (UCD_GORUNUMLER.has(yonlendirme.aktifGorunum())) {
     await sahneyiHazirla();
   }
