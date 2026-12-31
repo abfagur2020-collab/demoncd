@@ -1,141 +1,24 @@
 // Ürün başı statik HTML sayfaları, site haritası ve geliştirme ara katmanı.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { KATALOG, renkBul } from '../src/urunler.js';
-import { seriParca, seriYazi } from '../src/toptan.js';
+import { KATALOG, KATEGORILER, renkBul } from '../src/urunler.js';
+import { seriYazi } from '../src/toptan.js';
 import { renkFotoYolu, ogFotoYolu } from '../src/renkFoto.js';
-
-const BEDEN_SIRASI = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'];
-const PROJE_KOKU = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUBLIC_DIZINI = path.join(PROJE_KOKU, 'public');
-const gorselBoyutOnbellek = new Map();
-
-function htmlKacis(deger) {
-  return String(deger ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function xmlKacis(deger) {
-  return htmlKacis(deger).replace(/'/g, '&apos;');
-}
-
-function jsonLdMetni(veri) {
-  return JSON.stringify(veri, null, 2)
-    .replace(/&/g, '\\u0026')
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e');
-}
-
-function siteTabani(marka) {
-  return String(marka?.siteAdresi || '').replace(/\/+$/, '');
-}
-
-function seriEki(sayi) {
-  const n = Math.abs(Math.trunc(Number(sayi) || 0));
-  const birler = n % 10;
-  if (birler === 1 || birler === 2 || birler === 5 || birler === 7 || birler === 8) return "'li";
-  if (birler === 3 || birler === 4) return "'lü";
-  if (birler === 6) return "'lı";
-  if (birler === 9) return "'lu";
-  const onlar = n % 100;
-  if (onlar === 10 || onlar === 30) return "'lu";
-  if (onlar === 20 || onlar === 50 || onlar === 70 || onlar === 80) return "'li";
-  if (onlar === 40 || onlar === 60 || onlar === 90) return "'lı";
-  return "'lü";
-}
-
-function siraliSeriGirdileri(urun) {
-  const seri = urun?.seri;
-  if (!seri || typeof seri !== 'object') return [];
-  const anahtarlar = Object.keys(seri);
-  const sirali = [
-    ...BEDEN_SIRASI.filter((b) => Object.hasOwn(seri, b)),
-    ...anahtarlar.filter((b) => !BEDEN_SIRASI.includes(b)),
-  ];
-  const sonuc = [];
-  for (const beden of sirali) {
-    const sayi = Math.trunc(Number(seri[beden]));
-    if (Number.isFinite(sayi) && sayi > 0) {
-      sonuc.push([beden, sayi]);
-    }
-  }
-  return sonuc;
-}
-
-function seriBilgisiYap(urun) {
-  const girdiler = siraliSeriGirdileri(urun);
-  const kutular = [];
-  const ozetParcalar = [];
-  for (const [beden, adet] of girdiler) {
-    ozetParcalar.push(`${beden} ${adet}`);
-    for (let i = 0; i < adet; i += 1) {
-      kutular.push(beden);
-    }
-  }
-  const toplam = seriParca(urun);
-  const kisaEtiket = `${toplam}${seriEki(toplam)} seri`;
-  const ariaEtiket = ozetParcalar.length > 0 ? `${kisaEtiket}: ${ozetParcalar.join(', ')}` : kisaEtiket;
-  return { kutular, kisaEtiket, ariaEtiket, toplam };
-}
-
-function webpBoyutCoz(buf) {
-  if (!buf || buf.length < 30) return null;
-  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') {
-    return null;
-  }
-  const tur = buf.toString('ascii', 12, 16);
-  if (tur === 'VP8 ' && buf[23] === 0x9d && buf[24] === 0x01 && buf[25] === 0x2a) {
-    return {
-      en: buf.readUInt16LE(26) & 0x3fff,
-      boy: buf.readUInt16LE(28) & 0x3fff,
-    };
-  }
-  if (tur === 'VP8L' && buf[20] === 0x2f) {
-    const bitler = buf.readUInt32LE(21);
-    return {
-      en: (bitler & 0x3fff) + 1,
-      boy: ((bitler >>> 14) & 0x3fff) + 1,
-    };
-  }
-  if (tur === 'VP8X') {
-    return {
-      en: buf.readUIntLE(24, 3) + 1,
-      boy: buf.readUIntLE(27, 3) + 1,
-    };
-  }
-  return null;
-}
-
-function gorselBoyutuAl(goreliYol, yedekEn = 600, yedekBoy = 800) {
-  if (gorselBoyutOnbellek.has(goreliYol)) {
-    return gorselBoyutOnbellek.get(goreliYol);
-  }
-  const tamYol = path.join(PUBLIC_DIZINI, goreliYol);
-  let sonuc = { en: yedekEn, boy: yedekBoy };
-  try {
-    if (fs.existsSync(tamYol)) {
-      const fd = fs.openSync(tamYol, 'r');
-      try {
-        const buf = Buffer.alloc(32);
-        const okunan = fs.readSync(fd, buf, 0, 32, 0);
-        const cozulmus = webpBoyutCoz(buf.subarray(0, okunan));
-        if (cozulmus && cozulmus.en > 0 && cozulmus.boy > 0) {
-          sonuc = cozulmus;
-        }
-      } finally {
-        fs.closeSync(fd);
-      }
-    }
-  } catch {
-    // yedek boyutu koru
-  }
-  gorselBoyutOnbellek.set(goreliYol, sonuc);
-  return sonuc;
-}
+import {
+  htmlKacis,
+  xmlKacis,
+  jsonLdMetni,
+  siteTabani,
+  seriBilgisiYap,
+  gorselBoyutuAl,
+  adresMetniYap,
+} from './sayfa-ortak.mjs';
+import {
+  KATEGORI_ADRES,
+  kategoriSayfasiYap,
+  listeSayfasiYap,
+  doluKategoriler,
+} from './katalog-sayfalari.mjs';
 
 function guvenliRenkSinifi(renkId) {
   return String(renkId || '').replace(/[^a-z0-9-]/gi, '');
@@ -153,14 +36,6 @@ function renkKaresiHtml(renkId, renk) {
   }
   const ekSinif = sinif ? ` u-renk--${sinif}` : '';
   return `<span class="u-renk-kare${ekSinif}" aria-hidden="true"></span>`;
-}
-
-function adresMetniYap(marka) {
-  const sokak = String(marka?.adres?.sokak || '').trim();
-  const ilce = String(marka?.adres?.ilce || '').trim();
-  const il = String(marka?.adres?.il || '').trim();
-  const sehir = [ilce, il].filter(Boolean).join(' / ');
-  return [sokak, sehir].filter(Boolean).join(', ');
 }
 
 export function urunSayfasiYap(urun, marka, { taban = '../../', katalog = KATALOG } = {}) {
@@ -209,6 +84,45 @@ export function urunSayfasiYap(urun, marka, { taban = '../../', katalog = KATALO
     },
     color: renkAdlari,
   };
+
+  const kategoriBilgi =
+    typeof urun.kategori === 'string' && Object.hasOwn(KATEGORI_ADRES, urun.kategori)
+      ? KATEGORILER.find((k) => k.id === urun.kategori) || null
+      : null;
+  const kategoriSlug = kategoriBilgi ? KATEGORI_ADRES[kategoriBilgi.id] : '';
+
+  const yolJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Ana sayfa',
+        item: `${siteKok}/`,
+      },
+      ...(kategoriBilgi
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: kategoriBilgi.ad,
+              item: `${siteKok}/k/${encodeURIComponent(kategoriSlug)}/`,
+            },
+          ]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: kategoriBilgi ? 3 : 2,
+        name: kod,
+        item: sayfaAdresi,
+      },
+    ],
+  };
+
+  const yolKategoriOgesiHtml = kategoriBilgi
+    ? `          <li class="u-yol-oge"><span class="u-yol-ayir" aria-hidden="true">/</span><a class="u-yol-bag" href="${htmlKacis(`${taban}k/${encodeURIComponent(kategoriSlug)}/`)}">${htmlKacis(kategoriBilgi.ad)}</a></li>\n`
+    : '';
 
   const seriKutulariHtml = seri.kutular
     .map((beden) => `<span class="u-seri-kutu" aria-hidden="true">${htmlKacis(beden)}</span>`)
@@ -321,6 +235,7 @@ export function urunSayfasiYap(urun, marka, { taban = '../../', katalog = KATALO
     `    <link rel="icon" type="image/svg+xml" href="${htmlKacis(taban)}logo.svg">\n` +
     `    <link rel="stylesheet" href="${htmlKacis(taban)}u.css">\n` +
     `    <script type="application/ld+json">\n${jsonLdMetni(jsonLd)}\n    </script>\n` +
+    `    <script type="application/ld+json">\n${jsonLdMetni(yolJsonLd)}\n    </script>\n` +
     `  </head>\n` +
     `  <body>\n` +
     `    <header class="u-ust">\n` +
@@ -329,6 +244,13 @@ export function urunSayfasiYap(urun, marka, { taban = '../../', katalog = KATALO
     `      </div>\n` +
     `    </header>\n` +
     `    <main class="u-kap u-ana">\n` +
+    `      <nav class="u-yol" aria-label="Sayfa yolu">\n` +
+    `        <ol class="u-yol-liste">\n` +
+    `          <li class="u-yol-oge"><a class="u-yol-bag" href="${htmlKacis(taban)}">Ana sayfa</a></li>\n` +
+    yolKategoriOgesiHtml +
+    `          <li class="u-yol-oge"><span class="u-yol-ayir" aria-hidden="true">/</span><span class="u-yol-mevcut" aria-current="page">${htmlKacis(kod)}</span></li>\n` +
+    `        </ol>\n` +
+    `      </nav>\n` +
     `      <div class="u-urun">\n` +
     `        <figure class="u-gorsel-kutu">\n` +
     `          <img class="u-gorsel" src="${htmlKacis(anaGorselUrl)}" alt="${htmlKacis(gorselAlt)}" width="${anaBoyut.en}" height="${anaBoyut.boy}" fetchpriority="high" decoding="async">\n` +
@@ -370,8 +292,12 @@ export function urunSayfasiYap(urun, marka, { taban = '../../', katalog = KATALO
 export function sitemapYap(katalog, marka) {
   const siteKok = siteTabani(marka);
   const liste = Array.isArray(katalog) ? katalog : [];
+  const doluKatlar = doluKategoriler(liste);
   const adresler = [
     `${siteKok}/`,
+    `${siteKok}/rehber.html`,
+    `${siteKok}/liste/`,
+    ...doluKatlar.map((k) => `${siteKok}/k/${encodeURIComponent(KATEGORI_ADRES[k.id])}/`),
     ...liste.map((u) => `${siteKok}/u/${encodeURIComponent(String(u.kod).trim())}/`),
   ];
 
@@ -396,10 +322,20 @@ function istektenYolVeSorguCoz(hamUrl) {
   return { yol: diyezsiz, sorgu: '' };
 }
 
-function araKatmanYap(marka, katalog = KATALOG) {
+function bulunamadiGonder(res, metot) {
+  res.statusCode = 404;
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+}
+
+export function araKatmanYap(marka, katalog = KATALOG) {
   const kodHaritasi = new Map();
   for (const urun of katalog) {
     kodHaritasi.set(String(urun.kod), urun);
+  }
+  const adresKategoriHaritasi = new Map();
+  for (const kat of doluKategoriler(katalog)) {
+    adresKategoriHaritasi.set(KATEGORI_ADRES[kat.id], kat.id);
   }
 
   return function urunSayfasiAraKatmani(req, res, next) {
@@ -410,16 +346,64 @@ function araKatmanYap(marka, katalog = KATALOG) {
     }
 
     const { yol, sorgu } = istektenYolVeSorguCoz(req?.url);
-    if (!yol.startsWith('/u/')) {
+
+    if (yol === '/liste' || yol.startsWith('/liste/')) {
+      if (yol === '/liste') {
+        res.statusCode = 302;
+        res.setHeader('Location', `/liste/${sorgu}`);
+        res.end();
+        return;
+      }
+      if (yol === '/liste/') {
+        const html = listeSayfasiYap(marka, { taban: '../', katalog });
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(metot === 'HEAD' ? '' : html);
+        return;
+      }
+      bulunamadiGonder(res, metot);
+      return;
+    }
+
+    if (yol === '/k' || yol.startsWith('/k/')) {
+      const eslesme = yol.match(/^\/k\/([^/]+)(\/?)$/);
+      if (!eslesme) {
+        bulunamadiGonder(res, metot);
+        return;
+      }
+      let kategoriSlug;
+      try {
+        kategoriSlug = decodeURIComponent(eslesme[1]);
+      } catch {
+        bulunamadiGonder(res, metot);
+        return;
+      }
+      const kategoriId = adresKategoriHaritasi.get(kategoriSlug);
+      if (!kategoriId) {
+        bulunamadiGonder(res, metot);
+        return;
+      }
+      if (eslesme[2] !== '/') {
+        res.statusCode = 302;
+        res.setHeader('Location', `/k/${encodeURIComponent(KATEGORI_ADRES[kategoriId])}/${sorgu}`);
+        res.end();
+        return;
+      }
+      const html = kategoriSayfasiYap(kategoriId, marka, { taban: '../../', katalog });
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(metot === 'HEAD' ? '' : html);
+      return;
+    }
+
+    if (yol !== '/u' && !yol.startsWith('/u/')) {
       next();
       return;
     }
 
     const eslesme = yol.match(/^\/u\/([^/]+)(\/?)$/);
     if (!eslesme) {
-      res.statusCode = 404;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+      bulunamadiGonder(res, metot);
       return;
     }
 
@@ -427,17 +411,13 @@ function araKatmanYap(marka, katalog = KATALOG) {
     try {
       kod = decodeURIComponent(eslesme[1]);
     } catch {
-      res.statusCode = 404;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+      bulunamadiGonder(res, metot);
       return;
     }
 
     const urun = kodHaritasi.get(kod);
     if (!urun) {
-      res.statusCode = 404;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.end(metot === 'HEAD' ? '' : 'Bulunamadı');
+      bulunamadiGonder(res, metot);
       return;
     }
 
@@ -477,6 +457,18 @@ export default function urunSayfalariEklentisi(marka) {
         const html = urunSayfasiYap(urun, marka, { taban: '../../', katalog: KATALOG });
         fs.writeFileSync(path.join(hedefDizin, 'index.html'), html, 'utf8');
       }
+      for (const kat of doluKategoriler(KATALOG)) {
+        const adres = KATEGORI_ADRES[kat.id];
+        const katDizini = path.join(ciktiDizini, 'k', adres);
+        fs.mkdirSync(katDizini, { recursive: true });
+        const katHtml = kategoriSayfasiYap(kat.id, marka, { taban: '../../', katalog: KATALOG });
+        fs.writeFileSync(path.join(katDizini, 'index.html'), katHtml, 'utf8');
+      }
+      const listeDizini = path.join(ciktiDizini, 'liste');
+      fs.mkdirSync(listeDizini, { recursive: true });
+      const listeHtml = listeSayfasiYap(marka, { taban: '../', katalog: KATALOG });
+      fs.writeFileSync(path.join(listeDizini, 'index.html'), listeHtml, 'utf8');
+
       fs.writeFileSync(path.join(ciktiDizini, 'sitemap.xml'), sitemapYap(KATALOG, marka), 'utf8');
     },
   };

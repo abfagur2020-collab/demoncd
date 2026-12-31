@@ -147,6 +147,12 @@
             <span class="cekmece-etiket" data-i18n="nav.kombin">Kombin</span>
           </a>
         </div>
+        <a href="./rehber.html" class="cekmece-baglanti" data-dil-capa>
+          <span class="cekmece-etiket" data-i18n="nav.rehber">Toptan alım rehberi</span>
+        </a>
+        <a href="./liste/" class="cekmece-baglanti">
+          <span class="cekmece-etiket" data-i18n="nav.liste">Yazdırılabilir katalog</span>
+        </a>
       </nav>
 
       <div class="cekmece-alt">
@@ -433,7 +439,21 @@
                   </select>
                 </div>
               </div>
-              <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci" data-i18n-aria="katalog.kategoriSuzgeci"></div>
+              <div class="duvar-kategori-satir">
+                <div id="duvar-kategoriler" class="duvar-kategoriler" role="group" aria-label="Kategori süzgeci" data-i18n-aria="katalog.kategoriSuzgeci"></div>
+                <div class="duvar-sira-kutu">
+                  <select id="duvar-sirala" class="filtre-secim" aria-label="Sıralama" data-i18n-aria="katalog.sirala">
+                    <option value="onerilen" data-i18n="katalog.siraOnerilen">Önerilen sıra</option>
+                    <option value="yeni" data-i18n="katalog.siraYeni">En yeni önce</option>
+                    <option value="kod" data-i18n="katalog.siraKod">Koda göre</option>
+                    <option value="renk" data-i18n="katalog.siraRenk">Çok renkliden aza</option>
+                  </select>
+                  <button type="button" id="duvar-begeniler" class="duvar-begeniler" aria-pressed="false">
+                    <span data-i18n="katalog.begeniler">Beğendiklerim</span>
+                    <span id="duvar-begeni-sayi" class="duvar-kat-adet">0</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <section id="duvar-son-gelenler" class="duvar-son-gelenler" aria-labelledby="duvar-son-gelenler-baslik" hidden>
@@ -890,6 +910,8 @@
                   >COLLECTION</text>
                 </svg>
                 <span class="iletisim-sehir">%MARKA.adres.ilce%, %MARKA.adres.il%</span>
+                <a class="iletisim-gizlilik" href="./rehber.html" data-dil-capa data-i18n="nav.rehber">Toptan alım rehberi</a>
+                <a class="iletisim-gizlilik" href="./liste/" data-i18n="nav.liste">Yazdırılabilir katalog</a>
                 <a class="iletisim-gizlilik" href="./gizlilik.html" data-i18n="genel.gizlilik">Gizlilik</a>
               </div>
             </div>
@@ -990,14 +1012,24 @@
 
               <button type="button" id="duvar-dialog-ekle" class="dugme dugme-ana dugme-tam" data-i18n="dialog.koliyeEkle">Koliye ekle</button>
 
-              <a
-                id="duvar-dialog-kanal"
-                class="dugme dugme-cizgi dugme-tam"
-                data-i18n="aski.telegramGor"
-                href="%MARKA.telegram%"
-                target="_blank"
-                rel="noopener noreferrer"
-              >Telegram'da gör</a>
+              <div class="duvar-dialog-sorular">
+                <a
+                  id="duvar-dialog-sor"
+                  class="dugme dugme-cizgi dugme-tam"
+                  data-i18n="dialog.modeliSor"
+                  href="%MARKA.whatsapp%"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >WhatsApp'tan sor</a>
+                <a
+                  id="duvar-dialog-kanal"
+                  class="dugme dugme-cizgi dugme-tam"
+                  data-i18n="aski.telegramGor"
+                  href="%MARKA.telegram%"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Telegram'da gör</a>
+              </div>
             </div>
           </div>
         </div>

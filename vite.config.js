@@ -38,6 +38,7 @@ export default defineConfig({
       input: {
         main: path.resolve(KOK, 'index.html'),
         gizlilik: path.resolve(KOK, 'gizlilik.html'),
+        rehber: path.resolve(KOK, 'rehber.html'),
         satici: path.resolve(KOK, 'satici.html'),
         dortYuzDort: path.resolve(KOK, '404.html'),
       },

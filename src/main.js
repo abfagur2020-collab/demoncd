@@ -537,7 +537,12 @@ async function baslat() {
     e.stopImmediatePropagation();
     bolumuKur('katalog', () => {
       katalogHazir = true;
-      kapakKodForm.requestSubmit();
+      // Katalog zaten kuruluysa bu geri çağrı submit olayı sürerken çalışır; tarayıcı iç içe
+      // göndermeyi yok saydığı için olay bitince gönderilir
+      setTimeout(() => {
+        // Katalog yüklenirken başka sayfaya geçen kullanıcı geri çekilmez
+        if (yonlendirme.aktifGorunum() === 'ana-sayfa') kapakKodForm.requestSubmit();
+      }, 0);
     });
   });
   koliPaneliKur();

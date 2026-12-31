@@ -9,6 +9,7 @@ import {
   urunDurumBilgisi,
   koduSorMesaji,
   koduSorAdresi,
+  modelSorAdresi,
 } from '../src/kodArama.js';
 
 test('kodCoz tam ürün kodlarını boşluk, #, kod ön eki ve küçük harfle çözer', () => {
@@ -121,4 +122,13 @@ test('koduSorAdresi garip metinde de geçerli bir WhatsApp bağlantısı üretir
     assert.equal(adres.searchParams.get('text'), koduSorMesaji(metin));
     assert.ok(!adres.searchParams.get('text').includes('\ufffd'));
   }
+});
+
+test('modelSorAdresi kod ve adı Türkçe soruya yazar', () => {
+  const adres = new URL(modelSorAdresi(urunBul('body'), '+90 544 487 73 34'));
+  assert.equal(adres.pathname, '/905444877334');
+  assert.equal(
+    adres.searchParams.get('text'),
+    'Merhaba, 330 — Sıfır kol balıkçı yaka body modeli için fiyat ve stok bilgisi alabilir miyim?'
+  );
 });

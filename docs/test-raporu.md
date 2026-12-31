@@ -1,5 +1,26 @@
 # Test raporu
 
+## 31.12.2026: toptan alıcı araçları
+
+Eklenenler: sıralama, beğeniler, üründen WhatsApp'a soru, kategori sayfaları (`/k/<ad>/`), yazdırılabilir katalog (`/liste/`), dört dilli toptan alım rehberi (`/rehber.html`), ürün sayfalarında sayfa yolu.
+
+| Kontrol | Sonuç |
+|---|---|
+| Lint | Hata yok |
+| Birim testleri | 228 / 228 |
+| Derleme | Başarılı |
+| Uçtan uca akışlar | 39 / 39, 60,6 sn, dış istek 0 |
+| Ekran görüntüsü (375 ve 1280 px, Arapça dahil) | 13 görünüm, yatay taşma 0, sayfa hatası 0 |
+| Yazdırma | 54 model, A4, 6 sayfa |
+
+Bu turda bulunan ve düzeltilen eski hata: katalogdan ana sayfaya dönüp kod aranınca hiçbir şey açılmıyordu. Katalog zaten kuruluyken form, kendi `submit` olayı sürerken yeniden gönderiliyordu ve tarayıcı bunu yok sayıyordu (`src/main.js`). `ai-begeni-acikken-arama` akışı bu yolu denetler.
+
+`z-uc-dil-urun-adlari` ve `ah-begeniler` akışları yük altında bir kez düştü. Neden, pencere kapanınca çalışan `history.back` bitmeden adresin değiştirilmesiydi; akışlar artık bunu bekliyor.
+
+Yayın öncesi kod denetiminde bulunup kapatılanlar: 320 px telefonda ürün penceresinin kapatma düğmesinin taşması (`an-dar-telefon-pencere`), hızlı filtrenin beğeni süzgecini kapatmaması, pencere açıkken liste yenilenince odağın kaybolması (`ai-begeni-acikken-arama`), kategori ve katalog sayfalarında fotoğrafların kırpılması.
+
+## 29.12.2026: alıcı gözü düzeltmeleri
+
 Tarih: 29.12.2026. Bu rapor "alıcı gözü düzeltmeleri" (dokuz madde) için yerel derleme, önizleme (http://127.0.0.1:5179) ve canlı site (https://ncd-collection.vercel.app) kontrollerini anlatır. Kontroller Windows'ta Node ve gerçek Chrome ile yapıldı. WhatsApp ve Telegram bağlantılarına tıklanmadı; yalnız `href` değerleri okundu.
 
 ## Sonuç

@@ -1,4 +1,4 @@
-// Uçtan uca test akışları (a–u ve alıcı gözü düzeltmeleri, v–af). Ekran seçicileri en üstte SECICI sabitinde toplanır.
+// Uçtan uca test akışları (a–u ve alıcı gözü düzeltmeleri, v–ag; toptancı eksikleri, ah–am). Ekran seçicileri en üstte SECICI sabitinde toplanır.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -97,6 +97,9 @@ const DENETIM_SAYFALARI = [
   { ad: 'urun-330', yol: '/u/330/', bolum: 'main' },
   { ad: 'satici', yol: '/satici.html', bolum: 'main' },
   { ad: 'gizlilik', yol: '/gizlilik.html', bolum: 'main' },
+  { ad: 'rehber', yol: '/rehber.html', bolum: 'main' },
+  { ad: 'liste', yol: '/liste/', bolum: 'main' },
+  { ad: 'kategori-bluz', yol: '/k/bluz/', bolum: 'main' },
 ];
 
 async function acilisBitsin(sayfa) {
@@ -110,6 +113,14 @@ async function acilisBitsin(sayfa) {
       { timeout: 10000 }
     )
     .catch(() => {});
+}
+
+// Pencere kapanınca adres history.back ile geri alınır; bu bitmeden adres değiştirmek ya da
+// sayfayı yenilemek iki gezinmeyi yarıştırır
+async function pencereKapat(sayfa) {
+  await sayfa.locator(SECICI.dialogKapat).click();
+  await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'hidden' });
+  await sayfa.waitForFunction(() => !window.location.hash.includes('urun='));
 }
 
 function waMesajiniCoz(href) {
@@ -1117,9 +1128,8 @@ export const AKISLAR = [
         await tasmaYok(sayfa, `${dil} pencere`);
 
         await sayfa.locator(SECICI.dialogEkle).click();
-        await sayfa.locator(SECICI.dialogKapat).click();
+        await pencereKapat(sayfa);
         // Dar ekranda üst koli düğmesi yok; sayfaya adresle geçilir
-        await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'hidden' });
         await sayfa.evaluate(() => {
           window.location.hash = '#siparis';
         });
@@ -1484,6 +1494,205 @@ export const AKISLAR = [
       await dilSec('tr');
       await birimleriDenetle('tr', { seri: 'seri', parca: 'parça', model: 'model' });
       await tasmaYok(sayfa, 'toptan 1440');
+    },
+  },
+
+  // (ah) Beğeniler: kartla penceresi eş kalır, yenilemede durur, süzer, son beğeni kalkınca boş durum açıklar
+  {
+    ad: 'ah-begeniler',
+    async calistir({ adres, sayfa }) {
+      const kart = (kod) =>
+        sayfa.locator('.duvar-kart', { has: sayfa.locator(`.duvar-kart-ac[aria-label^="${kod} "]`) });
+      const sayi = async (n) =>
+        sayfa.waitForFunction(
+          (d) => document.querySelector('#duvar-begeni-sayi')?.textContent?.trim() === d,
+          String(n)
+        );
+      await sayfa.goto(`${adres}/#katalog`, { waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      await kart('330').locator('.duvar-begeni').click();
+      await sayi(1);
+      assert.equal(await sayfa.locator(SECICI.dialogAcik).count(), 0, 'Kalp, ürün penceresini açtı');
+      assert.equal(await kart('330').locator('.duvar-begeni').getAttribute('aria-pressed'), 'true');
+
+      await urunPenceresiAc(sayfa, adres, '302');
+      await sayfa.locator(`${SECICI.dialog} .duvar-begeni`).click();
+      await sayi(2);
+      await pencereKapat(sayfa);
+      assert.equal(await kart('302').locator('.duvar-begeni').getAttribute('aria-pressed'), 'true');
+
+      await sayfa.reload({ waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      await sayi(2);
+      await sayfa.locator('#duvar-begeniler').click();
+      await sayfa.waitForFunction(() => document.querySelectorAll('.duvar-kart').length === 2);
+      await kart('330').locator('.duvar-begeni').click();
+      await sayfa.waitForFunction(() => document.querySelectorAll('.duvar-kart').length === 1);
+      const odak = await sayfa.evaluate(() => document.activeElement?.className || document.activeElement?.id);
+      assert.match(String(odak), /duvar-begeni/, `Odak kayboldu: ${odak}`);
+      await kart('302').locator('.duvar-begeni').click();
+      await sayfa.locator(`${SECICI.duvarBos}:not([hidden])`).waitFor({ state: 'visible' });
+      assert.match((await sayfa.locator(`${SECICI.duvarBos} p`).textContent()) || '', /Beğendiğiniz model yok/);
+      await sayfa.locator('#duvar-temizle').click();
+      await sayfa.waitForFunction(() => document.querySelectorAll('.duvar-kart').length > 2);
+      await sayi(0);
+    },
+  },
+
+  // (ai) Beğeni süzgeci açıkken ana sayfadan kod arama boş kalmaz
+  {
+    ad: 'ai-begeni-acikken-arama',
+    async calistir({ adres, sayfa }) {
+      await sayfa.goto(`${adres}/#katalog`, { waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      await sayfa.locator('#duvar-begeniler').click();
+      await sayfa.locator(`${SECICI.duvarBos}:not([hidden])`).waitFor({ state: 'visible' });
+      await sayfa.evaluate(() => { window.location.hash = '#ana-sayfa'; });
+      await sayfa.locator(SECICI.anaKodAramaGirdi).fill('330');
+      await sayfa.locator(SECICI.anaKodAramaGirdi).press('Enter');
+      await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'visible' });
+      assert.equal((await sayfa.locator(SECICI.dialogKod).textContent())?.trim(), '330');
+      assert.equal(await sayfa.locator('#duvar-begeniler').getAttribute('aria-pressed'), 'false');
+
+      // Hızlı filtre de beğeni süzgecini kapatır
+      await pencereKapat(sayfa);
+      await sayfa.locator('#duvar-begeniler').click();
+      await sayfa.locator(`${SECICI.duvarBos}:not([hidden])`).waitFor({ state: 'visible' });
+      await sayfa.locator(SECICI.duvarArama).focus();
+      await sayfa.locator('.duvar-oneri-chip').first().click();
+      await sayfa.waitForFunction(() => document.querySelectorAll('.duvar-kart').length > 0);
+      assert.equal(await sayfa.locator('#duvar-begeniler').getAttribute('aria-pressed'), 'false');
+
+      // Pencere açıkken liste yeniden çizilirse kapanışta odak kaybolmaz
+      await sayfa.locator(SECICI.kartAc).first().click();
+      await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'visible' });
+      await sayfa.evaluate(() => document.querySelector('.dil-dugme[data-dil="en"]').click());
+      await sayfa.waitForFunction(() => document.documentElement.lang === 'en');
+      await pencereKapat(sayfa);
+      assert.notEqual(await sayfa.evaluate(() => document.activeElement?.tagName), 'BODY', 'Odak kayboldu');
+    },
+  },
+
+  // (an) Dar telefonda pencere üst çubuğundaki bütün düğmeler görünür kalır
+  {
+    ad: 'an-dar-telefon-pencere',
+    async calistir({ adres, yeniBaglamAc }) {
+      for (const width of [320, 360, 390]) {
+        const { sayfa } = await yeniBaglamAc({ viewport: { width, height: 740 } });
+        await urunPenceresiAc(sayfa, adres, '330');
+        const tasan = await sayfa.evaluate(() => {
+          const kutu = document.querySelector('#duvar-dialog').getBoundingClientRect();
+          return [...document.querySelectorAll('.duvar-dialog-ust-cubuk button')]
+            .map((b) => ({ ad: b.id || b.className, r: b.getBoundingClientRect() }))
+            .filter(({ r }) => r.left < kutu.left || r.right > kutu.right || r.width < 44 || r.height < 44)
+            .map(({ ad, r }) => `${ad} ${Math.round(r.left)}-${Math.round(r.right)} (${Math.round(r.width)}x${Math.round(r.height)})`);
+        });
+        assert.deepEqual(tasan, [], `${width}px üst çubuk`);
+      }
+    },
+  },
+
+  // (aj) Sıralama ve pencereden model sorma
+  {
+    ad: 'aj-siralama-ve-model-sor',
+    async calistir({ adres, sayfa }) {
+      await sayfa.goto(`${adres}/#katalog`, { waitUntil: 'domcontentloaded' });
+      await acilisBitsin(sayfa);
+      const kodlar = () =>
+        sayfa.locator('.duvar-kart-ac').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').split(' ')[0]));
+      const ilkSira = await kodlar();
+      await sayfa.locator('#duvar-sirala').selectOption('kod');
+      const beklenen = KATALOG.map((u) => u.kod).sort((a, b) => a.localeCompare(b, 'tr', { numeric: true }));
+      const kodSira = await kodlar();
+      assert.ok(kodSira.length > 5);
+      assert.deepEqual(kodSira, beklenen.slice(0, kodSira.length));
+      await sayfa.locator('#duvar-sirala').selectOption('renk');
+      const renkSayisi = new Map(KATALOG.map((u) => [u.kod, u.renkler.length]));
+      const adetler = (await kodlar()).map((k) => renkSayisi.get(k));
+      assert.deepEqual(adetler, [...adetler].sort((a, b) => b - a));
+
+      // Sıra seçiliyken ilk kart doğru ürünü açar ve WhatsApp sorusu o ürünü yazar
+      const ilkKod = (await kodlar())[0];
+      await sayfa.locator(SECICI.kartAc).first().click();
+      await sayfa.locator(SECICI.dialogAcik).waitFor({ state: 'visible' });
+      assert.equal((await sayfa.locator(SECICI.dialogKod).textContent())?.trim(), ilkKod);
+      const sor = () => sayfa.locator('#duvar-dialog-sor').getAttribute('href');
+      assert.ok(waMesajiniCoz(await sor()).includes(`${ilkKod} —`));
+      await sayfa.locator('#duvar-sonraki').click();
+      const ikinci = (await sayfa.locator(SECICI.dialogKod).textContent())?.trim();
+      assert.notEqual(ikinci, ilkKod);
+      assert.ok(waMesajiniCoz(await sor()).includes(`${ikinci} —`));
+      await sayfa.locator(SECICI.dialogKapat).click();
+      await sayfa.locator('#duvar-sirala').selectOption('onerilen');
+      assert.deepEqual(await kodlar(), ilkSira);
+    },
+  },
+
+  // (ak) Basılabilir katalog: bütün modeller, yazdırma düğmesi, A4 çıktısı
+  {
+    ad: 'ak-yazdirilabilir-katalog',
+    async calistir({ adres, sayfa }) {
+      await sayfa.addInitScript(() => {
+        window.__yazdir = 0;
+        window.print = () => {
+          window.__yuklenmemis = [...document.images].filter((g) => !g.complete || !g.naturalWidth).length;
+          window.__yazdir += 1;
+        };
+      });
+      await sayfa.goto(`${adres}/liste/`, { waitUntil: 'domcontentloaded' });
+      const adresler = await sayfa.locator('main a[href*="u/"]').evaluateAll((els) => [
+        ...new Set(els.map((e) => decodeURIComponent(new URL(e.href).pathname.split('/').at(-2)))),
+      ]);
+      assert.deepEqual(adresler.sort(), KATALOG.map((u) => u.kod).sort());
+      await sayfa.getByRole('button', { name: /Yazdır/ }).click();
+      await sayfa.waitForFunction(() => window.__yazdir === 1);
+      assert.equal(await sayfa.evaluate(() => window.__yuklenmemis), 0, 'Yüklenmemiş görselle yazdırdı');
+      const pdf = await sayfa.pdf({ format: 'A4' });
+      const sayfaSayisi = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
+      assert.ok(sayfaSayisi >= 3 && sayfaSayisi <= 12, `A4 sayfa sayısı: ${sayfaSayisi}`);
+    },
+  },
+
+  // (al) Kategori sayfaları ve ürün sayfasındaki sayfa yolu
+  {
+    ad: 'al-kategori-sayfalari',
+    async calistir({ adres, sayfa }) {
+      const yollar = { body: 'body', ust: 'bluz', alt: 'pantolon', esofman: 'esofman', tayt: 'tayt', takim: 'takim', battal: 'buyuk-beden' };
+      for (const [id, yol] of Object.entries(yollar)) {
+        const yanit = await sayfa.goto(`${adres}/k/${yol}/`, { waitUntil: 'domcontentloaded' });
+        assert.equal(yanit?.status(), 200, yol);
+        const kodlar = await sayfa.locator('main a[href*="/u/"]').evaluateAll((els) => [
+          ...new Set(els.map((e) => decodeURIComponent(new URL(e.href).pathname.split('/').at(-2)))),
+        ]);
+        const beklenen = KATALOG.filter((u) => u.kategori === id).map((u) => u.kod);
+        assert.deepEqual(kodlar.sort(), beklenen.sort(), yol);
+      }
+      await sayfa.goto(`${adres}/u/330/`, { waitUntil: 'domcontentloaded' });
+      await sayfa.getByRole('navigation', { name: 'Sayfa yolu' }).getByRole('link', { name: 'Body' }).click();
+      await sayfa.waitForURL('**/k/body/');
+      await sayfa.locator('main a[href*="/u/302/"]').first().click();
+      await sayfa.waitForURL('**/u/302/');
+    },
+  },
+
+  // (am) Rehber seçili dilin bölümüne açılır, sorular açılıp kapanır
+  {
+    ad: 'am-rehber-dort-dil',
+    async calistir({ adres, sayfa }) {
+      for (const dil of ['tr', 'en', 'ru', 'ar']) {
+        await sayfa.goto(`${adres}/#siparis`, { waitUntil: 'domcontentloaded' });
+        await acilisBitsin(sayfa);
+        await sayfa.locator(`#ust-cubuk .dil-dugme[data-dil="${dil}"]`).click();
+        await sayfa.waitForFunction((d) => document.documentElement.lang === d, dil);
+        await sayfa.locator('.iletisim-gizlilik[href^="./rehber.html"]').click();
+        await sayfa.waitForURL(`**/rehber.html#${dil}`);
+        const bolum = sayfa.locator(`section#${dil}`);
+        const ust = await bolum.evaluate((el) => el.getBoundingClientRect().top);
+        assert.ok(ust < 400, `${dil}: bölüm görünür yerde değil (${ust}px)`);
+        const soru = bolum.locator('details').first();
+        await soru.locator('summary').click();
+        assert.equal(await soru.evaluate((el) => el.open), true, dil);
+      }
     },
   },
 ];

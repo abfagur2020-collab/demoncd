@@ -8,6 +8,18 @@ const KATALOG_SAYI_ANAHTARLARI = new Set(['hero.katalogAlt', 'katalog.baslik']);
 
 const SOZLUK = {
   tr: {
+    'nav.rehber': 'Toptan alım rehberi',
+    'nav.liste': 'Yazdırılabilir katalog',
+    'katalog.sirala': 'Sıralama',
+    'katalog.siraOnerilen': 'Önerilen sıra',
+    'katalog.siraYeni': 'En yeni önce',
+    'katalog.siraKod': 'Koda göre',
+    'katalog.siraRenk': 'Çok renkliden aza',
+    'katalog.begeniler': 'Beğendiklerim',
+    'katalog.begeniEkle': '{kod} beğendiklerime ekle',
+    'katalog.begeniCikar': '{kod} beğendiklerimden çıkar',
+    'katalog.begeniBos': 'Beğendiğiniz model yok. Kalp simgesine dokunarak ekleyin.',
+    'dialog.modeliSor': 'WhatsApp\'tan sor',
     'nav.ana': 'Ana Sayfa',
     'nav.katalog': 'Katalog',
     'nav.aski': 'Askıda Gör',
@@ -371,6 +383,18 @@ const SOZLUK = {
     'genel.gizlilik': 'Gizlilik',
   },
   en: {
+    'nav.rehber': 'Wholesale buying guide',
+    'nav.liste': 'Printable catalogue',
+    'katalog.sirala': 'Sort by',
+    'katalog.siraOnerilen': 'Recommended',
+    'katalog.siraYeni': 'Newest first',
+    'katalog.siraKod': 'By code',
+    'katalog.siraRenk': 'Most colours first',
+    'katalog.begeniler': 'Saved models',
+    'katalog.begeniEkle': 'Save {kod}',
+    'katalog.begeniCikar': 'Remove {kod} from saved',
+    'katalog.begeniBos': 'No saved models yet. Tap the heart to save one.',
+    'dialog.modeliSor': 'Ask on WhatsApp',
     'nav.ana': 'Home',
     'nav.katalog': 'Catalog',
     'nav.aski': 'View on Hanger',
@@ -734,6 +758,18 @@ const SOZLUK = {
     'genel.gizlilik': 'Privacy',
   },
   ru: {
+    'nav.rehber': 'Как купить оптом',
+    'nav.liste': 'Каталог для печати',
+    'katalog.sirala': 'Сортировка',
+    'katalog.siraOnerilen': 'Рекомендуемые',
+    'katalog.siraYeni': 'Сначала новые',
+    'katalog.siraKod': 'По коду',
+    'katalog.siraRenk': 'Сначала больше цветов',
+    'katalog.begeniler': 'Избранное',
+    'katalog.begeniEkle': 'Добавить {kod} в избранное',
+    'katalog.begeniCikar': 'Убрать {kod} из избранного',
+    'katalog.begeniBos': 'В избранном пусто. Нажмите на сердечко, чтобы добавить модель.',
+    'dialog.modeliSor': 'Спросить в WhatsApp',
     'nav.ana': 'Главная',
     'nav.katalog': 'Каталог',
     'nav.aski': 'На вешалке',
@@ -1097,6 +1133,18 @@ const SOZLUK = {
     'genel.gizlilik': 'Конфиденциальность',
   },
   ar: {
+    'nav.rehber': 'دليل الشراء بالجملة',
+    'nav.liste': 'كتالوج للطباعة',
+    'katalog.sirala': 'الترتيب',
+    'katalog.siraOnerilen': 'الترتيب المقترح',
+    'katalog.siraYeni': 'الأحدث أولاً',
+    'katalog.siraKod': 'حسب الكود',
+    'katalog.siraRenk': 'الأكثر ألواناً أولاً',
+    'katalog.begeniler': 'المفضلة',
+    'katalog.begeniEkle': 'إضافة {kod} إلى المفضلة',
+    'katalog.begeniCikar': 'إزالة {kod} من المفضلة',
+    'katalog.begeniBos': 'لا توجد موديلات محفوظة. اضغط على القلب للإضافة.',
+    'dialog.modeliSor': 'اسأل عبر واتساب',
     'nav.ana': 'الرئيسية',
     'nav.katalog': 'الكتالوج',
     'nav.aski': 'عرض على الشماعة',
@@ -1526,6 +1574,10 @@ export function sayfayiCevir(root = typeof document !== 'undefined' ? document :
       uygula(el, t(el.getAttribute(nitelik)));
     });
   }
+  // Rehber dört dili tek sayfada tutar; bağlantı seçili dilin bölümüne gider
+  root.querySelectorAll('a[data-dil-capa]').forEach((el) => {
+    el.setAttribute('href', `${el.getAttribute('href').split('#')[0]}#${dilAl()}`);
+  });
 }
 
 function belgeyeUygula(kod) {

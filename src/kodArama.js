@@ -80,6 +80,12 @@ export function benzeriniSorAdresi(urun, telefon = AYAR.telefon) {
   return `https://wa.me/${temizTel}?text=${encodeURIComponent(mesaj)}`;
 }
 
+/** Satıştaki model için fiyat ve stok sorusunun WhatsApp bağlantısı. */
+export function modelSorAdresi(urun, telefon = AYAR.telefon) {
+  const mesaj = `Merhaba, ${urun.kod} — ${urun.ad} modeli için fiyat ve stok bilgisi alabilir miyim?`;
+  return `https://wa.me/${String(telefon).replace(/\D+/g, '')}?text=${encodeURIComponent(mesaj)}`;
+}
+
 /** Aranan metni WhatsApp sorusuna girecek hale getirir: tek satır, en çok 60 karakter. */
 function arananMetinTemizle(metin) {
   const tekSatir = String(metin ?? '')

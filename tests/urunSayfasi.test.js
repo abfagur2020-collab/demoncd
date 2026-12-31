@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { MARKA } from '../marka.config.js';
 import { KATALOG, TEMEL_KATALOG, urunBul } from '../src/urunler.js';
 import { DIL_SECENEKLERI, SOZLUKLER, dilAyarla, t } from '../src/i18n.js';
+import { doluKategoriler } from '../tools/katalog-sayfalari.mjs';
 import urunSayfalariEklentisi, {
   urunSayfasiYap,
   sitemapYap,
@@ -169,19 +170,22 @@ test('HTML ve JSON-LD içinde <, ", & ve </script> tam kaçışlıdır', () => {
   assert.ok(html.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;Model&quot;'));
 
   const ldBloklari = [...html.matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n\s*<\/script>/g)];
-  assert.equal(ldBloklari.length, 1);
+  assert.equal(ldBloklari.length, 2);
   assert.equal(ldBloklari[0][1].includes('<'), false);
+  assert.equal(ldBloklari[1][1].includes('<'), false);
   const cozulmus = JSON.parse(ldBloklari[0][1]);
   assert.equal(cozulmus.sku, tehlikeliUrun.kod);
   assert.equal(cozulmus.brand.name, tehlikeliMarka.ad);
   assert.ok(cozulmus.color.includes('ozel<"renk&'));
+  const yolCozulmus = JSON.parse(ldBloklari[1][1]);
+  assert.equal(yolCozulmus['@type'], 'BreadcrumbList');
 });
 
 test('sitemapYap kök + tüm katalog ürünleri için adres üretir ve XML kaçışı uygular', () => {
   const xml = sitemapYap(KATALOG, MARKA);
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   const adresler = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(adresler.length, KATALOG.length + 1);
+  assert.equal(adresler.length, KATALOG.length + 3 + doluKategoriler(KATALOG).length);
   assert.equal(adresler[0], 'https://ncd-collection.vercel.app/');
   assert.ok(adresler.includes('https://ncd-collection.vercel.app/u/330/'));
   assert.ok(adresler.includes('https://ncd-collection.vercel.app/u/1001-1/'));

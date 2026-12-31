@@ -6,6 +6,7 @@ import { kodCoz } from '../src/kodArama.js';
 import { sonGelenler } from '../src/kaynak.js';
 import { PAKET_SURUM, paketiUygula } from '../src/urunPaketi.js';
 import { urunSayfasiYap, sitemapYap } from '../tools/vite-urun-sayfalari.mjs';
+import { doluKategoriler } from '../tools/katalog-sayfalari.mjs';
 
 test('geçerli ek ürünle birleşik katalog ürün, sayfa, sitemap ve kodCoz sonuçlarını doğru üretir', () => {
   const paket = {
@@ -64,7 +65,8 @@ test('geçerli ek ürünle birleşik katalog ürün, sayfa, sitemap ve kodCoz so
   // Sitemap birleşik katalog uzunluğu + 1 adres içerir
   const xml = sitemapYap(birlesikKatalog, MARKA);
   const adresler = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(adresler.length, birlesikKatalog.length + 1);
+  // ana sayfa, rehber, yazdırılabilir katalog ve dolu kategoriler ürünlere eklenir
+  assert.equal(adresler.length, birlesikKatalog.length + 3 + doluKategoriler(birlesikKatalog).length);
   assert.ok(adresler.includes('https://ncd-collection.vercel.app/u/9910/'));
 
   // kodCoz yeni ek ürünü birleşik katalogda bulur, temel katalogda bulmaz

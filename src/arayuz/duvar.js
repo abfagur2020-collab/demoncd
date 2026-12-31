@@ -7,8 +7,10 @@ import { renkKaresiBoya } from './gezinme.js';
 import { t, dilAl } from '../i18n.js';
 import { renkFotoYolu } from '../renkFoto.js';
 import { sonGelenler } from '../kaynak.js';
-import { kodCoz, koduSorAdresi, urunDurumBilgisi } from '../kodArama.js';
+import { kodCoz, koduSorAdresi, modelSorAdresi, urunDurumBilgisi } from '../kodArama.js';
 import { kodNorm, urunSkoru } from '../arama.js';
+import { favoriYap } from '../favori.js';
+import { urunleriSirala } from '../sirala.js';
 import {
   kategoriAdi,
   kumasAdi,
@@ -224,6 +226,22 @@ function paylasIkonOlustur() {
   ]);
 }
 
+function kalpIkonOlustur() {
+  return svgOlustur(
+    '0 0 24 24',
+    ['M12 20L4.6 12.6C2.8 10.8 2.8 7.9 4.6 6.1C6.4 4.3 9.3 4.3 11.1 6.1L12 7L12.9 6.1C14.7 4.3 17.6 4.3 19.4 6.1C21.2 7.9 21.2 10.8 19.4 12.6L12 20Z'],
+    'duvar-begeni-ikon'
+  );
+}
+
+function yerelDepo() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function izgaraIkonOlustur() {
   return svgOlustur('0 0 16 16', [
     'M2 2H6.5V6.5H2V2Z',
@@ -249,6 +267,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
   const aramaEl = document.getElementById('duvar-arama');
   const kumasSelectEl = document.getElementById('duvar-kumas');
   const bedenSelectEl = document.getElementById('duvar-beden');
+  const siralaEl = document.getElementById('duvar-sirala');
+  const begenilerDugme = document.getElementById('duvar-begeniler');
+  const begeniSayiEl = document.getElementById('duvar-begeni-sayi');
   const kategoriEl = document.getElementById('duvar-kategoriler');
   const sonGelenlerEl = document.getElementById('duvar-son-gelenler');
   const sonGelenlerBaslikEl = document.getElementById('duvar-son-gelenler-baslik');
@@ -290,6 +311,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
   const uyariEl = document.getElementById('duvar-dialog-uyari');
   const ekleDugme = document.getElementById('duvar-dialog-ekle');
   const kanalBaglanti = document.getElementById('duvar-dialog-kanal');
+  const sorBaglanti = document.getElementById('duvar-dialog-sor');
 
   if (!izgaraEl) return;
 
@@ -297,6 +319,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
   let aktifKumas = 'hepsi';
   let aktifBeden = 'hepsi';
   let aktifHizliChip = null; // 'yeni' | 'sardonlu' | 'yuksek-bel' | null
+  let aktifSira = 'onerilen'; // 'onerilen' | 'yeni' | 'kod' | 'renk'
+  let yalnizBegeni = false;
+  const favori = favoriYap(yerelDepo(), KATALOG.map((u) => u.kod));
   let aramaMetni = '';
   let tumuAcik = false;
   let gorunumModu = 'izgara'; // 'izgara' | 'tablo'
@@ -375,6 +400,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
 
   // --- Dialog üst çubuğuna Paylaş düğmesi ekle ---
   let dialogPaylasDugme = null;
+  let dialogBegeniDugme = null;
   if (dialogUstCubukEl && kapatDugme) {
     let sagGrup = dialogUstCubukEl.querySelector('.duvar-dialog-ust-sag');
     if (!sagGrup) {
@@ -394,11 +420,59 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
         if (urun) urunLinkiniPaylas(urun, dialogPaylasDugme);
       });
       kapatDugme.parentElement.insertBefore(sagGrup, kapatDugme);
+      dialogBegeniDugme = begeniDugmesiYap(() => suzulenListe[acikUrunIndex]);
+      dialogBegeniDugme.classList.add('duvar-dialog-begeni');
+      sagGrup.appendChild(dialogBegeniDugme);
       sagGrup.appendChild(dialogPaylasDugme);
       sagGrup.appendChild(kapatDugme);
     } else {
       dialogPaylasDugme = sagGrup.querySelector('#duvar-dialog-paylas');
     }
+  }
+
+  // --- Beğeniler ---
+  function begeniDugmesiEsitle(dugme, kod) {
+    const secili = favori.varMi(kod);
+    dugme.dataset.kod = kod;
+    dugme.setAttribute('aria-pressed', String(secili));
+    dugme.setAttribute(
+      'aria-label',
+      ceviri(secili ? 'katalog.begeniCikar' : 'katalog.begeniEkle', '{kod}', { kod })
+    );
+  }
+
+  function begenileriEsitle() {
+    if (begeniSayiEl) begeniSayiEl.textContent = String(favori.sayi());
+    begenilerDugme?.setAttribute('aria-pressed', String(yalnizBegeni));
+    for (const dugme of document.querySelectorAll('.duvar-begeni[data-kod]')) {
+      begeniDugmesiEsitle(dugme, dugme.dataset.kod);
+    }
+  }
+
+  function begeniSuzgeciKapat() {
+    yalnizBegeni = false;
+    begenileriEsitle();
+  }
+
+  function begeniDugmesiYap(urunAl) {
+    const dugme = document.createElement('button');
+    dugme.type = 'button';
+    dugme.className = 'duvar-begeni';
+    dugme.appendChild(kalpIkonOlustur());
+    dugme.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const urun = urunAl();
+      if (!urun) return;
+      favori.degistir(urun.kod);
+      begenileriEsitle();
+      // Pencere açıkken liste yerinde kalır, yoksa önceki/sonraki sırası kayar
+      if (!yalnizBegeni || dialogEl?.open) return;
+      const sira = [...izgaraEl.querySelectorAll('.duvar-begeni')].indexOf(dugme);
+      izgarayiCiz();
+      const kalan = izgaraEl.querySelectorAll('.duvar-begeni');
+      (kalan[Math.min(sira, kalan.length - 1)] ?? begenilerDugme)?.focus({ preventScroll: true });
+    });
+    return dugme;
   }
 
   // --- Grid ↔ Toptan Tablo (Linesheet) Görünüm Seçici ---
@@ -495,7 +569,10 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
       bedenSelectEl.options[0].textContent = ceviri('katalog.tumBedenler', 'Tüm bedenler');
     }
     if (bosMetinEl) {
-      bosMetinEl.textContent = ceviri('katalog.sonucYok', 'Aramanıza uygun model bulunamadı.');
+      bosMetinEl.textContent =
+        yalnizBegeni && favori.sayi() === 0
+          ? ceviri('katalog.begeniBos', 'Beğendiğiniz model yok.')
+          : ceviri('katalog.sonucYok', 'Aramanıza uygun model bulunamadı.');
     }
     if (temizleDugme) {
       temizleDugme.textContent = ceviri('katalog.filtreTemizle', 'Süzgeci temizle');
@@ -642,6 +719,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     const hedef = String(kat || 'tumu').trim().toLowerCase();
     const gecerli = hedef === 'tumu' || KATEGORILER.some((k) => k.id === hedef);
     const yeniKat = gecerli ? hedef : 'tumu';
+    begeniSuzgeciKapat();
     aktifKategori = yeniKat;
     aktifHizliChip = null;
     aktifChipBarGuncelle();
@@ -875,6 +953,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
         btn.appendChild(adetSpan);
 
         const tetikle = () => {
+          begeniSuzgeciKapat();
           chip.uygula();
           kategorileriCiz();
           aktifChipBarGuncelle();
@@ -1035,6 +1114,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
       if (aktifKategori !== 'tumu' && urun.kategori !== aktifKategori) return false;
       if (aktifKumas !== 'hepsi' && urun.detay?.kumas !== aktifKumas) return false;
       if (!bedenGrubuUygunMu(urun, aktifBeden)) return false;
+      if (yalnizBegeni && !favori.varMi(urun.kod)) return false;
       if (yeniSira && !yeniSira.has(urun.id)) return false;
       if (aktifHizliChip === 'sardonlu' && !sardonluMu(urun)) return false;
       if (aktifHizliChip === 'yuksek-bel' && !yuksekBelMi(urun)) return false;
@@ -1044,6 +1124,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
       return skor > 0;
     });
 
+    if (aktifSira !== 'onerilen') return urunleriSirala(filtrelenmis, aktifSira);
     if (yeniSira) {
       return [...filtrelenmis].sort(
         (a, b) => (yeniSira.get(a.id) ?? 0) - (yeniSira.get(b.id) ?? 0)
@@ -1183,6 +1264,11 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     });
     ustEylemler.appendChild(ucB);
     gorselSarici.appendChild(ustEylemler);
+
+    const begeni = begeniDugmesiYap(() => urun);
+    begeniDugmesiEsitle(begeni, urun.kod);
+    begeni.classList.add('duvar-kart-begeni');
+    gorselSarici.appendChild(begeni);
 
     const bilgi = document.createElement('div');
     bilgi.className = 'duvar-kart-bilgi';
@@ -1532,6 +1618,9 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     paylasBtn.appendChild(paylasIkonOlustur());
     paylasBtn.addEventListener('click', () => urunLinkiniPaylas(urun, paylasBtn));
 
+    const begeni = begeniDugmesiYap(() => urun);
+    begeniDugmesiEsitle(begeni, urun.kod);
+    eylemDugmeler.appendChild(begeni);
     eylemDugmeler.appendChild(paylasBtn);
 
     const stepperSarmal = document.createElement('div');
@@ -1623,6 +1712,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
       aktifKumas !== 'hepsi' ||
       aktifBeden !== 'hepsi' ||
       Boolean(aktifHizliChip) ||
+      yalnizBegeni ||
       aramaMetni.trim() !== '';
     sonGelenleriCiz(suzgecAktif);
     const gosterilecek =
@@ -1634,6 +1724,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     izgaraEl.classList.toggle('duvar-izgara--tablo', gorunumModu === 'tablo');
 
     if (suzulenListe.length === 0) {
+      statikMetinleriGuncelle();
       if (bosEl) bosEl.hidden = false;
       if (bosSorEl) {
         // Model var ama süzgeç gizliyorsa satıcıya sormaya gerek yok
@@ -2181,6 +2272,11 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
       dialogBenzerLinkEl.textContent = ceviri('katalog.benzeriniSor', 'Benzerini sor');
     }
     if (kanalBaglanti) kanalBaglanti.href = urun.kanal;
+    if (sorBaglanti) {
+      sorBaglanti.href = modelSorAdresi(urun);
+      sorBaglanti.hidden = durumBilgi.tukendi; // tükenende "Benzerini sor" var
+    }
+    if (dialogBegeniDugme) begeniDugmesiEsitle(dialogBegeniDugme, urun.kod);
 
     if (dialogEl?.open && gecmisGuncelle) {
       try {
@@ -2339,6 +2435,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
 
     let dizin = suzulenListe.findIndex((u) => u.id === hedef.id);
     if (dizin === -1) {
+      begeniSuzgeciKapat();
       aktifKategori = 'tumu';
       aktifKumas = 'hepsi';
       aktifBeden = 'hepsi';
@@ -2359,6 +2456,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
 
   function katalogdaAra(metin) {
     const aranan = String(metin || '').trim();
+    begeniSuzgeciKapat();
     aktifKategori = 'tumu';
     aktifKumas = 'hepsi';
     aktifBeden = 'hepsi';
@@ -2400,6 +2498,15 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     dialogKonumTemizle();
     kaydirma?.surdur();
     document.body.classList.remove('dialog-acik');
+    if (yalnizBegeni && suzulenListe.some((u) => !favori.varMi(u.kod))) {
+      izgarayiCiz();
+      if (acanEleman) acanEleman = izgaraEl.querySelector('.duvar-begeni') || begenilerDugme;
+    }
+    // Pencere açıkken liste yeniden çizildiyse açan düğme sayfadan kalkmıştır
+    if (acanEleman && !acanEleman.isConnected) {
+      const kod = suzulenListe[acikUrunIndex]?.kod;
+      acanEleman = (kod && izgaraEl.querySelector(`.duvar-begeni[data-kod="${CSS.escape(kod)}"]`)) || aramaEl;
+    }
     if (acanEleman && typeof acanEleman.focus === 'function') {
       const hedef = acanEleman;
       acanEleman = null;
@@ -2601,7 +2708,21 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
     izgarayiCiz();
   });
 
+  siralaEl?.addEventListener('change', () => {
+    aktifSira = siralaEl.value;
+    izgarayiCiz();
+  });
+
+  begenilerDugme?.addEventListener('click', () => {
+    yalnizBegeni = !yalnizBegeni;
+    begenileriEsitle();
+    izgarayiCiz();
+  });
+
   temizleDugme?.addEventListener('click', () => {
+    begeniSuzgeciKapat();
+    aktifSira = 'onerilen';
+    if (siralaEl) siralaEl.value = aktifSira;
     aktifKategori = 'tumu';
     aktifKumas = 'hepsi';
     aktifBeden = 'hepsi';
@@ -2692,6 +2813,7 @@ export function duvarKur({ kaydirma, askidaGoster, toptanaGit, durum = null } = 
   kumasSecenekleriniKur();
   statikMetinleriGuncelle();
   kategorileriCiz();
+  begenileriEsitle();
   izgarayiCiz();
 
   // İlk açılışta hash içinde ?urun=KOD varsa diyalogu aç (geri tuşu katalogda bıraksın)
