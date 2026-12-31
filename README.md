@@ -78,6 +78,10 @@ Ardından derleme ve yayın gerekir. Ürün şeması, görsel ölçüleri ve ba�
 
 Temel kataloğu elle düzenlemek için `src/urunler.js` içindeki `u(kod, post, kategori, ad, renkler, seri, ek)` satırlarını kullanın. Toplu görsel küçültme: `python tools/urun-gorsel.py <foto_klasoru> <liste.json> public/urun`.
 
+## Arama motorları
+
+Site şu an aramaya kapalı (`noindex`); bağlantıyı bilen herkes açabilir. Açmak için `vercel.json` içindeki `/(.*)` kuralından `X-Robots-Tag` başlığını silin, `index.html` içindeki `robots` ve `googlebot` etiketlerini `index, follow` yapın, `tests/guvenlik.test.js` içindeki ilgili testi güncelleyin. `robots.txt` açık kalmalı, yoksa arama motoru `noindex` talimatını okuyamaz.
+
 ## Bilinen sınırlar
 
 - Fiyat ve stok sitede yok; satıcı WhatsApp'tan teyit eder.

@@ -62,6 +62,18 @@ test('vercel.json geçerli JSON ve zorunlu güvenlik/önbellek/robot başlıklar
   assert.equal(satici.get('x-robots-tag'), 'noindex');
 });
 
+test('site aramaya kapalı: başlık ve ana sayfa noindex, robots.txt taramaya açık', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(KOK, 'vercel.json'), 'utf8'));
+  assert.equal(kuralBasliklari(vercel, '/(.*)').get('x-robots-tag'), 'noindex');
+
+  const html = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<meta name="googlebot" content="noindex">/);
+
+  // Tarama engellenirse arama motoru noindex talimatını okuyamaz
+  assert.doesNotMatch(fs.readFileSync(path.join(KOK, 'public/robots.txt'), 'utf8'), /^Disallow:\s*\//m);
+});
+
 test('vercel.json CSP başlığı script-src için unsafe-inline içermez ve index.html meta CSP yönergelerini kapsar', () => {
   const vercel = JSON.parse(fs.readFileSync(path.join(KOK, 'vercel.json'), 'utf8'));
   const genel = kuralBasliklari(vercel, '/(.*)');
